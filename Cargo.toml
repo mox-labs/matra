@@ -147,3 +147,9 @@ required-features = ["udpipe"]
 [[example]]
 name = "docsite_examples"
 required-features = ["udpipe"]
+
+# Writes matra's parse of a raw text as CoNLL-U, for the Lab's parser
+# accuracy measurement (lab/parser-accuracy/).
+[[example]]
+name = "parse_to_conllu"
+required-features = ["udpipe"]
