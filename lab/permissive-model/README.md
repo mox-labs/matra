@@ -91,10 +91,35 @@ which is not the method the baseline below uses.
 
 ## Other English treebanks
 
-Each treebank's own README states its licence, at `master`. CC BY-SA: EWT,
-PUD (3.0), Pronouns, Atis, CTeTex, ESL, ESLSpok, UniDive. CC BY 4.0:
-GUMReddit. CC BY-NC-SA, so of no use here: GUM, LinES, ParTUT, GENTLE,
-PCEDT.
+Each is the repository `UD_English-<name>` under
+<https://github.com/UniversalDependencies>, read at `master`. The licence is
+the README's own `License:` line, and it covers the annotation; whether the
+repository holds the text is a separate fact, counted here from the word
+form column of every `.conllu` file it has.
+
+| Treebank | Licence | Files | Word forms |
+|---|---|---|---|
+| EWT | CC BY-SA 4.0 | train, dev, test | present |
+| Atis | CC BY-SA 4.0 | train, dev, test | present |
+| ESLSpok | CC BY-SA 4.0 | train, dev, test | present |
+| PUD | CC BY-SA 3.0 | test only | present |
+| Pronouns | CC BY-SA 4.0 | test only | present |
+| CTeTex | CC BY-SA 4.0 | test only | present |
+| ESL | CC BY-SA 4.0 | train, dev, test | absent: every form is `_` |
+| GUMReddit | CC BY 4.0 | train, dev, test | absent: every form is `_` |
+| UniDive | CC BY-SA 4.0 | no treebank file | none to count |
+
+So beside EWT, only Atis and ESLSpok offer training data with its text
+under a licence that allows commercial use. ESL and GUMReddit publish the
+annotation alone and say so: "Due to FCE licensing restrictions, the
+annotations are released without the text", and "This repository only
+contains annotations, without the underlying textual data from Reddit".
+Each carries a script (`merge.py`, `get_text.py`) that restores the text
+from that source, on that source's terms, which were not read. On what
+terms the texts under Atis and ESLSpok are passed on: not read either.
+
+CC BY-NC-SA, so of no use here: GUM, LinES, ParTUT and GENTLE (4.0) and
+PCEDT (3.0).
 
 ## Not established
 
