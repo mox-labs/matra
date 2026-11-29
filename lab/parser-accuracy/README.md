@@ -7,9 +7,9 @@ official CoNLL 2018 shared task script. The number exists so that a model
 trained later (the roadmap's permissively licensed parsing model) can be
 judged against it by the same method.
 
-This file is the prediction and the method. `results.txt` beside it holds
-what the run produced. Rerun everything with one command from the
-repository root:
+This file is the prediction and the method. One command, run from the
+repository root, does the whole measurement and writes what it produced to
+`results.txt` beside this file:
 
     lab/parser-accuracy/run.sh
 

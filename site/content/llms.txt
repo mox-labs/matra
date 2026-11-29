@@ -68,4 +68,4 @@
 
 ## Lab
 
-- [Lab](https://mox-labs.github.io/matra/lab/index.html): The Lab is where matra's evals and experiments will live: measurements of how well matra does what it claims, and trials of what it might do next, each with the data and the method that produced it.
+- [Lab](https://mox-labs.github.io/matra/lab/index.html): The Lab is where matra's evals and experiments live: measurements of how well matra does what it claims, and trials of what it might do next, each with the data and the method that produced it.
