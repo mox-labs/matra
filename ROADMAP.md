@@ -64,7 +64,7 @@ Two mechanism facts carry over. Predicates read materialized fields, not the raw
 
 The `NlpProvider` trait required no change. In the spike matra's core compiled for WebAssembly without the `udpipe` feature, with the compiled parser handed in through `Engine::with_parser`, and the outcome functions over a `Document` need no parser at all.
 
-What remains open is the design, which EPR-0007 proposes and the owner has not accepted: where the binding lives, what a caller sees when something fails, which browsers the parser build admits, what the package is called on npm, what a second reader for one format does, and whether text is detected as bytes are. One question it lays out without a recommendation: who serves the parsing model to a browser. The model is licensed CC BY-NC-SA 4.0, so the package cannot carry it, and its publisher's host refuses requests from other sites, so a page cannot fetch it from there.
+What remains open is the design, which EPR-0007 proposes and the owner has not accepted: where the binding lives, what a caller sees when something fails, which browsers the parser build admits, what the package is called on npm, what a second reader for one format does, and whether text is detected as bytes are. One question it laid out without a recommendation is answered: who serves the parsing model to a browser. The model is licensed CC BY-NC-SA 4.0, so the package cannot carry it, and its publisher's host refuses requests from other sites, so a page cannot fetch it from there. The owner chose that the docs site serves it to the playground, with attribution.
 
 **Planned, in steps, each usable alone.** EPR-0006 placed three in 0.4.0: TypeScript types generated from the published JSON Schema in `spec/schema/v2/` with a web component that renders a parse from matra's JSON, the pure-Rust core in WASM, and the spike, which has now returned a go. EPR-0007 orders what follows as eight milestones, in the order they are built: the types, for TypeScript and Python from the same schema; the ports and the names, so that a reader or parser written outside matra can do what matra's own do, every document names the reader that read it, and each method's name is written once; one copy in Rust of the mapping from the parser's output to tokens, the core in WebAssembly with the outcome functions, the parser, the release to npm, the component that renders a parse, and the playground that shows its result with it. The component needs only the types, so it may be built any time after them. None starts before the proposal is accepted, and nothing reaches npm without the owner's approval of that release.
 
@@ -128,9 +128,9 @@ The pattern across all of these: capability waits for the caller that justifies 
 
 **What it is.** A page where text can be pasted and its structure rendered live, with no install.
 
-**What is blocking it.** It depends on the WASM binding above, and on a decision about who serves the parsing model to a browser. The model's licence is non-commercial and its publisher's host refuses requests from other sites, so a page needs the model at an address it may fetch. EPR-0007 lays out three options and what each costs: the docs site serves the current model with attribution, the playground waits for the permissively licensed model, or each visitor supplies the file. The choice is the owner's.
+**What is blocking it.** It depends on the WASM binding above. Who serves the parsing model to a browser is decided. The model's licence is non-commercial and its publisher's host refuses requests from other sites, so a page needs the model at an address it may fetch. EPR-0007 lays out three options and what each costs, and the owner chose the first on 2026-11-29: the docs site serves the current model with attribution, and the permissively licensed model is trained beside this work, not ahead of the playground.
 
-**Trigger condition.** The WASM binding ships and that choice is made.
+**Trigger condition.** The WASM binding ships.
 
 ## Voice fingerprint metrics
 
