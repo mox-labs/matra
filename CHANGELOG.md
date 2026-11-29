@@ -31,6 +31,10 @@ those by hand.
 
 ## [Unreleased]
 
+### Added
+
+- `examples/parse_to_conllu.rs` writes matra's parse of a text file as CoNLL-U, and `lab/parser-accuracy/run.sh` scores the parsing model matra ships on the UD English EWT 2.5 test set with it, by the official CoNLL 2018 script. The Lab is left out of the crate package, as the blueprints are.
+
 ### Fixed
 
 - The documentation of `provenance.source` said `bytes` and `sha256` describe the input's bytes. They describe the analysed text, the text every span points into, which differs from the input when a reader names its own analysed text and for block input. The behaviour is unchanged; the Rust docs, the README, the docsite and the skill now say what it is.

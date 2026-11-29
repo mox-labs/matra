@@ -13,7 +13,8 @@ readme = "README.md"
 keywords = ["nlp", "udpipe", "parsing", "summarization", "readability"]
 categories = ["text-processing", "science"]
 # An exclude list, so anything not named here ships. `blueprints/` is the
-# design record (RFCs and EPs) and is for contributors, not crate users. `skills/matra/**` must
+# design record (RFCs and EPs) and is for contributors, not crate users, and so
+# is `lab/`, the evals and experiments. `skills/matra/**` must
 # keep shipping: it is the agent-facing skill, and the crate is where it is
 # distributed from. Adding it here would remove public surface, not weight.
 # `site/` is the docsite, its pages under `site/content/`.
@@ -29,6 +30,7 @@ exclude = [
     "target/*",
     "site/*",
     "blueprints/*",
+    "lab/*",
     "*.udpipe",
     "tests/cited_figures.rs",
     "tests/error_tables.rs",
