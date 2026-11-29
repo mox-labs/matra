@@ -7,8 +7,12 @@ with the data and the method that produced it.
 One measurement is here:
 [parser accuracy](https://github.com/mox-labs/matra/tree/main/lab/parser-accuracy),
 how the parsing model matra ships scores on the UD English EWT test set when
-matra runs it. It is kept as plain files, a prediction, a method and one
-command that reruns it, and is not yet set as a card on this page.
+matra runs it: a prediction, a method, the result and one command that
+reruns it. Beside it,
+[a permissively licensed parsing model](https://github.com/mox-labs/matra/tree/main/lab/permissive-model)
+holds what is established before one is trained: the licences, the
+publisher's training recipe and what is not yet known. Both are kept as
+plain files and are not yet set as cards on this page.
 
 The Lab sits apart from the documentation on purpose. The pages under Docs
 describe what ships, and the records under Blueprints say what was decided
