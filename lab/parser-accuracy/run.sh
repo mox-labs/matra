@@ -5,8 +5,7 @@
 #
 #   lab/parser-accuracy/run.sh
 #
-# Needs curl, perl, python3 (3.11 or later, for -I to keep the scorer's own
-# directory off its import path) and cargo. Downloads are cached in
+# Needs curl, perl, python3 and cargo. Downloads are cached in
 # $MATRA_LAB_CACHE (default ~/.cache/matra-lab), outside the repository, one
 # directory each, and every file is checked against the SHA-256 below before
 # it is used. The parsing model is not handled here: Engine::new() finds or
@@ -43,7 +42,7 @@ scorer_commit=37bc4d70bf415f188dc82a2e2600a38971d1137c
 scorer_sha=1072e02af00b1a56205b5e8216d51dee9b8944a104d80744afaccc78859fcb16
 
 modes="plain whole lines"
-metrics="Tokens Sentences Words UPOS XPOS UFeats Lemmas UAS LAS"
+metrics="Tokens Sentences Words UPOS XPOS UFeats AllTags Lemmas UAS LAS MLAS BLEX"
 
 sha256() {
 	if command -v sha256sum >/dev/null 2>&1; then
@@ -107,7 +106,8 @@ f1() { awk -F'|' -v m="$1" '{ k = $1; gsub(/ /, "", k) } k == m { v = $4; gsub(/
 published() {
 	case $1 in
 	Sentences) echo 77.4 ;; Words) echo 98.9 ;; UPOS) echo 93.3 ;; XPOS) echo 92.8 ;;
-	UFeats) echo 94.2 ;; Lemmas) echo 95.5 ;; UAS) echo 80.2 ;; LAS) echo 77.0 ;; *) echo - ;;
+	UFeats) echo 94.2 ;; AllTags) echo 91.3 ;; Lemmas) echo 95.5 ;; UAS) echo 80.2 ;;
+	LAS) echo 77.0 ;; MLAS) echo 67.7 ;; BLEX) echo 69.5 ;; *) echo - ;;
 	esac
 }
 
