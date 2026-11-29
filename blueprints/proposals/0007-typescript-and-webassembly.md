@@ -15,7 +15,7 @@ The spike also found what a package must settle that a spike could skip. The par
 
 A design review of the crate at e07c790 found five more, in the surface a third language would copy. The reader and parser ports withhold what matra's own adapters use, so an outside reader cannot point a paragraph's spans back through markup and an outside parser copies the rule its spans are checked with. A document does not say which reader read it, and a second reader for a format replaces the first without a word. The method names are spelled again by hand on every surface. And text skips the format detection its documentation promises. One milestone before the core settles them.
 
-This proposal answers each finding, the spike's and the review's, asks the owner eight questions, and lays out one more without a recommendation: who serves the model.
+This proposal answers each finding, the spike's and the review's, asks the owner eight questions, and lays out one more without a recommendation: who serves the model. The owner has answered that one: the docs site serves the current model.
 
 Nothing here is built. The roadmap entry that said UDPipe could not run in a WebAssembly sandbox is corrected in the same pull request.
 
@@ -23,7 +23,7 @@ Nothing here is built. The roadmap entry that said UDPipe could not run in a Web
 
 <ask>
 
-Rule on the eight decisions under [Unresolved questions](#unresolved-questions). Choose who serves the parsing model to a browser, from the three options under [Who serves the model](#who-serves-the-model); Claude lays them out and recommends none, because the choice turns on a licence and on what the project is willing to host. Then accept the proposal by merging a pull request that changes its status to `accepted`.
+Rule on the eight decisions under [Unresolved questions](#unresolved-questions). Then accept the proposal by merging a pull request that changes its status to `accepted`.
 
 </ask>
 
@@ -38,7 +38,7 @@ Rule on the eight decisions under [Unresolved questions](#unresolved-questions).
 
 <needs>
 
-- Your rulings, and your choice of who serves the model. Only the playground waits for that choice; the package does not.
+- Your rulings on the eight decisions. Who serves the model is [chosen](#who-serves-the-model).
 - An npm account or organisation that owns the package name, and an `npm` deployment environment on the repository. Only you can create and approve them.
 - A reading with one caveat in mind. Every measurement below is one spike on one machine, run and reported by Claude agents. Its working files are not in the repository, so until a milestone repeats a number in continuous integration, that number is a reading and not a test.
 
@@ -475,7 +475,7 @@ In the order they are built, each needing the ones before it unless it says othe
 5. **The parser.** The Emscripten build pinned to `Cargo.lock`, the digest before load, the worker, `Engine.load`, `analyze`, `analyzeAll` and `close`, with the parse and parity fixtures in Node and the three engines, then in Chrome and Safari. Measures what [decision 4](#decision-exception-handling) rests on, the Node worker, and the core's digest.
 6. **The release.** The npm job and environment in `release.yml`, the docsite's install page, guide and reference, the `ffi-surface` skill brought up to date, a newcomer pass, and the first npm release, which publishes only on the owner's approval. The owner may instead release after milestone 1 or 4; each leaves a package that is useful alone.
 7. **A component that renders a parse.** It needs only a document's JSON and the types of milestone 1, so it works with or without the engine and may be built any time after milestone 1, beside milestones 2 to 6. Its element name and attributes are new public names and come as their own API change proposal.
-8. **The playground.** A docs page that loads the package and shows what it returns with the component of milestone 7. It waits on [who serves the model](#who-serves-the-model).
+8. **The playground.** A docs page that loads the package and shows what it returns with the component of milestone 7. The docs site serves it the current model, with attribution ([Who serves the model](#who-serves-the-model)); how the file reaches the deploy, and how GitHub Pages serves it, are settled and measured here.
 
 ## Drawbacks
 
@@ -779,13 +779,15 @@ The type is already evidence, and in Rust the caller has also named a format: tw
 
 ### Who serves the model
 
-This is the owner's decision and Claude recommends no option. The facts: the model is CC BY-NC-SA 4.0; the package will not carry it; a browser cannot fetch it from its publisher. So every browser caller needs it at an address their page may fetch, and the playground is a browser caller. The npm package behaves the same under all three options: the caller passes a URL or bytes.
+This is the owner's decision and Claude recommended no option. The facts: the model is CC BY-NC-SA 4.0; the package will not carry it; a browser cannot fetch it from its publisher. So every browser caller needs it at an address their page may fetch, and the playground is a browser caller. The npm package behaves the same under all three options: the caller passes a URL or bytes.
 
 | Option | What it gives | What it costs |
 |---|---|---|
 | The docs site serves the current model, with attribution | The playground works as soon as the package does. The docs can point a browser caller at a working address. | The project redistributes a work licensed for non-commercial use only, under that licence's attribution and share-alike terms. Whether the project's hosting, and each use made of a public address, is non-commercial is a judgment about a licence, and it is the owner's. 16.3 MB joins every deploy and every first visit to the playground. How GitHub Pages serves the file, and to which other sites, is unmeasured. |
 | The playground waits for the permissively licensed model | Nothing the project hosts carries a non-commercial term. One address could then serve every caller. | The playground waits on a model that is not yet trained or measured, with no date. Until then a browser caller hosts the current model themselves. |
 | The caller always supplies it, the playground included | The project redistributes nothing. | The playground asks each visitor to download 16 MB by hand and select the file, since the page cannot fetch it for them. That is not "nothing installed". |
+
+**Chosen, 2026-11-29: the docs site serves the current model, with attribution.** The owner chose the first option after reading the three and their costs, in these words: "for now, do the one that has all these issues.. then.. we'll do the training on the side" ([the comment that records it](https://github.com/mox-labs/matra/pull/197#issuecomment-7263123805)). The permissively licensed model is trained and measured beside this work, not ahead of the playground. The first row's costs stand, the unmeasured one included, and they are milestone 8's: the page that serves the model carries its attribution and its licence, and the judgment that this hosting is non-commercial is the owner's, and this choice rests on it. The choice binds the playground only. The package still holds no model and no default address.
 
 <claim id="callers-can-host" basis="assumed">Under every option the package assumes a browser caller is able to put a 16 MB file on an origin of their own</claim>.
 
