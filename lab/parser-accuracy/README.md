@@ -7,9 +7,9 @@ official CoNLL 2018 shared task script. The number exists so that a model
 trained later (the roadmap's permissively licensed parsing model) can be
 judged against it by the same method.
 
-This file is the prediction and the method. One command, run from the
-repository root, does the whole measurement and writes what it produced to
-`results.txt` beside this file:
+This file is the prediction, the method and the result. One command, run
+from the repository root, does the whole measurement and writes what it
+produced to `results.txt` beside this file:
 
     lab/parser-accuracy/run.sh
 
@@ -87,3 +87,82 @@ such a block is "guaranteed to contain whole sentences").
 - **Downloads** go to a cache outside the repository (`$MATRA_LAB_CACHE`,
   default `~/.cache/matra-lab`), each in its own directory, and are
   verified before use.
+
+## Result
+
+Run at commit `2109c5cfbd4d77e9e9f6bb2e3ba35dda82674dcd`, which is on
+`main`; every number and digest is in [`results.txt`](results.txt). F1 in
+percent:
+
+| Metric | Published | plain | whole | lines |
+|---|---|---|---|---|
+| Tokens | - | 98.90 | 98.90 | 98.89 |
+| Sentences | 77.4 | 78.60 | 78.55 | 29.50 |
+| Words | 98.9 | 98.90 | 98.90 | 98.89 |
+| UPOS | 93.3 | 93.30 | 93.32 | 92.74 |
+| XPOS | 92.8 | 92.77 | 92.79 | 92.13 |
+| UFeats | 94.2 | 94.27 | 94.26 | 93.51 |
+| AllTags | 91.3 | 91.34 | 91.36 | 90.40 |
+| Lemmas | 95.5 | 95.45 | 95.45 | 95.31 |
+| UAS | 80.2 | 80.41 | 80.45 | 68.43 |
+| LAS | 77.0 | 77.22 | 77.25 | 65.65 |
+| MLAS | 67.7 | 67.89 | 67.93 | 57.50 |
+| BLEX | 69.5 | 69.76 | 69.81 | 60.15 |
+
+Against the prediction:
+
+1. `plain`: the prediction fails. Tokens equals Words, and Words, UPOS,
+   XPOS and AllTags round to the published figures; Lemmas, at 95.45, sits
+   on the rounding edge of the published 95.5. Six metrics do not round to
+   them, all of them higher: Sentences by 1.20 points, BLEX by 0.26, LAS by
+   0.22, UAS by 0.21, MLAS by 0.19 and UFeats by 0.07. Four of the six pass
+   the 0.2 points the prediction allowed: Sentences, BLEX, LAS and UAS.
+2. `whole`: within 0.05 points of `plain` on every metric, as predicted,
+   but not identical. One call over the whole file finds the same number of
+   sentences, 1,816, with some boundaries in other places, and three more
+   tokens, 25,078 against 25,075, so the tokenizer does read some context
+   across a blank line.
+3. `lines`: as predicted. Sentences falls to 29.50, UAS by 11.98 points and
+   LAS by 11.57, Tokens and Words by 0.01.
+4. As predicted. Two runs of each mode wrote byte-identical CoNLL-U, and two
+   runs of `run.sh` at this commit wrote byte-identical `results.txt`.
+
+**Why the scores are above the published row: not established.** The
+published row was, as far as its publisher's own files show, measured
+another way. The training script in the reproducible-training archive on
+the model's record (`models-ud-2.5/train.sh`,
+<http://hdl.handle.net/11234/1-3131>) scores each model it trains with
+UDPipe's own evaluator, reading the gold file:
+
+```
+./udpipe --accuracy --tokenize --tag --parse "$lang/$lang.model" <../ud-2.5/$lang/$lang-ud-$type.conllu >"$lang/$lang.$type.raw"
+```
+
+Two more calls, without `--tokenize` and then without `--tag`, match the
+published table's other two settings. That the table was made by these
+calls is inferred from that match; the page does not say. This measurement
+differs from them in three ways: it parses the release's text file, it
+scores with the CoNLL 2018 script, and it runs UDPipe 1.4.1-dev (the
+archive asks for "at least UDPipe 1.2.1"). Which of the three accounts for
+the difference was not measured. Running that command on the shipped model
+would separate them, and needs a UDPipe binary, which this measurement does
+not build.
+
+The text file itself is not the cause: the archive's own copy of
+`conllu_to_text.pl`, run with `--language=en_ewt` on the gold file as the
+archive's `get.sh` does, writes a file with the same SHA-256 as the one
+`run.sh` checks. Two more probes, run by hand and not part of `run.sh`,
+rule out two other causes:
+
+- The file's line wrapping does not matter. Joining each paragraph's lines
+  with a space (`perl -0777 -pe 's/([^\n]) *\n(?=[^\n])/$1 /g'`) and
+  parsing in the `plain` mode gives the same thirteen scores to the
+  hundredth.
+- Hiding the document boundaries does not reproduce the published figure.
+  Collapsing every blank line to one newline (`perl -0777 -pe
+  's/\n\n+/\n/g'`) and parsing in the `whole` mode gives Sentences 74.05
+  and LAS 76.57, below the published row and not on it.
+
+For judging a trained model, the reference is the `plain` column of
+`results.txt` measured by this script, not the published row: it is what
+matra does today, by the method a candidate will be scored with.
