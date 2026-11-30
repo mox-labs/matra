@@ -128,9 +128,12 @@ PCEDT (3.0).
 - Whether a model it trains loads in matra. matra's binding compiles UDPipe
   1.4.1-dev, so it is expected to. Not run.
 - How long training takes. The publisher gives no figure.
-- Why the publisher's scores for the shipped model are lower than the ones
-  matra measures, by 1.2 points on Sentences and about 0.2 on the parse
-  (see [parser accuracy](../parser-accuracy/README.md#result)).
+
+The publisher's scores for the shipped model are lower than the ones matra
+measures because they come from UDPipe 1.2, whose sentence splitter differs
+(see [parser accuracy](../parser-accuracy/README.md#result)). A model
+trained here is scored with the same UDPipe as the baseline, so the version
+does not enter the comparison.
 
 ## What a trained model is judged against
 
