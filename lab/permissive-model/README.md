@@ -4,7 +4,7 @@ The parsing model matra ships, `english-ewt-ud-2.5-191206`, is licensed CC
 BY-NC-SA 4.0, so a parse made with it cannot go into commercial work. The
 roadmap plans a model trained on the same treebank under terms that allow
 that. One model has been trained, by the publisher's recipe: it scores
-within 0.6 points of the shipped model on every metric. It is not shipped,
+within one point of the shipped model on every metric. It is not shipped,
 and no licence has been chosen for it. This page holds what was established
 before that run, each fact beside the page it was read on, and then
 [the run](#the-first-run), so the proposal that adds a model can cite both.
@@ -131,16 +131,16 @@ scoring a candidate through matra needs a second pin, and that is a proposal
 of its own under [Blueprints](../../blueprints/README.md).
 
 The first run is the publisher's recipe on the release the shipped model was
-trained on, UD 2.5, so that a difference from the baseline is the training
-run and nothing else. A newer release of the treebank is a second question,
-asked after the first is answered.
+trained on, UD 2.5, so that a difference from the baseline is meant to be
+the training run and nothing else. A newer release of the treebank is a
+second question, asked after the first is answered.
 
 The published row is not the reference. The publisher's scores for the
 shipped model come from the UDPipe of December 2019, whose sentence splitter
 differs from the one matra runs (see
 [parser accuracy](../parser-accuracy/README.md#result)). A trained model and
 the baseline are scored by the same UDPipe, so the scoring version does not
-enter the comparison. The training version does: the first run trains with
+enter the comparison. The training version does: the first run trained with
 UDPipe 1.4.0, the publisher trained with 1.2.1 or later.
 
 ## The first run
@@ -196,12 +196,15 @@ hundredth. F1 in percent:
 
 The trained model is lower on sentence splitting and higher on everything
 else. It finds 1,856 sentences where the shipped model finds 1,816 and the
-gold file has 2,077: it splits more often and is right less often
-(precision 82.60 against 84.20, recall 73.81 against 73.62).
+gold file has 2,077: it splits more often, and a smaller share of its sentences
+match the gold ones (precision 82.60 against 84.20), though it finds
+slightly more of them (recall 73.81 against 73.62).
 
 UDPipe's own evaluator, which the recipe calls, gives the trained model
 Sentences 77.77, UAS 80.54 and LAS 77.46 on the test file from raw text; for
-the shipped model on UDPipe 1.4.0 it gives 78.60, 80.41 and 77.22.
+the shipped model on UDPipe 1.4.0 it gives 78.60, 80.41 and 77.22. By that
+scorer the trained model is 0.83 lower on sentence splitting, the largest
+difference either scorer finds, and 0.13 and 0.24 higher on UAS and LAS.
 
 **What this does not show.**
 

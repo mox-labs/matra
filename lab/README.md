@@ -12,7 +12,7 @@ reruns it. Beside it,
 [a permissively licensed parsing model](https://github.com/mox-labs/matra/tree/main/lab/permissive-model)
 holds what was established before one was trained (the licences and the
 publisher's training recipe) and the first training run, whose model scores
-within 0.6 points of the shipped one and is not shipped. Both are kept as
+within one point of the shipped one and is not shipped. Both are kept as
 plain files and are not yet set as cards on this page.
 
 The Lab sits apart from the documentation on purpose. The pages under Docs
