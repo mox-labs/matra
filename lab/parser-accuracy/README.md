@@ -128,16 +128,18 @@ Against the prediction:
    runs of `run.sh` at this commit wrote byte-identical `results.txt`.
 
 **Why the scores are above the published row: the UDPipe version.** The
-published row is what UDPipe 1.2 does with this model, and matra runs
-UDPipe 1.4.1-dev. The UDPipe command line was built from its source
-(<https://github.com/ufal/udpipe>) at two release tags and run on the
+published row is what the UDPipe of December 2019 does with this model, and
+matra runs UDPipe 1.4.1-dev. The UDPipe command line was built from its
+source (<https://github.com/ufal/udpipe>) at two commits and run on the
 shipped model over the release's text file (`udpipe --tokenize --tag
---parse`), its output scored with the same CoNLL 2018 script. Run by hand,
-on 2026-11-29, and not part of `run.sh`:
+--parse`), its output scored with the same CoNLL 2018 script. The first
+commit, `413ea85`, is the last one made before 2019-12-06, the date in the
+model's name, and reports itself as 1.2.1-devel; the second, `a0e72fc`, is
+the 1.4.0 release. Run by hand on 2026-11-29, and not part of `run.sh`:
 
-| Metric | Published | UDPipe 1.2.0 (`3fd3a2c`) | UDPipe 1.4.0 (`a0e72fc`) | `whole` |
+| Metric | Published | 1.2.1-devel (`413ea85`) | 1.4.0 (`a0e72fc`) | `whole` |
 |---|---|---|---|---|
-| Sentences | 77.4 | 77.49 | 78.55 | 78.55 |
+| Sentences | 77.4 | 77.40 | 78.55 | 78.55 |
 | Words | 98.9 | 98.90 | 98.90 | 98.90 |
 | UPOS | 93.3 | 93.26 | 93.32 | 93.32 |
 | XPOS | 92.8 | 92.75 | 92.79 | 92.79 |
@@ -145,28 +147,32 @@ on 2026-11-29, and not part of `run.sh`:
 | AllTags | 91.3 | 91.30 | 91.36 | 91.36 |
 | Lemmas | 95.5 | 95.45 | 95.45 | 95.45 |
 | UAS | 80.2 | 80.22 | 80.45 | 80.45 |
-| LAS | 77.0 | 77.04 | 77.25 | 77.25 |
-| MLAS | 67.7 | 67.68 | 67.93 | 67.93 |
-| BLEX | 69.5 | 69.55 | 69.81 | 69.81 |
+| LAS | 77.0 | 77.03 | 77.25 | 77.25 |
+| MLAS | 67.7 | 67.67 | 67.93 | 67.93 |
+| BLEX | 69.5 | 69.54 | 69.81 | 69.81 |
 
-- UDPipe 1.2.0 is within 0.1 points of the published row on every metric.
-  The largest difference is Sentences, 77.49 against 77.4; which build the
-  publisher ran is not stated on any page read.
+- The December 2019 build reproduces the published row: every figure
+  rounds to it, XPOS and Lemmas from the rounding edge. Which build the
+  publisher ran is not stated on any page read; the archive asks for "at
+  least UDPipe 1.2.1".
 - UDPipe 1.4.0 gives the `whole` column to the hundredth, so matra's
   binding does what the UDPipe 1.4.0 command line does, and the difference
   from the published row is not matra's.
-- The sentence splitter is what changed. On this file 1.2.0 finds 1,774
-  sentences and 1.4.0 finds 1,816, with 25,078 tokens in both. Which change
-  between the two releases does it was not looked for.
+- The sentence splitter is what changed. On this file the 2019 build finds
+  1,773 sentences and 1.4.0 finds 1,816, with 25,078 tokens in both. The
+  change lies between `413ea85` and the 1.3.0 release (`14a5ba7`), whose
+  output is byte-identical to 1.4.0's; which commit makes it was not
+  looked for. The 1.2.0 release (`3fd3a2c`) finds 1,774 and scores
+  Sentences 77.49.
 
 An earlier version of this record inferred that the published table was
 made by UDPipe's own evaluator, which the archive's `train.sh` calls
 (`./udpipe --accuracy --tokenize --tag --parse`, reading the gold file).
 That inference was wrong. That evaluator prints no MLAS or BLEX, which the
 published table has, and on UDPipe 1.4.0 it gives the `plain` column's
-figures (Sentences 78.60, UAS 80.41, LAS 77.22), not lower ones; on 1.2.0,
-and on the source as it stood on 2019-11-27 (`413ea85`), it gives
-Sentences 77.93, UAS 80.26 and LAS 77.08. The two scorers differ only on
+figures (Sentences 78.60, UAS 80.41, LAS 77.22), not lower ones; on
+`413ea85`, and on 1.2.0, it gives Sentences 77.93, UAS 80.26 and LAS
+77.08, which are not the published ones. The two scorers differ only on
 UFeats and AllTags, by about 0.1 points.
 
 The text file is not the cause either: the archive's own copy of

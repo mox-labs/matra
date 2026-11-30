@@ -129,12 +129,6 @@ PCEDT (3.0).
   1.4.1-dev, so it is expected to. Not run.
 - How long training takes. The publisher gives no figure.
 
-The publisher's scores for the shipped model are lower than the ones matra
-measures because they come from UDPipe 1.2, whose sentence splitter differs
-(see [parser accuracy](../parser-accuracy/README.md#result)). A model
-trained here is scored with the same UDPipe as the baseline, so the version
-does not enter the comparison.
-
 ## What a trained model is judged against
 
 The `plain` column of [`results.txt`](../parser-accuracy/results.txt), by
@@ -146,3 +140,11 @@ The first run is the publisher's recipe on the release the shipped model was
 trained on, UD 2.5, so that a difference from the baseline is the training
 run and nothing else. A newer release of the treebank is a second question,
 asked after the first is answered.
+
+The published row is not the reference. The publisher's scores for the shipped model come
+from the UDPipe of December 2019, whose sentence splitter differs from the
+one matra runs (see [parser accuracy](../parser-accuracy/README.md#result)).
+A trained model and the baseline are scored by the same UDPipe, so the
+scoring version does not enter the comparison. The training version does:
+the first run trains with UDPipe 1.4.0, the publisher trained with 1.2.1 or
+later.
