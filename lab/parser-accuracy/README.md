@@ -127,32 +127,53 @@ Against the prediction:
 4. As predicted. Two runs of each mode wrote byte-identical CoNLL-U, and two
    runs of `run.sh` at this commit wrote byte-identical `results.txt`.
 
-**Why the scores are above the published row: not established.** The
-published row was, as far as its publisher's own files show, measured
-another way. The training script in the reproducible-training archive on
-the model's record (`models-ud-2.5/train.sh`,
-<http://hdl.handle.net/11234/1-3131>) scores each model it trains with
-UDPipe's own evaluator, reading the gold file:
+**Why the scores are above the published row: the UDPipe version.** The
+published row is what UDPipe 1.2 does with this model, and matra runs
+UDPipe 1.4.1-dev. The UDPipe command line was built from its source
+(<https://github.com/ufal/udpipe>) at two release tags and run on the
+shipped model over the release's text file (`udpipe --tokenize --tag
+--parse`), its output scored with the same CoNLL 2018 script. Run by hand,
+on 2026-11-29, and not part of `run.sh`:
 
-```
-./udpipe --accuracy --tokenize --tag --parse "$lang/$lang.model" <../ud-2.5/$lang/$lang-ud-$type.conllu >"$lang/$lang.$type.raw"
-```
+| Metric | Published | UDPipe 1.2.0 (`3fd3a2c`) | UDPipe 1.4.0 (`a0e72fc`) | `whole` |
+|---|---|---|---|---|
+| Sentences | 77.4 | 77.49 | 78.55 | 78.55 |
+| Words | 98.9 | 98.90 | 98.90 | 98.90 |
+| UPOS | 93.3 | 93.26 | 93.32 | 93.32 |
+| XPOS | 92.8 | 92.75 | 92.79 | 92.79 |
+| UFeats | 94.2 | 94.23 | 94.26 | 94.26 |
+| AllTags | 91.3 | 91.30 | 91.36 | 91.36 |
+| Lemmas | 95.5 | 95.45 | 95.45 | 95.45 |
+| UAS | 80.2 | 80.22 | 80.45 | 80.45 |
+| LAS | 77.0 | 77.04 | 77.25 | 77.25 |
+| MLAS | 67.7 | 67.68 | 67.93 | 67.93 |
+| BLEX | 69.5 | 69.55 | 69.81 | 69.81 |
 
-Two more calls, without `--tokenize` and then without `--tag`, match the
-published table's other two settings. That the table was made by these
-calls is inferred from that match; the page does not say. This measurement
-differs from them in three ways: it parses the release's text file, it
-scores with the CoNLL 2018 script, and it runs UDPipe 1.4.1-dev (the
-archive asks for "at least UDPipe 1.2.1"). Which of the three accounts for
-the difference was not measured. Running that command on the shipped model
-would separate them, and needs a UDPipe binary, which this measurement does
-not build.
+- UDPipe 1.2.0 is within 0.1 points of the published row on every metric.
+  The largest difference is Sentences, 77.49 against 77.4; which build the
+  publisher ran is not stated on any page read.
+- UDPipe 1.4.0 gives the `whole` column to the hundredth, so matra's
+  binding does what the UDPipe 1.4.0 command line does, and the difference
+  from the published row is not matra's.
+- The sentence splitter is what changed. On this file 1.2.0 finds 1,774
+  sentences and 1.4.0 finds 1,816, with 25,078 tokens in both. Which change
+  between the two releases does it was not looked for.
 
-The text file itself is not the cause: the archive's own copy of
+An earlier version of this record inferred that the published table was
+made by UDPipe's own evaluator, which the archive's `train.sh` calls
+(`./udpipe --accuracy --tokenize --tag --parse`, reading the gold file).
+That inference was wrong. That evaluator prints no MLAS or BLEX, which the
+published table has, and on UDPipe 1.4.0 it gives the `plain` column's
+figures (Sentences 78.60, UAS 80.41, LAS 77.22), not lower ones; on 1.2.0,
+and on the source as it stood on 2019-11-27 (`413ea85`), it gives
+Sentences 77.93, UAS 80.26 and LAS 77.08. The two scorers differ only on
+UFeats and AllTags, by about 0.1 points.
+
+The text file is not the cause either: the archive's own copy of
 `conllu_to_text.pl`, run with `--language=en_ewt` on the gold file as the
 archive's `get.sh` does, writes a file with the same SHA-256 as the one
-`run.sh` checks. Two more probes, run by hand and not part of `run.sh`,
-rule out two other causes:
+`run.sh` checks. Two earlier probes, run by hand and not part of `run.sh`,
+ruled out two other causes:
 
 - The file's line wrapping does not matter. Joining each paragraph's lines
   with a space (`perl -0777 -pe 's/([^\n]) *\n(?=[^\n])/$1 /g'`) and
