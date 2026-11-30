@@ -1,11 +1,13 @@
-# A permissively licensed parsing model: what is established before training
+# A permissively licensed parsing model: what is established, and the first run
 
 The parsing model matra ships, `english-ewt-ud-2.5-191206`, is licensed CC
 BY-NC-SA 4.0, so a parse made with it cannot go into commercial work. The
 roadmap plans a model trained on the same treebank under terms that allow
-that. Nothing has been trained yet. This page holds what is established
-before the first run, each fact beside the page it was read on, so the run
-starts from sources and the proposal that adds the model can cite them.
+that. One model has been trained, by the publisher's recipe: it scores
+within 0.6 points of the shipped model on every metric. It is not shipped,
+and no licence has been chosen for it. This page holds what was established
+before that run, each fact beside the page it was read on, and then
+[the run](#the-first-run), so the proposal that adds a model can cite both.
 
 Every quoted line was read at its address on 2026-11-29. None of this is
 legal advice, and the licence a trained model is released under is the
@@ -121,14 +123,6 @@ terms the texts under Atis and ESLSpok are passed on: not read either.
 CC BY-NC-SA, so of no use here: GUM, LinES, ParTUT and GENTLE (4.0) and
 PCEDT (3.0).
 
-## Not established
-
-- Whether the current UDPipe release, 1.4.0, accepts every parameter above.
-  Not run.
-- Whether a model it trains loads in matra. matra's binding compiles UDPipe
-  1.4.1-dev, so it is expected to. Not run.
-- How long training takes. The publisher gives no figure.
-
 ## What a trained model is judged against
 
 The `plain` column of [`results.txt`](../parser-accuracy/results.txt), by
@@ -141,10 +135,91 @@ trained on, UD 2.5, so that a difference from the baseline is the training
 run and nothing else. A newer release of the treebank is a second question,
 asked after the first is answered.
 
-The published row is not the reference. The publisher's scores for the shipped model come
-from the UDPipe of December 2019, whose sentence splitter differs from the
-one matra runs (see [parser accuracy](../parser-accuracy/README.md#result)).
-A trained model and the baseline are scored by the same UDPipe, so the
-scoring version does not enter the comparison. The training version does:
-the first run trains with UDPipe 1.4.0, the publisher trained with 1.2.1 or
-later.
+The published row is not the reference. The publisher's scores for the
+shipped model come from the UDPipe of December 2019, whose sentence splitter
+differs from the one matra runs (see
+[parser accuracy](../parser-accuracy/README.md#result)). A trained model and
+the baseline are scored by the same UDPipe, so the scoring version does not
+enter the comparison. The training version does: the first run trains with
+UDPipe 1.4.0, the publisher trained with 1.2.1 or later.
+
+## The first run
+
+Run by hand on 2026-11-30, and not yet a script in this directory. The
+UDPipe 1.4.0 command line (`a0e72fc`), built from its source
+(<https://github.com/ufal/udpipe>), ran the publisher's command above on the
+UD 2.5 release's `en_ewt-ud-train.conllu`, with `en_ewt-ud-dev.conllu` as
+the held-out file, the three `en_ewt` parameter lines as quoted and the
+archive's vectors. The one change to those lines is that
+`embedding_form_file` is an absolute path.
+
+- UDPipe 1.4.0 accepted every parameter.
+- Training took 6 hours 3 minutes on an Apple M1 Max (04:55 to 10:58 UTC).
+- Each stage kept its best pass on the held-out file. The tokenizer stopped
+  after 82 of its 100 epochs and kept epoch 51; the two tagger models kept
+  iterations 15 and 9 of 20; the parser kept iteration 21 of 30.
+- The model is 16,318,966 bytes, SHA-256
+  `d4fa82eb5a4079ef197ec2ef32d4be10fd374a9339f9715f0c5025223e2ba14c`. The
+  shipped model is 16,309,608 bytes. The trained model is not in this
+  repository and is published nowhere.
+
+Inputs, by SHA-256:
+
+| File | SHA-256 |
+|---|---|
+| `en_ewt-ud-train.conllu` | `c923047728114b1fc876d9d83534da8b1aa7f8fe0c687b39c2696abb3c32f908` |
+| `en_ewt-ud-dev.conllu` | `415e698131802a2fa760899de7dc618659f9e4a6184bc64bb07e5da992c6e180` |
+| `en_ewt.skip.forms.50.vectors` | `233f722e3fee60382885376be763a58b1769441fa44758bb61e09d5dc2f85867` |
+
+**Scores.** Both models were run by the same UDPipe 1.4.0 command line over
+the release's test text (`udpipe --tokenize --tag --parse`), and each output
+was scored against the gold file with the CoNLL 2018 script; the gold file,
+the text and the script are the ones
+[`run.sh`](../parser-accuracy/run.sh) pins. The shipped column equals the
+`whole` column of [`results.txt`](../parser-accuracy/results.txt) to the
+hundredth. F1 in percent:
+
+| Metric | Shipped | Trained | Difference |
+|---|---|---|---|
+| Tokens | 98.90 | 98.97 | +0.07 |
+| Sentences | 78.55 | 77.96 | -0.59 |
+| Words | 98.90 | 98.97 | +0.07 |
+| UPOS | 93.32 | 93.41 | +0.09 |
+| XPOS | 92.79 | 92.87 | +0.08 |
+| UFeats | 94.26 | 94.30 | +0.04 |
+| AllTags | 91.36 | 91.42 | +0.06 |
+| Lemmas | 95.45 | 95.52 | +0.07 |
+| UAS | 80.45 | 80.59 | +0.14 |
+| LAS | 77.25 | 77.49 | +0.24 |
+| MLAS | 67.93 | 68.21 | +0.28 |
+| BLEX | 69.81 | 70.14 | +0.33 |
+
+The trained model is lower on sentence splitting and higher on everything
+else. It finds 1,856 sentences where the shipped model finds 1,816 and the
+gold file has 2,077: it splits more often and is right less often
+(precision 82.60 against 84.20, recall 73.81 against 73.62).
+
+UDPipe's own evaluator, which the recipe calls, gives the trained model
+Sentences 77.77, UAS 80.54 and LAS 77.46 on the test file from raw text; for
+the shipped model on UDPipe 1.4.0 it gives 78.60, 80.41 and 77.22.
+
+**What this does not show.**
+
+- Whether any difference in the table is more than one run's luck. This is
+  one run, and whether a second run of the same command gives the same model
+  was not tried.
+- Whether the trained model is good enough to ship. No threshold was set
+  before the run, so the table is a measurement and not a passed test.
+- How the trained model scores through matra. The comparison above is made
+  by the UDPipe command line, not by `run.sh`, and it is the `whole` cut,
+  not the `plain` one a caller gets.
+
+## Not established
+
+- Whether the trained model loads in matra. It loads in the UDPipe 1.4.0
+  command line, and matra's binding compiles UDPipe 1.4.1-dev, so it is
+  expected to. Not run: matra loads only the model whose digest it pins.
+- Whether training is repeatable: the same command, run twice, giving the
+  same model or the same scores.
+- Which licence the trained model is released under. That is the owner's
+  decision.
