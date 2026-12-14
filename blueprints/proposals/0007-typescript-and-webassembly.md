@@ -96,7 +96,7 @@ Each has a class of its own, so no caller reads a message to tell a defect from 
 
 <now>
 
-`with_reader` refuses a format that already has a reader, and a second method replaces one ([decision 7](#decision-reader-registration)). Two design reviews disagree here, and the decision says so.
+`with_reader` refuses a format that already has a reader, and a second method replaces one ([decision 7](#decision-reader-registration)). Two design reviews disagreed here, and the decision says so.
 
 </now>
 
@@ -282,7 +282,7 @@ impl Format {
 ```
 
 - **A paragraph from pieces.** An HTML reader reads `<p>The <b>river</b> rose &amp; fell.</p>`. The parser must read `The river rose & fell.`, and every span should point into the HTML the caller passed, so that `provenance.source.sha256` is the digest of that HTML and a token found in the parse lands on its bytes. The reader emits a paragraph at 0..40 from five pieces: `The ` verbatim from 3..7, `river` from 10..15, ` rose ` from 19..25, `&` whole from 25..30 and ` fell.` from 30..36. The text is the pieces joined, so the text and its map cannot disagree. What is left to check, that each piece comes from inside the paragraph's span and a verbatim piece is the analysed text it names, <claim id="map-checked" basis="observed">the engine already checks on every paragraph, with the reason `paragraph_text_mismatch` [conform.rs:82](../../src/conform.rs#L82 "map.mismatch(own, text, span)")</claim>. <claim id="markdown-pieces" basis="observed">matra's markdown reader already builds its maps a piece at a time, each a text, where it came from and whether it is verbatim [markdown.rs:285](../../src/decompose/markdown.rs#L285 "fn push_text(&mut self, text: &str, source: &Range<usize>, verbatim: bool)")</claim>, so it moves to the public constructor and `ReadBlock::mapped` leaves the crate: the reader matra ships is the constructor's first user. `TextMap` stays crate-private, so how a map is held can change. Naming an extracted text as the analysed text stays the rule for a binary format, where there is no source text to point into.
-- **The cap on what reaches the parser.** A paragraph built from pieces is not a slice of the analysed text, so the analysed text's length no longer bounds it: a whole piece may stand for five bytes and carry a megabyte. The engine therefore holds the paragraphs' texts together to `MAX_INPUT_BYTES`, failing with `input_too_large` and the `what` of `input`, so the law that no oversized input reaches the parser holds for a reader matra did not write. A heading's text is not parsed, but it enters the document, and <claim id="heading-unbounded" basis="observed">the engine checks a heading's level and nothing else about it [conform.rs:71-72](../../src/conform.rs#L71-L72 "if *level == 0 {")</claim>, so the same total counts the headings' texts too.
+- **The cap on what reaches the parser.** A paragraph built from pieces is not a slice of the analysed text, so the analysed text's length no longer bounds it: a whole piece may stand for five bytes and carry a megabyte. The engine therefore holds the paragraphs' texts together to `MAX_INPUT_BYTES`, failing with `input_too_large` and the `what` of `input`, so the law that no oversized input reaches the parser holds for a reader matra did not write. A heading's text is not parsed, but it enters the document, and <claim id="heading-unbounded" basis="observed">the engine checks a heading's span and level, and nothing about its text [conform.rs:47](../../src/conform.rs#L47 "if !fits(text, span) {") [conform.rs:71-72](../../src/conform.rs#L71-L72 "if *level == 0 {")</claim>, so the same total counts the headings' texts too.
 - **The span rule, public.** `Span::of_form` is the UDPipe adapter's `locate` [udpipe.rs:768](../../src/nlp/udpipe.rs#L768 "fn locate(") made public, and the adapter calls it in place of its own. The rule it applies, `form_end`, stays crate-private, with `conform::parse` still checking every parser's spans by it. A span a parser places with `Span::of_form` is therefore a span the engine accepts, and one placed any other way is still checked. The parser contract names it beside `Token::builder`. Of the three pieces the spike copied, this is the one every parser needs; the other two, grouping and building, stay crate-private under [The Rust side](#the-rust-side).
 - **Which reader ran.** `Decomposer` gains `identity`, required, returning the `Identity` the parser and the embedder report. <claim id="one-shape" basis="observed">EPR-0006 gave those two one shape so that "one reader reads both" [EPR-0006:516](0006-the-0-3-0-surface.md#L516 "one reader reads both")</claim>, and a third use keeps it. A reader with no model reports its name alone, and <claim id="identity-rule" basis="observed">the parser's rule applies: two that can read the same input differently "must not report the same identity" [nlp/mod.rs:103-104](../../src/nlp/mod.rs#L103-L104 "must not report the same identity")</claim>, so an outside reader's name carries its version. The engine records it in `provenance.reader` on every document, and a derived result copies it with the rest. matra's own readers report `markdown`, `plain_text` and `blocks`, and `Input::blocks` reports `blocks`, the reader matra ships, whatever reader a caller has registered for `Format::Blocks`: <claim id="blocks-reach-no-reader" basis="observed">it calls that reader's assembly directly and looks no reader up [lib.rs:557](../../src/lib.rs#L557 "decompose::blocks::assemble(&blocks)?")</claim>. Like every field of provenance it is a record of what a component said, not proof.
 - **Schema 2.1.** <claim id="minor-is-optional" basis="observed">A minor version adds optional fields only, and a reader of `2.0` accepts a `2.1` document [spec/README.md:89](../../spec/README.md#L89 "A minor version adds optional fields only")</claim>. So `SCHEMA_VERSION` becomes `2.1`, the schema lists `reader` under provenance without requiring it, and the Rust field is an `Option` that is `None` only on a document written before 2.1, so a saved `2.0` document still reads back. <claim id="fixtures-pin-schema" basis="observed">The conformance fixtures that carry a whole provenance pin its schema version [parity.json:26](../../spec/tests/parity/parity.json#L26 '"schema": "2.0",')</claim>: the parity, outcome and command-line fixtures are regenerated with `2.1` and a reader, and the runners that validate with every object closed fail until the schema lists the field, which keeps the two in step. The generated types of milestone 1 pick the field up by regeneration, which is why that milestone comes first.
@@ -332,7 +332,7 @@ class MatraError extends Error {
 class MatraPanicError extends Error {   // a defect in matra; not a MatraError (decision 5)
   readonly location: string;
 }
-class MatraClosedError extends Error {} // a call on an engine that has closed; not a MatraError
+class MatraClosedError extends Error {} // a call on a closed engine; `cause` is what closed it; not a MatraError
 
 function isDocumentError(item: Document | DocumentError): item is DocumentError;
 
@@ -356,28 +356,31 @@ Three classes, told apart by who is at fault.
 | What happened | What the caller sees | The engine afterwards |
 |---|---|---|
 | The library reports a failure (oversized input, unknown format, a parse that breaks the contract, a model that is not the pin) | `MatraError` with the kind and details every other channel carries | usable |
-| The parser throws a C++ exception or traps | `MatraError`: `model_invalid` while loading, `parse_failed` while parsing | usable after an exception; closed after a trap |
-| matra's own code panics | a `MatraPanicError`, which is not a `MatraError`, carrying the panic's message and location ([decision 5](#decision-core-panic)) | closed |
+| The parser throws a C++ exception or traps | `MatraError`: `model_invalid` while loading, `parse_failed` while parsing | usable after an exception; closed after a trap, with that error as its cause |
+| matra's own code panics | a `MatraPanicError`, which is not a `MatraError`, carrying the panic's message and location ([decision 5](#decision-core-panic)) | closed, with the panic as its cause |
 
 - **Kinds cross as data.** <claim id="error-serde" basis="observed">`Error` already serializes as its kind, message and details [domain.rs:455](../../src/domain.rs#L455 "impl Serialize for Error")</claim>. The spike passed only the message as a string; the binding passes the serialized error, and the wrapper builds the `MatraError` from it.
 - **The parser's failures are the parser's.** <claim id="native-catches-panic" basis="observed">The native adapter catches a panic at the C++ boundary and reports `ParseFailed` [udpipe.rs:695](../../src/nlp/udpipe.rs#L695 "fn catch_parse_panic")</claim>. The wrapper does the same at the one place it calls the parser module. <claim id="cpp-contained" basis="observed">In the spike a C++ exception thrown inside the parser, from inside a call the core was making, arrived as `parse failed`, and the same instance then loaded a good model and parsed [the spike](#what-the-spike-measured)</claim>. A trap is different: memory after an abort is not to be trusted, so the engine closes and the caller loads a new one.
-- **A panic cannot be caught in the core.** On this target a panic aborts. A hook records its message and location before it does; the wrapper catches the trap, attaches what the hook recorded, closes the engine, and rejects. A call on a closed engine rejects with a `MatraClosedError` ([Engine lifecycle](#engine-lifecycle)).
+- **A panic cannot be caught in the core.** On this target a panic aborts. A hook records its message and location before it does; the wrapper catches the trap, attaches what the hook recorded, closes the engine, and rejects. A call on a closed engine rejects with a `MatraClosedError`, whose `cause` is what closed it ([Engine lifecycle](#engine-lifecycle)).
 
 ### Engine lifecycle
 
-An engine is in one of three states, and never leaves the second or the third. Working names, fixed when built.
+These rules are proposed design. None is measured behaviour: the spike had no queue, no `close` and no iteration, and milestone 5 builds and tests each one. Working names, fixed when built.
+
+An engine is open or closed, and a closed engine never reopens. A closed engine remembers what closed it, and hands that to every later call as the `cause` of its `MatraClosedError`. "Panicked" below is the name of one of those causes, not a third kind of engine.
 
 | State | Reached when | A call made in it |
 |---|---|---|
 | open | `Engine.load` resolves | queues and runs in order |
-| closed | `close()` is called, or the parser traps | rejects with `MatraClosedError` |
-| panicked | matra's own code panics | rejects with `MatraClosedError`, whose `cause` is the `MatraPanicError` |
+| closed, by the caller | `close()` is called | rejects with `MatraClosedError`, with no `cause` |
+| closed, by a trap | the parser traps | rejects with `MatraClosedError`, whose `cause` is the `MatraError` the trap was reported as |
+| closed, panicked | matra's own code panics | rejects with `MatraClosedError`, whose `cause` is the `MatraPanicError` |
 
-- **`close()` is idempotent.** On an open engine it ends the worker. On a closed or panicked one it does nothing. It never throws.
-- **Closing with calls outstanding.** The call in flight and every queued call reject with `MatraClosedError`. A parse that has started cannot be interrupted, so ending the worker is the only way to stop one.
-- **A panic or a trap with calls outstanding.** The call that met it rejects with what it met: a `MatraPanicError` for a panic, the `MatraError` of the table above for a parser trap. Every queued call rejects with `MatraClosedError` carrying that error as its `cause`. One defect is reported once, and each call that never ran says why.
-- **Leaving `for await` early.** `analyzeAll` takes one input from the caller's iterable when the consumer asks for the next item and not before, as <claim id="rust-pulls-lazily" basis="observed">Rust's reads nothing until its iterator is pulled [lib.rs:463](../../src/lib.rs#L463 "Nothing is read or parsed until the returned iterator is pulled")</claim>. So a `break`, a `return` or a throw inside the loop leaves nothing of that iteration in the queue: no further input is taken, the caller's iterable is closed if it has a `return`, and the engine stays open for the next call. An item in flight, which only a caller driving the iterator by hand can walk away from, runs to its end and its result is dropped.
-- **A closed engine ends an iteration.** A document that fails is an item. An engine that closes or panics is not: the pending step rejects as above and the iteration is over.
+- **`close()` is idempotent.** On an open engine it ends the worker. On a closed one, whatever closed it, it does nothing and the remembered cause stays. It never throws.
+- **Closing with calls outstanding.** The call in flight and every queued call reject with `MatraClosedError`. <claim id="parse-uninterruptible" basis="assumed">A parse that has started cannot be interrupted from outside the worker, so ending the worker is the only way to stop one</claim>; milestone 5 tests it.
+- **A panic or a trap with calls outstanding.** The call that met it rejects with what it met: a `MatraPanicError` for a panic, the `MatraError` of the table under [Failures](#failures) for a parser trap. Every queued call, and every call made afterwards, rejects with `MatraClosedError` carrying that error as its `cause`. One defect is reported once, and each call that never ran says why.
+- **Leaving `for await` early.** `analyzeAll` takes one input from the caller's iterable when the consumer asks for the next item and not before, as <claim id="rust-pulls-lazily" basis="observed">Rust's reads nothing until its iterator is pulled [lib.rs:463](../../src/lib.rs#L463 "Nothing is read or parsed until the returned iterator is pulled")</claim>. So a `break`, a `return` or a throw inside the loop leaves nothing of that iteration in the queue: no further input is taken, the iterator `analyzeAll` obtained from the caller's iterable has its `return` called if it has one, and the engine stays open for the next call. An item in flight, which only a caller driving the iterator by hand can walk away from, runs to its end and its result is dropped.
+- **A closed engine ends an iteration.** A document that fails is an item. An engine that closes is not: the pending step rejects as above and the iteration is over.
 - **No caller reads a message.** Each class sets its own `name`, so a caller matches with `instanceof`, or by `name` where a bundle holds two copies of the package.
 - **Outcome functions have no lifecycle.** They hold no engine and no state. A panic in one rejects with `MatraPanicError`, the wrapper discards that instance of the core, and the next call starts another.
 
@@ -609,7 +612,7 @@ The spike is the proof that the public surface was almost enough: an outside cra
 
 </decision>
 
-<decision id="token-deps" title="2. What does a token built through the builder say in a column the parser left out?" reversible="costly" grounds="builder-deps-empty adapter-deps-underscore features-drop-underscore misc-already-empty deps-unasserted deps-documented">
+<decision id="token-deps" title="2. What does a token built through the builder say in a column the parser left out?" reversible="costly" grounds="builder-deps-empty adapter-deps-underscore features-drop-underscore misc-already-empty deps-pinned deps-documented">
 
 <choice key="a" title="`_` for `deps`, as matra's own adapter writes">
 
@@ -633,7 +636,7 @@ The builder stays empty, and matra's adapter writes empty for `deps` too. Absenc
 
 (a) ends the mismatch by copying one adapter's placeholder into the builder, which would then start `xpos` and `misc` empty and `deps` at `_`: two spellings of absence inside one constructor. `_` is how a CoNLL-U file writes an empty column, and a `Token` is not a line of that file. The domain already holds that rule in the columns beside this one: <claim id="features-drop-underscore" basis="observed">the features column reads `_` and the empty string as the same nothing [domain.rs:779](../../src/domain.rs#L779 "no pair, so both give an empty map")</claim>, and <claim id="misc-already-empty" basis="observed">the adapter's `misc` is empty where there is nothing to say, so `deps` is the one column of matra's own output that says `_` [parity.json:80-81](../../spec/tests/parity/parity.json#L80-L81 '"misc": "",')</claim>. (c) finishes the rule where (a) would write its one exception into the builder.
 
-It is cheapest now. <claim id="deps-unasserted" basis="observed">The conformance suite asserts six token fields and passes the remaining columns through unasserted [spec/README.md:121-123](../../spec/README.md#L121-L123 "are passed through unmodified and are not asserted")</claim>, no TypeScript is published, and a parser built through the builder today already writes empty.
+It is cheaper now than it will be: no TypeScript is published, and a parser built through the builder today already writes empty. It is not free. <claim id="deps-pinned" basis="observed">Only the conformance suite's command-line lane leaves `deps` unasserted; the parity lane compares the whole `Document`, so the parity and outcome fixtures pin `"deps": "_"` on every token, as the worked examples' committed outputs do [spec/README.md:101](../../spec/README.md#L101 "compares the whole `Document`") [spec/README.md:121-123](../../spec/README.md#L121-L123 "are passed through unmodified and are not asserted") [parity.json:80](../../spec/tests/parity/parity.json#L80 '"deps": "_",')</claim>. All of them are regenerated in the pull request that makes the change.
 
 </recommendation>
 
@@ -731,7 +734,7 @@ No new name anywhere. A defect in matra reads as a parser failure.
 
 <choice key="d" title="A panic class of its own, and one for a closed engine">
 
-The rejection is a `MatraPanicError` (a working name): an `Error` that is not a `MatraError`, carrying the panic's message and location, with the trap as its `cause`. The engine closes. A call on a closed engine rejects with a `MatraClosedError`, also outside `MatraError`. Neither is a kind, and nothing is added to the error schema, Rust, Python or the command line.
+The rejection is a `MatraPanicError` (a working name): an `Error` that is not a `MatraError`, carrying the panic's message and location, with the trap as its `cause`. The engine closes. A call on a closed engine rejects with a `MatraClosedError`, also outside `MatraError`, whose `cause` is what closed it: the panic, a parser trap's error, or nothing after `close()` ([Engine lifecycle](#engine-lifecycle)). Neither is a kind, and nothing is added to the error schema, Rust, Python or the command line.
 
 </choice>
 
@@ -739,7 +742,7 @@ The rejection is a `MatraPanicError` (a working name): an `Error` that is not a 
 
 A kind is a failure the library reports and a caller can act on. A panic is a defect in matra, and each language already has its own word for that which is outside the error contract: an unwinding panic in Rust, an exception that is not a `MatraError` in Python. It must be loud, name itself and say where, which the hook provides, and it must close the engine, because the spike saw the instance misbehave afterwards. (c) hides a defect behind a kind that tells the caller to check their input.
 
-That is (a)'s case, and (d) keeps all of it. What (a) leaves out is a name. A plain `Error` is what JavaScript throws for anything, and under (a) it is also what a call on a closed engine rejects with, so a caller or an alerting rule that wants to tell a defect in matra from a closed engine or a failed fetch has to read the message. <claim id="never-parse-message" basis="observed">The error contract tells every caller never to do that [error.schema.json:5](../../spec/schema/v2/error.schema.json#L5 "never parse `message`")</claim>. <claim id="python-panic-class" basis="observed">Python already has the analogue: a panic that crosses its binding raises `pyo3_runtime.PanicException`, a named class that derives from `BaseException` and not from `MatraError` [_core.pyi:152-153](../../python/matra/_core.pyi#L152-L153 "pyo3_runtime.PanicException")</claim>. (d) is that in TypeScript: outside the kinds, and matchable.
+That is (a)'s case, and (d) keeps all of it. What (a) leaves out is a name. A plain `Error` is what JavaScript throws for anything, and under (a) it is also what a call on a closed engine rejects with, so a caller or an alerting rule that wants to tell a defect in matra from a closed engine or a failed fetch has to read the message. <claim id="never-parse-message" basis="observed">The error contract tells every caller never to do that [error.schema.json:5](../../spec/schema/v2/error.schema.json#L5 "never parse `message`")</claim>. Python already has the analogue, and it is PyO3's, not matra's: <claim id="python-panic-class" basis="observed">PyO3 raises a Rust panic that reaches Python as `PanicException`, a named class deriving from `BaseException` [PyO3's documentation](https://docs.rs/pyo3/latest/pyo3/panic/struct.PanicException.html)</claim>, so it is outside `MatraError`. matra's stub names the class for one case of it, an engine touched from the wrong thread [_core.pyi:152-153](../../python/matra/_core.pyi#L152-L153 "pyo3_runtime.PanicException"). (d) is that in TypeScript: outside the kinds, and matchable.
 
 </recommendation>
 
@@ -805,7 +808,7 @@ Replacing the reader matra ships for a format stays what `with_reader` is for, a
 
 (b) refuses half the case: a caller's second reader, but not a caller's reader landing on one matra ships, which is the same mistake when the caller did not know matra shipped one. It also has the engine remember which readers were its own. (c) holds no such state: adding refuses, setting sets. The setting method is unconditional so that the documented use, a reader in place of the one this build ships, is one call that keeps working whichever readers a later build adds or drops.
 
-The two design reviews of this proposal disagree here. The first, which read the crate against the published design literature alone, agreed with (a). The independent review of 2026-12-14 applied a rule that a registry refuses a duplicate and names both registrants, and prefers (c). Claude recommends (c), and the principal decides.
+Two design reviews of this decision disagreed: one preferred (a), and one (c). The argument for (c) is the one above, that a wrong registration fails where it is made and not at a later read of `provenance.reader`. Claude recommends (c) on that argument, and the case for (a) is set out in full below.
 
 </recommendation>
 
