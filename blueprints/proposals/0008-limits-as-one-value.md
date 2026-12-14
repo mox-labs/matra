@@ -5,7 +5,7 @@
 - Pinned at: `beb07edc5967be0e0a7ed6cfee1fc9602ffbfb04` (every code citation below opens at this commit)
 - Proposal PR: [#195](https://github.com/mox-labs/matra/pull/195)
 - Tracking issue: [#196](https://github.com/mox-labs/matra/issues/196)
-- Status: proposed
+- Status: accepted
 
 ## Summary
 
@@ -550,6 +550,8 @@ Neither is a reason to adopt anything here. Both show the question decision 5 an
 
 ## Unresolved questions
 
+Decision 1 is ruled: the value stays inside the crate. Decisions 2 to 7 describe the published value, which is not being built, so they carry no ruling and stay open: each is deferred until a caller needs the value published, and is ruled on then.
+
 <decision id="publish" title="1. Is the value published now, or kept inside the crate?" reversible="costly" grounds="summarize-refused keyphrases-refused no-issue server-case browser-case epr7-constants raise-deferred tfidf-default-shared">
 
 <choice key="a" title="Published now">
@@ -577,6 +579,12 @@ Everything else (a) offers answers a caller nobody has met. The repository's iss
 The case for (a). The one thing a caller cannot do without matra is raise a cap, and under (b) no caller can do anything they cannot do today. A batch job that wants a TextRank summary of a book, or more than the new linear defaults allow, still has no route at all, and a server and a browser each restate matra's measures in their own code. The raise also moves the server the wrong way: every caller gets higher outcome costs by default, and under (b) none has a way to lower them. (b)'s raise waits on measurements that do not exist yet, so the gap stays open until they do, where a published field closes it the day it ships. The keyphrase refusal is not a shared default either: RAKE's cap is RAKE's own number, so raising it rests on the measurement alone. And (b) leaves EPR-0007 to publish the limits as constants in a fourth language, which a later proposal would then replace in four. Before 1.0 that replacement costs little, but it is a cost.
 
 </against>
+
+<ruling response="accept" date="2026-12-14">
+
+The principal chose (b) in a working session: the value is not published and stays inside the crate. Claude's summary of its recommendations named this one ("don't publish"), and the principal answered "yeah recs sound good actually". Decisions 2 to 7 describe the published value, which is not being built, so they carry no ruling: each is deferred until a caller needs the value published, and is ruled on then.
+
+</ruling>
 
 </decision>
 
