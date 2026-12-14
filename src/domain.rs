@@ -44,9 +44,12 @@ pub mod limits {
     /// on stdin as the bytes arrive.
     ///
     /// 8 MiB holds book-length English (a typical novel is ~1.5 MiB,
-    /// 200k words) with headroom. Beyond it the parser's intermediate
-    /// memory grows past safe limits on a typical workstation (UDPipe's
-    /// per-token allocations cross ~1 GiB resident at this size).
+    /// 200k words) with headroom. Beyond it the parser's memory grows
+    /// past what a typical workstation should give one call. The one
+    /// recorded measurement is a single run on one machine: an input just
+    /// under this size, analysed through the command line with UDPipe,
+    /// peaked at about 2.7 GB resident, the command line's own share of
+    /// that not separated out.
     pub const MAX_INPUT_BYTES: usize = 8 * 1024 * 1024;
 
     /// The largest configuration file read, in bytes: 64 KiB.
@@ -121,13 +124,14 @@ pub mod limits {
     pub const MAX_COMPRESSION_PARAGRAPH_BYTES: usize = 256 * 1024;
 
     /// The fewest words a paragraph needs for a readability grade: 11
-    /// (more than 10), counted by whitespace.
+    /// (more than 10), counted as `word_count` counts them: the parse's
+    /// tokens that are not punctuation, not whitespace-separated words.
     ///
     /// Below it `readability_grade` stays `None`.
     pub const MIN_READABILITY_WORDS: usize = 11;
 
     /// The fewest words a paragraph needs for a compression ratio: 51
-    /// (more than 50), counted by whitespace.
+    /// (more than 50), counted as [`MIN_READABILITY_WORDS`] counts them.
     ///
     /// Below it `compression_ratio` stays `None`.
     pub const MIN_COMPRESSION_WORDS: usize = 51;

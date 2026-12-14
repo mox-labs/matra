@@ -7,9 +7,9 @@ outcome functions take a ``Document`` and never text, and every input
 keyword of ``Engine.analyze`` reaches the parser through the one route
 that applies the cap.
 
-``MAX_INPUT_BYTES`` is the bound past which UDPipe's per-token allocations
-cross roughly a gigabyte resident, so a gap would be a memory-exhaustion
-path reachable from Python and not from Rust.
+``MAX_INPUT_BYTES`` bounds what the parser is given, and its memory grows
+with its input, so a gap would be a memory-exhaustion path reachable from
+Python and not from Rust.
 
 Requires the UDPipe model:
 
