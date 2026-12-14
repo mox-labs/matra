@@ -79,12 +79,14 @@ impl Source for FileSource {
 /// Read `source` to its end, refusing more than [`MAX_INPUT_BYTES`].
 ///
 /// The gate above trusts the size the filesystem recorded, and a file can
-/// grow after it is checked. The read stops one byte past the cap, so the
-/// most this holds is the cap whatever the file does meanwhile.
+/// grow after it is checked. The read stops one byte past the cap, so what
+/// this holds is bounded whatever the file does meanwhile: the bytes read
+/// are at most the cap plus one, in a vector that grows by doubling and
+/// so may reserve up to about twice that.
 fn read_bounded(source: impl Read, path: &Path) -> domain::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     source
-        .take((MAX_INPUT_BYTES as u64).saturating_add(1))
+        .take(MAX_INPUT_BYTES as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| Error::Io(IoContext::cannot("read", path, &e)))?;
     if bytes.len() > MAX_INPUT_BYTES {
@@ -215,7 +217,9 @@ mod tests {
     /// a file that grew between the two was held in full. A stream of
     /// twice the cap stands for the grown file: the read stops one byte
     /// past the cap. The stream ends, so a read that is not bounded
-    /// fails this test and does not exhaust memory.
+    /// fails this test and does not exhaust memory. It covers the bounded
+    /// read itself, not that `FileSource::read` calls it: a file growing
+    /// between the check and the read cannot be staged deterministically.
     #[test]
     fn a_read_that_outgrows_the_checked_size_stops_at_the_cap() {
         let grown = std::io::repeat(b'a').take(2 * MAX_INPUT_BYTES as u64);
