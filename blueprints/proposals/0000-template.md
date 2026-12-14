@@ -8,12 +8,13 @@
 - Status: proposed (only the owner changes it to `accepted`)
 
 <!--
-Copy this file to NNNN-short-name.md with the next free number, fill every
-section, and open a pull request. It may merge with its status `proposed`,
+Copy this file to NNNN-short-name.md with the next free number, fill it to
+one page (the summary, at most three decisions, the first milestone), and
+open a pull request. It may merge with its status `proposed`,
 so the docsite renders it for review; that decides nothing. Acceptance is a
 change of the status line to `accepted`, and only the project owner merges
 a pull request that makes it. An enhancement proposal is for a substantial
-change matra's users notice; a minor change to the public surface is an API
+architecture or design change; a minor change to the public surface is an API
 change proposal (an issue labelled `acp`), and tooling, docs, CI, refactors
 and bug fixes are plain pull requests. See blueprints/README.md for the
 process.
