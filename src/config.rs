@@ -775,10 +775,23 @@ fn read_config_file(path: &Path) -> domain::Result<Option<String>> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(Error::Io(domain::IoContext::cannot("read", path, &e))),
     };
-    // The recorded size can be stale or, for a path that is not a regular
-    // file, absent, so the read itself stops one byte past the cap.
+    match String::from_utf8(read_capped(file, path)?) {
+        Ok(text) => Ok(Some(text)),
+        Err(_) => Err(Error::InvalidInput {
+            reason: "config_not_utf8",
+            message: format!("{}: not valid UTF-8", path.display()),
+        }),
+    }
+}
+
+/// Read `source` to its end, refusing more than the config cap.
+///
+/// The recorded size can be stale or, for a path that is not a regular
+/// file, say nothing, so the read itself stops one byte past the cap.
+fn read_capped(source: impl Read, path: &Path) -> domain::Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    file.take(MAX_CONFIG_BYTES + 1)
+    source
+        .take(MAX_CONFIG_BYTES + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| Error::Io(domain::IoContext::cannot("read", path, &e)))?;
     if bytes.len() > limits::MAX_CONFIG_FILE_BYTES {
@@ -788,13 +801,7 @@ fn read_config_file(path: &Path) -> domain::Result<Option<String>> {
             what: "config_file_read",
         });
     }
-    match String::from_utf8(bytes) {
-        Ok(text) => Ok(Some(text)),
-        Err(_) => Err(Error::InvalidInput {
-            reason: "config_not_utf8",
-            message: format!("{}: not valid UTF-8", path.display()),
-        }),
-    }
+    Ok(bytes)
 }
 
 #[cfg(test)]
@@ -1380,15 +1387,16 @@ algorithm = "rake"
         );
     }
 
-    /// Regression: the size was checked and the file then read whole.
-    /// `/dev/zero` records a size of 0 and never ends, as a file that
-    /// grows after the check does not end at its recorded size. The
-    /// unbounded read ran until memory was exhausted; this one stops one
-    /// byte past the cap.
-    #[cfg(unix)]
+    /// Regression: the size was checked and the file then read whole. A
+    /// stream of twice the cap stands for a file that outgrew its recorded
+    /// size: the read stops one byte past the cap. The stream ends, so a
+    /// read that is not bounded fails this test and does not exhaust
+    /// memory. It covers the bounded read itself, not that
+    /// `read_config_file` calls it.
     #[test]
     fn a_config_read_that_outgrows_its_recorded_size_stops_at_the_cap() {
-        match read_config_file(Path::new("/dev/zero")) {
+        let grown = std::io::repeat(b'#').take(2 * MAX_CONFIG_BYTES);
+        match read_capped(grown, Path::new("config.toml")) {
             Err(Error::InputTooLarge {
                 limit,
                 actual,
@@ -1398,8 +1406,19 @@ algorithm = "rake"
                 assert_eq!(actual, limits::MAX_CONFIG_FILE_BYTES + 1);
                 assert_eq!(what, "config_file_read");
             }
-            other => panic!("expected InputTooLarge, got {other:?}"),
+            other => panic!("expected InputTooLarge, got {:?}", other.map(|v| v.len())),
         }
+    }
+
+    #[test]
+    fn a_config_file_exactly_at_the_cap_is_accepted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        std::fs::write(&path, vec![b'#'; limits::MAX_CONFIG_FILE_BYTES]).unwrap();
+        assert_eq!(
+            read_config_file(&path).unwrap().map(|text| text.len()),
+            Some(limits::MAX_CONFIG_FILE_BYTES)
+        );
     }
 
     #[test]
