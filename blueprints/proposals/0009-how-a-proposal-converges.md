@@ -181,9 +181,9 @@ Eleven of their fifteen decisions are marked `costly`, so as marked the rule del
 
 </against>
 
-<ruling response="accept" date="2026-12-14">
+<ruling response="redirect" date="2026-12-14">
 
-(a), the recommended choice: the rules apply to EPR-0007 and EPR-0008 as they stand. Recorded with decision 1, on the same words and the same footing: the principal's merge of the pull request that records it.
+(b), new proposals only. This differs from the recommendation, which was (a). In the pull requests that accept them, the principal rules on every decision in EPR-0007 and on the first in EPR-0008, whose other six are deferred until the value is published, so nothing in either is left to settle by review, and (a) would record a re-reading of their marks that will not happen. The principal did not choose (b) in words: Claude records it because it is what the other two rulings make true, and the principal's merge of the pull request that records it is what makes it the ruling.
 
 </ruling>
 
