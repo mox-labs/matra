@@ -13,7 +13,7 @@ matra holds its work to eleven bounds, each a constant compiled into the crate, 
 
 Publishing the value, so that a server can ask for less and a batch job for more, is the first question below, and Claude recommends waiting for a caller who asks. The design for that day is written out under [When the value is published](#when-the-value-is-published), so the question is judged against something concrete, and decisions 2 to 7 settle its parts. The other five bounds are not caps on a call: three decide whether a metric is measured, and two guard matra's own reads.
 
-Two independent design reviews, 2026-12-14, read this proposal against the code. They changed four recommendations (decisions 1, 2, 3 and 5), corrected a sentence about a cap of zero, and found defects in today's code, listed under [Requirements from review](#requirements-from-review).
+Two independent design reviews, 2026-12-14, read this proposal against the code. They changed three recommendations (decisions 1, 2 and 3) and the domain of decision 5's, corrected a sentence about a cap of zero, and found defects in today's code, listed under [Requirements from review](#requirements-from-review).
 
 <pragmatics>
 
@@ -27,7 +27,8 @@ Rule on the seven decisions under [Unresolved questions](#unresolved-questions),
 
 - Record each ruling in its decision, as a named step in a pull request.
 - Keep the tracking issue, [#196](https://github.com/mox-labs/matra/issues/196), current with the [milestones](#milestones).
-- After acceptance, build milestone 1 whatever decision 1 says, since it changes nothing a caller sees, and the later milestones only as decision 1 rules.
+- Build milestone 2 without waiting for a ruling: it is bug fixes in today's code, each a plain pull request.
+- After acceptance, build milestone 1 whatever decision 1 says, since it changes nothing a caller sees, and what follows it only as decision 1 rules.
 - Repeat the measurements under [What was measured](#what-was-measured) in a test or a recorded script when the milestone that relies on them lands.
 
 </will>
@@ -41,8 +42,8 @@ Rule on the seven decisions under [Unresolved questions](#unresolved-questions),
 
 <wont>
 
-- Build anything while the proposal is `proposed`, change its status, or merge a pull request that does.
-- Change a default value without measuring it. Milestone 1 keeps every default the number it is today; a new default is its own measured change, and under decision 1's (b) the linear methods' are the first.
+- Build anything this proposal designs while it is `proposed`, change its status, or merge a pull request that does. Milestone 2's bug fixes design nothing and are not held by this.
+- Change a default value without measuring it. Milestone 2 changes none, milestone 1 keeps every default the number it is today; a new default is its own measured change, and under decision 1's (b) the linear methods' are the first.
 - Edit EPR-0007. Where this proposal changes what EPR-0007 sketches, it says so here, and the change is made in EPR-0007 when the owner has ruled on both.
 
 </wont>
@@ -381,9 +382,9 @@ options.limits = engine.limits();
 let summary = matra::summarize_with(&doc, 10, options)?;
 ```
 
-- **`matra::Limits`, not `matra::domain::Limits`.** The type is defined in `domain.rs`, because the source port and `extraction/` have to read it and boundary rules 2 and 5 let them import the domain and nothing above it. It is published at the crate root, and that is the path the guides write: <claim id="block-at-root" basis="observed">`Block` and the method selectors are re-exported there, beside the functions that take them [lib.rs:29](../../src/lib.rs#L29 "pub use domain::Block;")</claim>, and `Limits` is an argument of an `Engine` method and a field of three root types. `matra::domain::Limits` names the same item, as `matra::domain::Block` does.
+- **`matra::Limits`, not `matra::domain::Limits`.** The type is defined in `domain.rs`, because `extraction/` has to read it and boundary rule 5 lets it import the domain and nothing above it. It is published at the crate root, and that is the path the guides write: <claim id="block-at-root" basis="observed">`Block` and the method selectors are re-exported there, beside the functions that take them [lib.rs:29](../../src/lib.rs#L29 "pub use domain::Block;")</claim>, and `Limits` is an argument of an `Engine` method and a field of three root types. `matra::domain::Limits` names the same item, as `matra::domain::Block` does.
 - **The options types live with the selectors.** <claim id="selectors-in-extraction" basis="observed">`SummaryMethod` and `KeyphraseMethod` are defined in `extraction/`, a private module, and reach callers through the crate root [extraction/mod.rs:37](../../src/extraction/mod.rs#L37 "pub enum SummaryMethod {") [lib.rs:32-34](../../src/lib.rs#L32-L34 "KeyphraseMethod, SummaryMethod, keyphrases, keyphrases_with, summarize, summarize_with,")</claim>. The domain cannot hold a type with a selector in it, since the domain imports nothing else in matra. So the three options types sit in `extraction/mod.rs`, which imports `domain::Limits` and so keeps rule 5, and are re-exported with the selectors. `ClusterOptions` is there too, beside the cluster check it feeds, though `clusters` itself is in the composition root. `SummaryMethod` and `KeyphraseMethod` gain a `Default`, the method the plain form already runs.
-- **Options are passed by value.** Each is `Copy`, as `Limits` and the selectors are, and smaller than the references it would save.
+- **Options are passed by value.** Each is small and `Copy`, as `Limits` and the selectors are, so a borrow buys nothing.
 - **`n` and `threshold` stay arguments.** They are what the call asks for; the options are how it is done.
 - **A struct a caller cannot write as a literal.** Every type here is `#[non_exhaustive]` with public fields, so a caller outside the crate starts from a default and sets fields, and the next cap or the next option is an addition. No setters: a public field already is one. None carries a method a caller needs across a language boundary, which is what lets Python and TypeScript mirror each as attributes and an object.
 - **Names carry no implementation** beyond the selectors' own: each cap is named for the gate a caller selects and the unit the caller can count (decision 4).
@@ -567,7 +568,7 @@ Milestone 1: one value, its default and every check reading it, all crate-privat
 
 The measured gap is a default, not a missing setting. <claim id="tfidf-default-shared" basis="observed">TF-IDF's cap of 2,000 sentences is the number TextRank's holds, and its own documentation says it shares the value "but not the cost model" [domain.rs:75-77](../../src/domain.rs#L75-L77 "but not the cost model")</claim>: a method whose cost is linear carries the bound of one whose cost is quadratic, which is how a 1 MiB text is analysed and then refused a summary. A measured default closes that for every caller, with no new name. Publishing closes it only for the caller who finds the field and takes on the cost of the number.
 
-Everything else (a) offers answers a caller nobody has met. The repository's issues hold no request for a different limit, and the server and browser cases are reasoned, not reported. Against that, (a) is six fields in Rust, Python, the configuration file and then TypeScript, a changed `Source` port, and cost figures nobody has measured, published as guidance for raising a cap. A public name can be added later and not taken back, and the shape a first real caller needs is not known: [decision 2](#decision-outcome-arrival) changed in review for that reason. (b) delivers everything matra itself needs (a per-build default, one place for every cap, checks that read a value) and keeps every new public name unwritten until a caller's case shapes it. It is also the maintainer's own instinct, and it fits the rule that a capability waits for its consumer.
+Everything else (a) offers answers a caller nobody has met. The repository's issues hold no request for a different limit, and the server and browser cases are reasoned, not reported. Against that, (a) is six fields in Rust, Python, the configuration file and then TypeScript, a changed `Source` port, and cost figures nobody has measured, published as guidance for raising a cap. A public name can be added later and not taken back, and the shape a first real caller needs is not known: [decision 2](#decision-outcome-arrival) changed in review for that reason. (b) delivers everything matra itself needs (a per-build default, one place for every cap, checks that read a value) and keeps every new public name unwritten until a caller's case shapes it. It fits the rule that a capability waits for its consumer.
 
 </recommendation>
 
@@ -793,7 +794,7 @@ What the owner should confirm or strike, collected from the claims above that st
 
 ## Future possibilities
 
-- **Measured defaults.** With the value in place, each default can follow a measurement of its method's cost, and the WebAssembly build its own, each one line and its own pull request.
+- **A measured default for the WebAssembly build.** Milestone 3 measures the native defaults. With the value in place, the WebAssembly build can follow a measurement of its own, one line and its own pull request.
 - **A flag for one run,** if a command-line caller asks for a cap that differs from their file's for a single command.
 - **The field in the error's message.** Python's limit names its remedy in the error; `InputTooLarge`'s message could name the field to raise. It is text for a person, so it changes no contract.
 - **A cap on time.** Every cap here is on size, and the 1 MiB run took 70 seconds. A server's real budget may be time; matra has no cancellation today.
