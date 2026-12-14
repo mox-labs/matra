@@ -629,6 +629,12 @@ And (b) needs no exception to rule 7. Under (a) the binding calls a crate-privat
 
 </against>
 
+<ruling response="accept" date="2026-12-14">
+
+The principal chose (a) in a working session: the binding lives in the crate, behind a `wasm` feature, and the repository does not become a workspace. Claude's summary of its recommendations named this one ("no workspace"), and the principal answered "yeah recs sound good actually".
+
+</ruling>
+
 </decision>
 
 <decision id="token-deps" title="2. What does a token built through the builder say in a column the parser left out?" reversible="costly" grounds="builder-deps-empty adapter-deps-underscore features-drop-underscore misc-already-empty deps-pinned deps-documented">
@@ -665,6 +671,12 @@ Every document matra writes changes: each token's `deps` goes from `_` to empty 
 
 </against>
 
+<ruling response="accept" date="2026-12-14">
+
+(c), the recommended choice: absence is spelled empty, in the builder and in matra's adapter. The principal did not name this decision. The decision sheet listed it under "Settled by review, unless you object", and the principal, in a working session, answered Claude's recommendations as a whole with "yeah recs sound good actually" and raised no objection.
+
+</ruling>
+
 </decision>
 
 <decision id="analyze-all" title="3. What does `analyzeAll` return?" reversible="costly" grounds="python-lazy parse-seconds">
@@ -692,6 +704,12 @@ Every document matra writes changes: each token's `deps` goes from `_` to empty 
 The owner was shown (a), and an awaited array is what a JavaScript reader expects. With no directory input in this surface, a caller who wants results one at a time can loop over `analyze`, which makes `analyzeAll` a convenience either way, and the simpler convenience is the array.
 
 </against>
+
+<ruling response="accept" date="2026-12-14">
+
+(b), the recommended choice: `analyzeAll` returns an async iterable. The principal did not name this decision. The decision sheet listed it under "Settled by review, unless you object", and the principal, in a working session, answered Claude's recommendations as a whole with "yeah recs sound good actually" and raised no objection.
+
+</ruling>
 
 </decision>
 
@@ -728,6 +746,12 @@ The direction matters more than the flavour. Moving from (b) to (a) later widens
 (a) is the only flavour that has parsed a document in a browser. (b) rests on a probe and a prediction. <claim id="callers-current-engines" basis="assumed">It also assumes the people who will use a new package run engines recent enough to have the newer instruction</claim>, and the one platform most likely to lag, a phone's browser, is the one nothing here measured. A warning in a console is not a failure, and no date for the older instruction's removal is in evidence.
 
 </against>
+
+<ruling response="accept" date="2026-12-14">
+
+(b), the recommended choice: the parser build uses the newer instruction, and milestone 5 tests the prediction it rests on before anything ships. The principal did not name this decision. The decision sheet listed it under "Settled by review, unless you object", and the principal, in a working session, answered Claude's recommendations as a whole with "yeah recs sound good actually" and raised no objection.
+
+</ruling>
 
 </decision>
 
@@ -771,6 +795,12 @@ That is (a)'s case, and (d) keeps all of it. What (a) leaves out is a name. A pl
 
 </against>
 
+<ruling response="accept" date="2026-12-14">
+
+(d), the recommended choice: a panic class of its own and one for a closed engine, both outside `MatraError`, their names working names until milestone 4. The principal did not name this decision. The decision sheet listed it under "Settled by review, unless you object", and the principal, in a working session, answered Claude's recommendations as a whole with "yeah recs sound good actually" and raised no objection.
+
+</ruling>
+
 </decision>
 
 <decision id="package-name" title="6. What is the package called on npm?" reversible="costly" grounds="one-name">
@@ -798,6 +828,12 @@ The name on crates.io and PyPI. On 2026-11-18 the registry at `registry.npmjs.or
 An unscoped name is a claim on a shared namespace that npm may refuse or a similar name may contest, and a scope is the registry's own answer to who a package belongs to. If the name is taken between this text and the first release, (b) is what remains.
 
 </against>
+
+<ruling response="accept" date="2026-12-14">
+
+The principal chose (a) in a working session: the package is `matra` on npm. Claude's summary of its recommendations named this one ("`matra`"), and the principal answered "yeah recs sound good actually".
+
+</ruling>
 
 </decision>
 
@@ -839,6 +875,12 @@ The case for (c) is where the failure lands. Under (a) a second registration for
 
 </against>
 
+<ruling response="accept" date="2026-12-14">
+
+(a), the recommended choice: `with_reader` replaces, as today, and each document records the reader that read it. The principal did not name this decision. The decision sheet listed it under "Settled by review, unless you object", and the principal, in a working session, answered Claude's recommendations as a whole with "yeah recs sound good actually" and raised no objection.
+
+</ruling>
+
 </decision>
 
 <decision id="text-detection" title="8. Is text detected as bytes are?" reversible="costly" grounds="input-doc-promises text-skips-detection signature-outranks-utf8 js-decodes-lossily text-doc-names-format lossy-wider">
@@ -866,6 +908,12 @@ A caller who holds a string has said that it decodes, and a signature does not a
 The type is already evidence, and in Rust the caller has also named a format: two statements a lying file name does not make. <claim id="text-doc-names-format" basis="observed">The constructor's own documentation reads that way, where the type's does not: "Text in a format the caller names" [lib.rs:96](../../src/lib.rs#L96 "Text in a format the caller names")</claim>. Under (b) no constructor but blocks reads, as text, a text that opens with `%PDF`, and a string's bytes go to a PDF reader when a caller has registered one. <claim id="lossy-wider" basis="inferred">And (b) closes two signatures of a wider problem: a Latin-1 file read with `file.text()` decodes into noise with no signature to catch, under either choice</claim>, so the defence that covers JavaScript is the guide telling a page to pass a file's bytes, which this proposal does either way.
 
 </against>
+
+<ruling response="accept" date="2026-12-14">
+
+(b), the recommended choice: text is detected as bytes are. The principal did not name this decision. The decision sheet listed it under "Settled by review, unless you object", and the principal, in a working session, answered Claude's recommendations as a whole with "yeah recs sound good actually" and raised no objection.
+
+</ruling>
 
 </decision>
 
