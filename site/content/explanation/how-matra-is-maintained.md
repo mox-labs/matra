@@ -62,7 +62,7 @@ The process follows the Rust project's RFC process, and the size of a change set
 
 | Change | Record |
 |---|---|
-| A substantial change users notice: the public surface in Rust, Python, the command line or the JSON output; behaviour, including the default model; removing a substantial feature; an architecture boundary | An enhancement proposal (`EPR-NNNN`), proposed as a pull request. It may merge as `proposed`, so it renders for review, and is accepted when the owner merges the change of its status to `accepted` |
+| A substantial architecture or design change: a change to the public API in Rust, Python, the command line or the JSON output that is not a bug fix; removing a public feature; a change to the layers, a port or a boundary rule; a licence, a published model or a new place the project publishes to | An enhancement proposal (`EPR-NNNN`), proposed as a pull request. It may merge as `proposed`, so it renders for review, and is accepted when the owner merges the change of its status to `accepted` |
 | A minor addition to the public surface, or a minor removal | An API change proposal: a short issue labelled `acp` |
 | Tooling, docs, CI, refactors, measured performance work, bug fixes | The pull request itself. A rule it leaves behind lives in the file that governs it |
 

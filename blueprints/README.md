@@ -7,7 +7,7 @@ here.
 
 | Kind | Where | Cited as | What it records |
 |---|---|---|---|
-| Enhancement proposal | `proposals/NNNN-name.md` | `EPR-NNNN` | A substantial change that matra's users notice: the decision, what and why, laid out with the Rust RFC template. |
+| Enhancement proposal | `proposals/NNNN-name.md` | `EPR-NNNN` | A substantial change to matra's architecture or design: one page with the decisions for the maintainer, under the Rust RFC template's headings. |
 | Enhancement plan | `plans/NNNN-name.md` | `EPL-NNNN` | A plan for work that several agents carry out in parallel. Rare: work done in sequence is a tracking issue instead. Laid out with the Rust RFC template, with its milestones, test plan, ship criteria and risks under Reference-level explanation and a status log after it. |
 
 **A new series, from 2026-10-04.** That day is the baseline: proposals and
@@ -30,31 +30,42 @@ confirm or strike.
 
 ### Which record a change takes
 
-The grain follows the Rust project's: the bigger the change and the more
-of matra's users who notice it, the heavier its record.
+Prior art is the Rust project's rule for
+[when an RFC is needed](https://github.com/rust-lang/rfcs/blob/master/README.md#when-you-need-to-follow-this-process):
+a proposal is for a "substantial" change.
 
-| Change | Record | Where it lives |
-|---|---|---|
-| A substantial change matra's users notice: the public surface in Rust, Python, the command line or the JSON schema; semantics or behaviour, the default model included; removing or deprecating a substantial feature; an architecture boundary | Enhancement proposal | A pull request adding `proposals/NNNN-name.md` |
-| A minor addition to the public surface, or a minor removal from it | API change proposal | A short issue labelled `acp` |
-| Tooling, docs, CI, the harness, a refactor, a measured performance improvement, a bug fix | None beyond the pull request | The pull request. A rule it leaves behind lives in the file that governs it. |
+**A proposal is for a substantial architecture or design change:** a change
+to the public API in Rust, Python, the command line or the JSON schema that
+is not a bug fix; removing a public feature; a change to the architecture
+(the layers, a port, a boundary rule); a licence, a published model, or a
+new place the project publishes to.
 
-An API change proposal is enough when the change adds or removes one item a
-caller may use and changes nothing about what the existing calls do or
-return. A change to what an existing call returns or means, or one that
-reshapes several items at once, is an enhancement proposal. When in doubt
-whether a change needs a record at all, ask whether a caller of matra would
-notice it: if not, the pull request is the record.
+**No proposal** for a bug fix; a refactor or internal structure, where the
+shape changes and the meaning does not; a change that only improves a
+measurable quality (speed, memory, errors caught); anything only matra's
+developers would notice; process and documentation, which are edits to the
+page that states them. A question the code can answer by being tried gets a
+spike on a branch.
 
-A change to this process is tooling too: a pull request that edits this
-file, with the reason in its description.
+**A proposal is one page, read in one sitting:** the summary, at most three
+decisions for the maintainer, each with a recommendation and the best case
+against it, and the first milestone. Design detail lives in the
+pull requests that build it. One independent review, at most two rounds;
+once accepted, it is built.
+
+A minor addition to the public API, or a minor removal from it, is an API
+change proposal instead, a short issue labelled `acp`: one item a caller may
+use, added or removed, that changes nothing about what the existing calls do
+or return. Where neither is needed the pull request is the record, and a
+rule it leaves behind lives in the file that governs it.
 
 ### Enhancement proposals
 
 **A proposal is a pull request.** Copy
 [`proposals/0000-template.md`](proposals/0000-template.md) to the next free
-number, fill every section, and open a pull request with the proposal alone
-or beside the code it binds, labelled `epr`. Discussion happens there.
+number, fill it to the one page above, with a line under any heading that
+has nothing to add, and open a pull request with the proposal alone or
+beside the code it binds, labelled `epr`. Discussion happens there.
 
 **A proposal can merge before it is accepted.** Its status line then reads
 `proposed`, and the docsite renders it, so the owner can read it in place
