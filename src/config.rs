@@ -34,6 +34,7 @@
 //! directory, downloads and re-downloads included. Create the new
 //! location, or set `MATRA_MODEL_DIR`, to move off it.
 
+use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use crate::domain::{self, Error, limits};
@@ -765,18 +766,34 @@ fn read_config_file(path: &Path) -> domain::Result<Option<String>> {
     if metadata.len() > MAX_CONFIG_BYTES {
         return Err(Error::InputTooLarge {
             limit: limits::MAX_CONFIG_FILE_BYTES,
-            actual: metadata.len() as usize,
+            actual: usize::try_from(metadata.len()).unwrap_or(usize::MAX),
             what: "config_file_read",
         });
     }
-    match std::fs::read_to_string(path) {
+    let file = match std::fs::File::open(path) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(Error::Io(domain::IoContext::cannot("read", path, &e))),
+    };
+    // The recorded size can be stale or, for a path that is not a regular
+    // file, absent, so the read itself stops one byte past the cap.
+    let mut bytes = Vec::new();
+    file.take(MAX_CONFIG_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| Error::Io(domain::IoContext::cannot("read", path, &e)))?;
+    if bytes.len() > limits::MAX_CONFIG_FILE_BYTES {
+        return Err(Error::InputTooLarge {
+            limit: limits::MAX_CONFIG_FILE_BYTES,
+            actual: bytes.len(),
+            what: "config_file_read",
+        });
+    }
+    match String::from_utf8(bytes) {
         Ok(text) => Ok(Some(text)),
-        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => Err(Error::InvalidInput {
+        Err(_) => Err(Error::InvalidInput {
             reason: "config_not_utf8",
             message: format!("{}: not valid UTF-8", path.display()),
         }),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(Error::Io(domain::IoContext::cannot("read", path, &e))),
     }
 }
 
@@ -1361,6 +1378,28 @@ algorithm = "rake"
             ),
             "unexpected error: {err}"
         );
+    }
+
+    /// Regression: the size was checked and the file then read whole.
+    /// `/dev/zero` records a size of 0 and never ends, as a file that
+    /// grows after the check does not end at its recorded size. The
+    /// unbounded read ran until memory was exhausted; this one stops one
+    /// byte past the cap.
+    #[cfg(unix)]
+    #[test]
+    fn a_config_read_that_outgrows_its_recorded_size_stops_at_the_cap() {
+        match read_config_file(Path::new("/dev/zero")) {
+            Err(Error::InputTooLarge {
+                limit,
+                actual,
+                what,
+            }) => {
+                assert_eq!(limit, limits::MAX_CONFIG_FILE_BYTES);
+                assert_eq!(actual, limits::MAX_CONFIG_FILE_BYTES + 1);
+                assert_eq!(what, "config_file_read");
+            }
+            other => panic!("expected InputTooLarge, got {other:?}"),
+        }
     }
 
     #[test]

@@ -46,6 +46,19 @@ fn parse(input: &[u8]) -> domain::Result<Vec<Block>> {
         .collect())
 }
 
+/// The length in bytes of the analysed text [`assemble`] builds from
+/// `blocks`, summed without copying any of it, so the engine can refuse
+/// blocks over the input cap before they are joined.
+pub(crate) fn joined_len(blocks: &[Block]) -> usize {
+    let texts: usize = blocks
+        .iter()
+        .map(|block| match &block.0 {
+            BlockContent::Heading { text, .. } | BlockContent::Paragraph { text } => text.len(),
+        })
+        .sum();
+    texts + SEPARATOR.len() * blocks.len().saturating_sub(1)
+}
+
 /// Join the blocks' texts by a blank line, in order, into the analysed
 /// text, and give each block the span of its own text in it. A heading
 /// whose level is 0 is refused, naming its position.
@@ -141,6 +154,21 @@ mod tests {
     fn a_level_zero_heading_is_refused() {
         let err = assemble(&[Block::heading(0, "x")]).expect_err("refused");
         assert!(matches!(err, Error::InvalidInput { .. }));
+    }
+
+    /// The engine refuses on `joined_len` before `assemble` runs, so the
+    /// two have to agree for none, one and several blocks.
+    #[test]
+    fn joined_len_is_the_length_assemble_builds() {
+        let blocks = [
+            Block::heading(1, "Field notes"),
+            Block::paragraph("The river rose."),
+            Block::paragraph("É."),
+        ];
+        for n in 0..=blocks.len() {
+            let text = assemble(&blocks[..n]).unwrap().text.unwrap();
+            assert_eq!(joined_len(&blocks[..n]), text.len(), "{n} blocks");
+        }
     }
 
     #[test]

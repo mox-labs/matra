@@ -1,5 +1,6 @@
 //! File source adapter. Reads the bytes of a single file.
 
+use std::io::Read;
 use std::path::Path;
 
 use crate::domain::limits::MAX_INPUT_BYTES;
@@ -19,7 +20,9 @@ use super::Source;
 ///    to an arbitrary file via a symlink.
 /// 2. **Files larger than [`MAX_INPUT_BYTES`] are rejected.** The check
 ///    is on the metadata-reported size, before any read into memory, so
-///    a 1 GB file does not OOM the host before the gate runs.
+///    a 1 GB file does not OOM the host before the gate runs. The read
+///    itself stops one byte past the cap, so a file that grows after the
+///    check is refused too.
 ///
 /// The bytes are returned unread: which format they are is detection's
 /// decision, not the source's.
@@ -67,8 +70,31 @@ impl Source for FileSource {
             });
         }
 
-        std::fs::read(input).map_err(|e| Error::Io(IoContext::cannot("read", input, &e)))
+        let file = std::fs::File::open(input)
+            .map_err(|e| Error::Io(IoContext::cannot("read", input, &e)))?;
+        read_bounded(file, input)
     }
+}
+
+/// Read `source` to its end, refusing more than [`MAX_INPUT_BYTES`].
+///
+/// The gate above trusts the size the filesystem recorded, and a file can
+/// grow after it is checked. The read stops one byte past the cap, so the
+/// most this holds is the cap whatever the file does meanwhile.
+fn read_bounded(source: impl Read, path: &Path) -> domain::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    source
+        .take((MAX_INPUT_BYTES as u64).saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|e| Error::Io(IoContext::cannot("read", path, &e)))?;
+    if bytes.len() > MAX_INPUT_BYTES {
+        return Err(Error::InputTooLarge {
+            limit: MAX_INPUT_BYTES,
+            actual: bytes.len(),
+            what: "file_read",
+        });
+    }
+    Ok(bytes)
 }
 
 #[cfg(test)]
@@ -172,6 +198,28 @@ mod tests {
         f.set_len((MAX_INPUT_BYTES + 1) as u64).unwrap();
 
         match FileSource.read(&path) {
+            Err(Error::InputTooLarge {
+                limit,
+                actual,
+                what,
+            }) => {
+                assert_eq!(limit, MAX_INPUT_BYTES);
+                assert_eq!(actual, MAX_INPUT_BYTES + 1);
+                assert_eq!(what, "file_read");
+            }
+            other => panic!("expected InputTooLarge, got {:?}", other.map(|v| v.len())),
+        }
+    }
+
+    /// Regression: the size was checked and the file then read whole, so
+    /// a file that grew between the two was held in full. A stream of
+    /// twice the cap stands for the grown file: the read stops one byte
+    /// past the cap. The stream ends, so a read that is not bounded
+    /// fails this test and does not exhaust memory.
+    #[test]
+    fn a_read_that_outgrows_the_checked_size_stops_at_the_cap() {
+        let grown = std::io::repeat(b'a').take(2 * MAX_INPUT_BYTES as u64);
+        match read_bounded(grown, Path::new("grown.txt")) {
             Err(Error::InputTooLarge {
                 limit,
                 actual,

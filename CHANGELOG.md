@@ -38,6 +38,9 @@ those by hand.
 ### Fixed
 
 - The documentation of `provenance.source` said `bytes` and `sha256` describe the input's bytes. They describe the analysed text, the text every span points into, which differs from the input when a reader names its own analysed text and for block input. The behaviour is unchanged; the Rust docs, the README, the docsite and the skill now say what it is.
+- Reading a file and reading the configuration file each checked the size the filesystem recorded and then read the whole file, so a file that grew after the check was held in full. Each read now stops one byte past its cap and refuses with `input_too_large` (`file_read`, `config_file_read`), `actual` being the bytes read. A file within its cap reads as before. The errors reference and the skill say so beside both gates.
+- `Input::blocks` joined the blocks into the analysed text before checking its size, copying every block first. The lengths are summed and checked before anything is joined. Blocks over the cap that also hold a heading at level 0 are now refused for their size, where the heading was refused before; blocks within the cap are unchanged.
+- The figures measured from the errors page and the command line guide were measured again after both pages changed, by the recipe that first reproduced every old value from the old pages. On the errors page YAKE's first phrase, `move copy`, now scores 2275.636 where it scored 2257.447; RAKE's figures there are unchanged (589 phrases, the first at 12.135, `error` at 1.468 and 306th, 229 at the floor), and so are the three pair scores in the semantic clusters guide (0.8281, 0.5800, 0.6121).
 
 ## [0.3.0] - 2026-11-06
 
