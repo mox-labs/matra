@@ -551,11 +551,14 @@ impl Engine {
                 let bytes = self.source.read(&path)?;
                 self.read_bytes(bytes, format.as_ref(), Some(&path))?
             }
-            InputKind::Blocks(blocks) => (
-                Format::Blocks,
-                String::new(),
-                decompose::blocks::assemble(&blocks)?,
-            ),
+            InputKind::Blocks(blocks) => {
+                check_input_size(decompose::blocks::joined_len(&blocks))?;
+                (
+                    Format::Blocks,
+                    String::new(),
+                    decompose::blocks::assemble(&blocks)?,
+                )
+            }
         };
         let text = read.text.take().unwrap_or(input_text);
         check_input_size(text.len())?;
@@ -1212,6 +1215,27 @@ mod tests {
             max_len.load(Ordering::SeqCst) <= MAX_INPUT_BYTES,
             "the parser never saw text over the cap"
         );
+    }
+
+    /// Regression: blocks were joined into the analysed text, each
+    /// block's text copied, before the size check ran. The level 0
+    /// heading comes last, so joining would copy the oversized paragraph
+    /// and then refuse the heading; measured first, the size is what is
+    /// refused.
+    #[test]
+    fn oversized_blocks_are_refused_before_they_are_joined() {
+        let engine = Engine::with_parser(DotSplitNlp);
+        let oversized = Input::blocks([
+            Block::paragraph("b".repeat(MAX_INPUT_BYTES + 1)),
+            Block::heading(0, "never reached"),
+        ]);
+        match engine.annotate(oversized) {
+            Err(domain::Error::InputTooLarge { what, actual, .. }) => {
+                assert_eq!(what, "input");
+                assert_eq!(actual, MAX_INPUT_BYTES + 1 + 2 + "never reached".len());
+            }
+            other => panic!("expected InputTooLarge, got {:?}", other.map(|_| ())),
+        }
     }
 
     // ------------------------------------------------------------------

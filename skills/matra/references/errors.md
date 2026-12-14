@@ -50,7 +50,7 @@ The serde form of an error is `{kind, message, details}`, and a Python exception
 | `what` | Gate | Limit | Measured over |
 |---|---|---|---|
 | `input` | The only route from text to the parser, and the command line's stdin read | 8 MiB (8,388,608) | UTF-8 byte length. The command line counts bytes before decoding them |
-| `file_read` | Reading a file from disk | 8,388,608 bytes | File size from the filesystem, checked before any read |
+| `file_read` | Reading a file from disk | 8,388,608 bytes | File size from the filesystem, checked before any read. The read stops one past the cap, so for a file that grows after the check it is the bytes read |
 | `tfidf` | TF-IDF summarization | 2,000 | Sentences in the slice |
 | `textrank` | TextRank summarization | 2,000 | Sentences in the slice |
 | `rake` | RAKE keyphrases | 200,000 | Tokens across the slice, punctuation included |
@@ -58,7 +58,7 @@ The serde form of an error is `{kind, message, details}`, and a Python exception
 | `clusters` | Clustering | 2,000 | Sentences in the document, or vectors passed in |
 | `parser_model_download` | The UDPipe model fetch | 64 MiB (67,108,864) | Bytes read from the response, which stops one past the cap |
 | `embedding_model_download` | One embedding artifact fetch | 64 MiB (67,108,864) | Bytes read from the response, which stops one past the cap |
-| `config_file_read` | Reading the config file | 64 KiB (65,536) | File size from the filesystem, checked before any read |
+| `config_file_read` | Reading the config file | 64 KiB (65,536) | File size from the filesystem, checked before any read. The read stops one past the cap, so for a file that grows after the check it is the bytes read |
 
 The details carry both `limit` and `actual`, so a message can be built without hardcoding the constants. The caps bound worst-case memory and time: TextRank's dense matrix reaches roughly 32 MB at its cap, and the keyphrase caps are stated in tokens because their maps grow with token count rather than sentence count. The two download caps are the gates whose input is not the caller's; they bound what a misbehaving server can make the process hold.
 

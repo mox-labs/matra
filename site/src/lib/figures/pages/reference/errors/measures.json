@@ -198,13 +198,13 @@
       "words": 20
     },
     {
-      "compression_ratio": null,
+      "compression_ratio": 0.5648,
       "kind": "paragraph",
-      "lexical_density": 0.5918,
-      "readability_grade": 10.5269,
+      "lexical_density": 0.5758,
+      "readability_grade": 10.8688,
       "sentences": 3,
-      "text": "limit carries the cap and actual carries the measured size, so an error message can be built without hardcoding the constants. Each cap is a published constant in domain::limits, named in the table; the module's documentation carries the cost model behind each value. No configuration changes any of them.",
-      "words": 50
+      "text": "limit carries the cap and actual carries the measured size (for a read that stops one past its cap, the bytes read and not the full length), so an error message can be built without hardcoding the constants. Each cap is a published constant in domain::limits, named in the table; the module's documentation carries the cost model behind each value. No configuration changes any of them.",
+      "words": 67
     },
     {
       "compression_ratio": 0.5212,
