@@ -89,7 +89,7 @@ A cap of zero refused every input.
 
 <now>
 
-The gates refuse only what is strictly over a cap [lib.rs:46](../../src/lib.rs#L46 "if len > MAX_INPUT_BYTES"), and the methods answer an empty document before they reach one [tfidf.rs:21](../../src/extraction/tfidf.rs#L21 "if sentences.is_empty() || n == 0 {"), so zero admits an empty input.
+The gates refuse only what is strictly over a cap [lib.rs:46](../../src/lib.rs#L46 "if len > MAX_INPUT_BYTES"), and TF-IDF, for one, answers an empty document before it reaches its gate [tfidf.rs:21](../../src/extraction/tfidf.rs#L21 "if sentences.is_empty() || n == 0 {"), so zero admits an empty input.
 
 </now>
 
@@ -160,7 +160,7 @@ Nothing in the repository's issues asks for any of these: <claim id="no-issue" b
 
 ## Guide-level explanation
 
-This section and the next describe the value as it would be published, with the outcome caps arriving as [decision 2](#decision-outcome-arrival)'s (a) sketches them. Claude now recommends not publishing yet ([decision 1](#decision-publish)), and (d) for the day it is, which changes the `_with` signatures below and nothing else.
+This section and the next describe the value as it would be published, with the outcome caps arriving as [decision 2](#decision-outcome-arrival)'s (a) sketches them. Claude now recommends not publishing yet ([decision 1](#decision-publish)), and (d) for the day it is. (d) changes the `_with` signatures below and adds a public options type for each outcome, which join boundary rule 7's list and the command line's calls.
 
 ### One value, with a default
 
@@ -405,7 +405,7 @@ The peak is the command line's, which holds the document and writes its JSON; th
 
 ### The boundary test and the resilience floor
 
-The ACES boundary test, on the value as published, decision 1's (a), as the sections above sketch it. Under (b) only milestone 1 is built, and no row of the Less column is paid.
+The ACES boundary test, on the value as published, decision 1's (a), as the sections above sketch it. Under (b) milestone 1 is built and then the linear methods' defaults are raised after measuring; no row of the Less column is paid, and the raise is the one change a caller sees.
 
 | Question | More | Less |
 |---|---|---|
@@ -417,7 +417,7 @@ The resilience floor, discipline by discipline:
 
 | Discipline | Here |
 |---|---|
-| Size caps at the entry point | Unchanged in place: every cap is checked where it is today, before the work it bounds. What changes is who sets the number. Every cap is a number (decision 5), so the gate always exists. A raised cap removes protection the caller has to have measured for themselves, and the documentation says so beside each field's cost model. |
+| Size caps at the entry point | Unchanged in place: every cap is checked where it is today, before the work it bounds. What changes is who sets the number. Every cap is a number (decision 5), so the gate always exists. A raised cap removes protection the caller has to have measured for themselves, and the documentation says so beside each field's cost model. Under decision 1's (b) it is matra that raises a number, the linear methods' defaults: each raise is its own pull request, rests on a recorded measurement of that method at the new value, and convenes the resilience review before it merges. |
 | Symlink rejection | Unchanged. |
 | Atomic writes | Unchanged. `matra config init` writes the `[limits]` table with the rest of the defaults, through the path it already writes by. |
 | Verified bytes are the bytes loaded | Unchanged, and the download cap that guards those bytes stays fixed. |
@@ -433,7 +433,7 @@ Smallest first. Each is one pull request with its documentation and CHANGELOG en
 2. **The value, in Rust and Python.** `Limits` public, `Engine::with_limits` and `Engine::limits`, the `_with` forms and `clusters_with` taking it, `Source::read` taking `limit`, the six constants removed and the five fixed ones crate-private; `matra.Limits`, the `limits` keywords and `engine.limits` in Python, `matra.limits` removed; rule 7's list; the errors, domain-types and design references and the Rust and Python guides. Waits on decisions 1 to 5 and 7.
 3. **The configuration file and the command line.** `[limits]` in `config/default.toml` and its test, `Config::limits`, `Engine::from_config` applying it, the command line's stdin read and outcome calls, `matra config show`, the CLI guide and the agent skill. Waits on milestone 2.
 
-If decision 1 says (b), milestone 1 is followed by the measured raise of the linear methods' defaults, one pull request for each method with its measurement recorded, and milestones 2 and 3 wait for the proposal that publishes the value. Whenever they are built, they hold the [requirements from review](#requirements-from-review).
+If decision 1 says (b), milestone 1 is followed by the measured raise of the linear methods' defaults, one pull request for each method with its measurement recorded and the resilience review convened, and milestones 2 and 3 wait for the proposal that publishes the value. Whenever they are built, they hold the [requirements from review](#requirements-from-review).
 
 TypeScript inherits the value when EPR-0007's milestones build it; nothing here builds TypeScript.
 
@@ -442,7 +442,7 @@ TypeScript inherits the value when EPR-0007's milestones build it; nothing here 
 - **A caller who raises a cap owns its cost.** The default is safe on a workstation; a raised one is only as safe as the caller's measurement.
 - **One value in two places.** An outcome function cannot see the engine, so a caller passes the limits twice, or is refused by the default and told which gate.
 - **Every outside `Source` changes.** A port is the most expensive kind of signature to change.
-- **The `_with` forms grow.** A caller who wants only another method now also passes `Limits::default()`.
+- **The `_with` forms grow,** under decision 2's (a). A caller who wants only another method now also passes `Limits::default()`. Under (d) they take an options value in its place, and a public type is added for each outcome.
 - **Python loses a module that shipped in 0.3.0,** and five names in Rust and Python that some caller may read.
 - **The evidence is single runs on one machine,** through the command line, not the library.
 
@@ -492,7 +492,7 @@ Milestones 1 to 3: `Limits` in Rust and Python, the engine and the outcome funct
 
 <choice key="b" title="Inside the crate, with the linear defaults measured and raised; published later">
 
-Milestone 1: one value, its default and every check reading it, all crate-private; the constants stay published as today. A browser build can still carry its own default. Then the defaults of the methods whose cost grows in a line with their input (TF-IDF's sentences, RAKE's and YAKE's tokens) are measured at and above today's values and raised to what the measurement supports, each in its own pull request with the measurement recorded. The quadratic ones, TextRank's and clustering's, stay. A later API change proposal publishes the value when a caller asks for a different limit. Decisions 2 to 7 describe that published value and apply only if and when it is published: nothing they describe is built under (b).
+Milestone 1: one value, its default and every check reading it, all crate-private; the constants stay published as today. A browser build can still carry its own default. Then the defaults of the methods whose cost grows in a line with their input (TF-IDF's sentences, RAKE's and YAKE's tokens) are measured at and above today's values and raised to what the measurement supports, each in its own pull request with the measurement recorded. The quadratic ones, TextRank's and clustering's, stay. A later API change proposal publishes the value when a caller asks for a different limit. The crate-private value is undone freely; a raised default is not, since lowering it again refuses documents that callers have come to summarise, which is what makes (b) costly to reverse. Decisions 2 to 7 describe that published value and apply only if and when it is published: nothing they describe is built under (b).
 
 </choice>
 
@@ -506,7 +506,7 @@ Everything else (a) offers answers a caller nobody has met. The repository's iss
 
 <against>
 
-The case for (a). The one thing a caller cannot do without matra is raise a cap, and under (b) no caller can do anything they cannot do today. A batch job that wants a TextRank summary of a book, or more than the new linear defaults allow, still has no route at all, and a server and a browser each restate matra's measures in their own code. (b)'s raise waits on measurements that do not exist yet, so the gap stays open until they do, where a published field closes it the day it ships. The keyphrase refusal is not a shared default either: RAKE's cap is RAKE's own number, so raising it rests on the measurement alone. And (b) leaves EPR-0007 to publish the limits as constants in a fourth language, which a later proposal would then replace in four. Before 1.0 that replacement costs little, but it is a cost.
+The case for (a). The one thing a caller cannot do without matra is raise a cap, and under (b) no caller can do anything they cannot do today. A batch job that wants a TextRank summary of a book, or more than the new linear defaults allow, still has no route at all, and a server and a browser each restate matra's measures in their own code. The raise also moves the server the wrong way: every caller gets higher outcome costs by default, and under (b) none has a way to lower them. (b)'s raise waits on measurements that do not exist yet, so the gap stays open until they do, where a published field closes it the day it ships. The keyphrase refusal is not a shared default either: RAKE's cap is RAKE's own number, so raising it rests on the measurement alone. And (b) leaves EPR-0007 to publish the limits as constants in a fourth language, which a later proposal would then replace in four. Before 1.0 that replacement costs little, but it is a cost.
 
 </against>
 
@@ -534,7 +534,7 @@ Only the engine's input cap is a setting; the outcome caps stay constants.
 
 <choice key="d" title="An options value on the `_with` forms">
 
-Each `_with` form takes one options value where (a) adds an argument: `summarize_with(&doc, n, &options)`, the same for `keyphrases_with`, and `clusters_with(&doc, embedder, &options)`. Working names, fixed when built. The value is `#[non_exhaustive]` with a `Default`, and holds the method and the limits as two fields, so a caller sets the one they mean and leaves the other at its default. The plain forms use the default of both. It is Rust's spelling of what Python's keywords and TypeScript's options object already are.
+Each `_with` form takes an options value where (a) adds an argument: `summarize_with(&doc, n, &options)`, the same for `keyphrases_with`, and `clusters_with(&doc, embedder, threshold, &options)`. There is one options type for each outcome, three in all, because each outcome's method is a different type and clustering has none. `n` and `threshold` stay where they are, as what the call asks for; the options hold how it is done. Working names, fixed when built. Each type is `#[non_exhaustive]` with a `Default`. The summary's and the keyphrases' hold the method and the limits as two fields, so a caller sets the one they mean and leaves the other at its default; clustering's holds the limits alone. The plain forms use the default of both. It is Rust's spelling of what Python's keywords and TypeScript's options object already are.
 
 </choice>
 
@@ -622,7 +622,7 @@ Four of the six names are algorithm names, against the rule that the API names u
 
 <choice key="a" title="No: every cap is a number">
 
-A field is a `usize` with no sentinel, so a gate always exists. A caller may write a very large number; nothing names "unbounded". Zero is allowed, and refuses every input that is not empty. <claim id="gates-strict" basis="observed">Each gate refuses only what is strictly over its cap, and the methods answer an empty document, or a call asking for no results, before they reach their gate [lib.rs:46](../../src/lib.rs#L46 "if len > MAX_INPUT_BYTES") [tfidf.rs:21-24](../../src/extraction/tfidf.rs#L21-L24 "if sentences.len() > MAX_SENTENCES {") [rake.rs:33](../../src/extraction/rake.rs#L33 "if n == 0 {")</claim>. So an empty input is analysed under a cap of zero, and a summary of no sentences is returned under any cap.
+A field is a `usize` with no sentinel, so a gate always exists. A caller may write a very large number; nothing names "unbounded". Zero is allowed, and refuses every input that is not empty. <claim id="gates-strict" basis="observed">Each gate refuses only what is strictly over its cap, so nothing is over a cap of zero until it holds a byte, a sentence or a token. Every method also answers a call asking for no results before it reaches its gate, and three of the four answer an empty document there too; RAKE's empty document reaches its gate and passes it, zero tokens not being over zero [lib.rs:46](../../src/lib.rs#L46 "if len > MAX_INPUT_BYTES") [tfidf.rs:21-24](../../src/extraction/tfidf.rs#L21-L24 "if sentences.len() > MAX_SENTENCES {") [rake.rs:33](../../src/extraction/rake.rs#L33 "if n == 0 {")</claim>. So an empty input is analysed under a cap of zero, and a summary of no sentences is returned under any cap.
 
 </choice>
 
