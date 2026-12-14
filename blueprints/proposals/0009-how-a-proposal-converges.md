@@ -4,8 +4,8 @@
 - Start Date: 2026-12-14
 - Pinned at: `5682304026bb7e4b6325401cd74f5b876b9592cd`
 - Proposal PR: [#219](https://github.com/mox-labs/matra/pull/219)
-- Tracking issue: none yet (the work is one pull request, named under Reference-level explanation)
-- Status: proposed
+- Tracking issue: [#220](https://github.com/mox-labs/matra/issues/220)
+- Status: accepted
 
 ## Summary
 
@@ -113,6 +113,12 @@ A delegated decision that is wrong ships into a public API where names are costl
 
 </against>
 
+<ruling response="accept" date="2026-12-14">
+
+(a), the recommended choice: decisions marked `yes` settle by review, under rules 1 and 2. In a working session the principal was asked whether "recs sound good" also covered delegation and answered "okay yeah please.. lets go". Those words do not name this decision, so the ruling stands on the principal's merge of the pull request that records it, and on nothing earlier.
+
+</ruling>
+
 </decision>
 
 <decision id="sheet-limit" title="2. How long is a decision sheet?" reversible="yes">
@@ -141,6 +147,12 @@ A number invites writing to it, and six such decisions cannot fit.
 
 </against>
 
+<ruling response="accept" date="2026-12-14">
+
+(a), the recommended choice: 500 words. Recorded with decision 1, on the same words and the same footing: the principal's merge of the pull request that records it.
+
+</ruling>
+
 </decision>
 
 <decision id="open-proposals" title="3. Do the rules apply to EPR-0007 and EPR-0008 as they stand?" reversible="costly" depends="delegation">
@@ -168,6 +180,12 @@ They are the reason for this proposal.
 Eleven of their fifteen decisions are marked `costly`, so as marked the rule delegates four. Re-marking by the author is decision 1's risk at its worst, and their reviews were not recorded as rule 2 asks.
 
 </against>
+
+<ruling response="accept" date="2026-12-14">
+
+(a), the recommended choice: the rules apply to EPR-0007 and EPR-0008 as they stand. Recorded with decision 1, on the same words and the same footing: the principal's merge of the pull request that records it.
+
+</ruling>
 
 </decision>
 
