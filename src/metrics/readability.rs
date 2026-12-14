@@ -4,8 +4,9 @@ use crate::domain::limits::MIN_READABILITY_WORDS;
 use crate::domain::{Document, ParagraphKind};
 
 /// Populate `ParagraphMetrics::readability_grade` for every paragraph with
-/// at least [`MIN_READABILITY_WORDS`] whitespace-counted words that is
-/// not a quote.
+/// at least [`MIN_READABILITY_WORDS`] words that is not a quote. The gate
+/// counts the parse's non-punctuation tokens (`word_count`); the grade
+/// itself splits on whitespace.
 pub(crate) fn compute(analysis: &mut Document) {
     for para in analysis.paragraphs_mut() {
         if para.word_count() >= MIN_READABILITY_WORDS && para.kind != ParagraphKind::Quote {
