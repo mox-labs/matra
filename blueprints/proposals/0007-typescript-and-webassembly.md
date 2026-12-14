@@ -9,11 +9,13 @@
 
 ## Summary
 
-matra gains a TypeScript package for the browser and Node.js. It says what Rust and Python say: load an `Engine`, `analyze` an `Input`, then `summarize` or take `keyphrases` of the `Document` that comes back, typed from the published JSON Schema, with every failure carrying the library's `kind` and `details`. matra's core and its parser both run as WebAssembly, in a worker, so parsing never blocks a page. A spike found that this works: UDPipe's C++ compiled to WebAssembly parses matra's twelve example texts byte for byte as the native build does, in Node and in three browser engines, at about half the native speed, and the core compiled unchanged around it.
+matra gains a TypeScript package for the browser and Node.js. It says what Rust and Python say: load an `Engine`, `analyze` an `Input`, then `summarize` or take `keyphrases` of the `Document` that comes back, typed from the published JSON Schema, with every failure the library reports carrying the library's `kind` and `details`, and a defect in matra's own code rejecting as an error of a class of its own ([decision 5](#decision-core-panic)). matra's core and its parser both run as WebAssembly, in a worker, so parsing never blocks a page. A spike found that this works: UDPipe's C++ compiled to WebAssembly parses matra's twelve example texts byte for byte as the native build does, in Node and in three browser engines, at about half the native speed, and the core compiled unchanged around it.
 
 The spike also found what a package must settle that a spike could skip. The parser's identity was whatever the calling script wrote. Three pieces of the UDPipe adapter had to be copied. A corrupted model can crash the loader, natively too, and one corrupted model loaded without complaint. A panic in the core reaches the caller as an unexplained trap. And the parsing model is licensed for non-commercial use and served by a host that refuses requests from other sites, so the package cannot carry it and a page cannot fetch it from where it lives.
 
 A design review of the crate at e07c790 found five more, in the surface a third language would copy. The reader and parser ports withhold what matra's own adapters use, so an outside reader cannot point a paragraph's spans back through markup and an outside parser copies the rule its spans are checked with. A document does not say which reader read it, and a second reader for a format replaces the first without a word. The method names are spelled again by hand on every surface. And text skips the format detection its documentation promises. One milestone before the core settles them.
+
+An independent design review, 2026-12-14, read this text against the code. It changed three recommendations (decisions 2, 5 and 7), corrected the shape of a failed item, and asked for two things the text had left unsaid: the engine's lifecycle, and how a value crosses into JavaScript.
 
 This proposal answers each finding, the spike's and the review's, asks the owner eight questions, and lays out one more without a recommendation: who serves the model. The owner has answered that one: the docs site serves the current model.
 
@@ -60,41 +62,53 @@ The proposal stays `proposed` and nothing is built. The roadmap says the parser 
 
 </pragmatics>
 
-<changed date="2026-11-19" since="the text of 2026-11-18">
+<changed date="2026-12-14" since="the text of 2026-11-29">
 
 <was>
 
-The public surface was nearly enough for a third language: the spike built a binding from outside the crate and needed three private pieces of the UDPipe adapter, which one crate-private function would replace.
+A token's `deps` would start at `_` in the builder, to match matra's adapter.
 
 </was>
 
 <now>
 
-The ports withhold from any outside reader or parser what matra's own adapters use, so a binding built inside the crate would hide the gap, not close it. A milestone before the core publishes a paragraph built from pieces and the span rule, and records which reader ran. A design review of the crate at e07c790 found it; the code cited under [What a review of the ports found](#what-a-review-of-the-ports-found) is the evidence.
+Absence gets one spelling, empty, in the builder and in the adapter. `_` is a file format's placeholder, and the features column already reads it as nothing [domain.rs:779](../../src/domain.rs#L779 "no pair, so both give an empty map") ([decision 2](#decision-token-deps)).
 
 </now>
 
 <was>
 
-The TypeScript types were to be generated from the schema, and Python's would stay as they are.
+A panic in matra's own code rejected with a plain `Error`, and so did a call on a closed engine.
 
 </was>
 
 <now>
 
-Python's `types.py` is generated from the same schema by the same step, and the method names come from one list in the core, because both are copied by hand today and a new method compiles while no binding can name it [extraction/mod.rs:50](../../src/extraction/mod.rs#L50 "pub(crate) fn name(self)") [types.py:8](../../python/matra/types.py#L8 "Keep in lockstep").
+Each has a class of its own, so no caller reads a message to tell a defect from a closed engine, which the error schema already forbids [error.schema.json:5](../../spec/schema/v2/error.schema.json#L5 "never parse `message`") ([decision 5](#decision-core-panic), [Engine lifecycle](#engine-lifecycle)).
 
 </now>
 
 <was>
 
-Text and bytes followed Python's defaults, with detection for bytes only.
+`with_reader` kept replacing a format's reader, with the reader recorded in provenance.
 
 </was>
 
 <now>
 
-Whether text is detected as bytes are is [decision 8](#decision-text-detection): the code skips detection for text while the documentation promises it, and a string in JavaScript is weaker evidence of text than a string in Rust.
+`with_reader` refuses a format that already has a reader, and a second method replaces one ([decision 7](#decision-reader-registration)). Two design reviews disagree here, and the decision says so.
+
+</now>
+
+<was>
+
+A failed item of `analyzeAll` was `{ path, error }`, "as in Rust and Python".
+
+</was>
+
+<now>
+
+Rust and Python write it flat, `{ path, kind, message, details }` [domain.rs:2464](../../src/domain.rs#L2464 "`{path, kind, message, details}`"), and so does TypeScript, with a type guard to tell it from a document.
 
 </now>
 
@@ -268,12 +282,12 @@ impl Format {
 ```
 
 - **A paragraph from pieces.** An HTML reader reads `<p>The <b>river</b> rose &amp; fell.</p>`. The parser must read `The river rose & fell.`, and every span should point into the HTML the caller passed, so that `provenance.source.sha256` is the digest of that HTML and a token found in the parse lands on its bytes. The reader emits a paragraph at 0..40 from five pieces: `The ` verbatim from 3..7, `river` from 10..15, ` rose ` from 19..25, `&` whole from 25..30 and ` fell.` from 30..36. The text is the pieces joined, so the text and its map cannot disagree. What is left to check, that each piece comes from inside the paragraph's span and a verbatim piece is the analysed text it names, <claim id="map-checked" basis="observed">the engine already checks on every paragraph, with the reason `paragraph_text_mismatch` [conform.rs:82](../../src/conform.rs#L82 "map.mismatch(own, text, span)")</claim>. <claim id="markdown-pieces" basis="observed">matra's markdown reader already builds its maps a piece at a time, each a text, where it came from and whether it is verbatim [markdown.rs:285](../../src/decompose/markdown.rs#L285 "fn push_text(&mut self, text: &str, source: &Range<usize>, verbatim: bool)")</claim>, so it moves to the public constructor and `ReadBlock::mapped` leaves the crate: the reader matra ships is the constructor's first user. `TextMap` stays crate-private, so how a map is held can change. Naming an extracted text as the analysed text stays the rule for a binary format, where there is no source text to point into.
-- **The cap on what reaches the parser.** A paragraph built from pieces is not a slice of the analysed text, so the analysed text's length no longer bounds it: a whole piece may stand for five bytes and carry a megabyte. The engine therefore holds the paragraphs' texts together to `MAX_INPUT_BYTES`, failing with `input_too_large` and the `what` of `input`, so the law that no oversized input reaches the parser holds for a reader matra did not write.
+- **The cap on what reaches the parser.** A paragraph built from pieces is not a slice of the analysed text, so the analysed text's length no longer bounds it: a whole piece may stand for five bytes and carry a megabyte. The engine therefore holds the paragraphs' texts together to `MAX_INPUT_BYTES`, failing with `input_too_large` and the `what` of `input`, so the law that no oversized input reaches the parser holds for a reader matra did not write. A heading's text is not parsed, but it enters the document, and <claim id="heading-unbounded" basis="observed">the engine checks a heading's level and nothing else about it [conform.rs:71-72](../../src/conform.rs#L71-L72 "if *level == 0 {")</claim>, so the same total counts the headings' texts too.
 - **The span rule, public.** `Span::of_form` is the UDPipe adapter's `locate` [udpipe.rs:768](../../src/nlp/udpipe.rs#L768 "fn locate(") made public, and the adapter calls it in place of its own. The rule it applies, `form_end`, stays crate-private, with `conform::parse` still checking every parser's spans by it. A span a parser places with `Span::of_form` is therefore a span the engine accepts, and one placed any other way is still checked. The parser contract names it beside `Token::builder`. Of the three pieces the spike copied, this is the one every parser needs; the other two, grouping and building, stay crate-private under [The Rust side](#the-rust-side).
-- **Which reader ran.** `Decomposer` gains `identity`, required, returning the `Identity` the parser and the embedder report. <claim id="one-shape" basis="observed">EPR-0006 gave those two one shape so that "one reader reads both" [EPR-0006:516](0006-the-0-3-0-surface.md#L516 "one reader reads both")</claim>, and a third use keeps it. A reader with no model reports its name alone, and <claim id="identity-rule" basis="observed">the parser's rule applies: two that can read the same input differently "must not report the same identity" [nlp/mod.rs:103-104](../../src/nlp/mod.rs#L103-L104 "must not report the same identity")</claim>, so an outside reader's name carries its version. The engine records it in `provenance.reader` on every document, and a derived result copies it with the rest. matra's own readers report `markdown`, `plain_text` and `blocks`, and `Input::blocks` reports the block reader's, since that reader's code assembles the blocks. Like every field of provenance it is a record of what a component said, not proof.
+- **Which reader ran.** `Decomposer` gains `identity`, required, returning the `Identity` the parser and the embedder report. <claim id="one-shape" basis="observed">EPR-0006 gave those two one shape so that "one reader reads both" [EPR-0006:516](0006-the-0-3-0-surface.md#L516 "one reader reads both")</claim>, and a third use keeps it. A reader with no model reports its name alone, and <claim id="identity-rule" basis="observed">the parser's rule applies: two that can read the same input differently "must not report the same identity" [nlp/mod.rs:103-104](../../src/nlp/mod.rs#L103-L104 "must not report the same identity")</claim>, so an outside reader's name carries its version. The engine records it in `provenance.reader` on every document, and a derived result copies it with the rest. matra's own readers report `markdown`, `plain_text` and `blocks`, and `Input::blocks` reports `blocks`, the reader matra ships, whatever reader a caller has registered for `Format::Blocks`: <claim id="blocks-reach-no-reader" basis="observed">it calls that reader's assembly directly and looks no reader up [lib.rs:557](../../src/lib.rs#L557 "decompose::blocks::assemble(&blocks)?")</claim>. Like every field of provenance it is a record of what a component said, not proof.
 - **Schema 2.1.** <claim id="minor-is-optional" basis="observed">A minor version adds optional fields only, and a reader of `2.0` accepts a `2.1` document [spec/README.md:89](../../spec/README.md#L89 "A minor version adds optional fields only")</claim>. So `SCHEMA_VERSION` becomes `2.1`, the schema lists `reader` under provenance without requiring it, and the Rust field is an `Option` that is `None` only on a document written before 2.1, so a saved `2.0` document still reads back. <claim id="fixtures-pin-schema" basis="observed">The conformance fixtures that carry a whole provenance pin its schema version [parity.json:26](../../spec/tests/parity/parity.json#L26 '"schema": "2.0",')</claim>: the parity, outcome and command-line fixtures are regenerated with `2.1` and a reader, and the runners that validate with every object closed fail until the schema lists the field, which keeps the two in step. The generated types of milestone 1 pick the field up by regeneration, which is why that milestone comes first.
 - **Registering a reader twice.** What `with_reader` does for a format that already has a reader is [decision 7](#decision-reader-registration).
-- **One spelling of each name.** Each selector has one public list and a mapping each way, `name` and `named`, with the list written beside a match that has no wildcard arm, so a new variant fails to compile until it has a name and a place in the list. <claim id="no-wildcard-precedent" basis="observed">Routing an error to its Python class is held the same way [errors.rs:102](../../src/python/errors.rs#L102 "fn of(error: &domain::Error) -> Class")</claim>. The configuration's check, the command line's `--method`, Python's `method=`, the method caps' `what` labels and the TypeScript binding call it, and none of them writes a name. `name` is what `provenance.method` records, so the name a caller passes is the name the result carries back. Formats have one direction public already, `Format::named`; `Format::name` makes the other public [domain.rs:2291](../../src/domain.rs#L2291 "pub(crate) fn wire_name(&self) -> &str"), and the command line's `--format` and Python's `format=` parse through `Format::named` and refuse a format this build has no reader for, rather than each listing the names.
+- **One spelling of each name.** Each selector has one public list and a mapping each way, `name` and `named`, with the list written beside a match that has no wildcard arm, so a new variant fails to compile until it has a name and a place in the list. <claim id="no-wildcard-precedent" basis="observed">Routing an error to its Python class is held the same way [errors.rs:102](../../src/python/errors.rs#L102 "fn of(error: &domain::Error) -> Class")</claim>. The configuration's check, the command line's `--method`, Python's `method=`, the method caps' `what` labels and the TypeScript binding call it, and none of them writes a name. `name` is what `provenance.method` records, so the name a caller passes is the name the result carries back. Formats have one direction public already, `Format::named`; `Format::name` makes the other public [domain.rs:2291](../../src/domain.rs#L2291 "pub(crate) fn wire_name(&self) -> &str"), and the command line's `--format` and Python's `format=` read a name through `Format::named`, rather than each listing the names. What each then answers for a name no reader reads is one of the [points a milestone settles](#points-a-milestone-settles).
 - **Python's types from the schema.** `python/matra/types.py` is generated from `spec/schema/v2/` by the step that generates the TypeScript types, committed, and held by the same check that regenerates both and compares ([milestone 1](#milestones)). Its prose moves into the schema's `description`s, so a TypeScript reader gets the same text and the published schema says what each field means. What the schema does not describe stays hand-written beside it: the `Embedder` protocol, and the unions of method and format names, which the schema leaves out because `provenance.method` is an open set there. Each binding's tests compare its unions with the list the core exports, in full. Generated rather than checked: [Check `types.py` against the schema](#check-typespy-against-the-schema).
 - **Text and bytes.** Whether `Input::text` detects the format as `Input::bytes` does is [decision 8](#decision-text-detection). Either way a law joins the seven equivalence laws: text and bytes of the same content read to the same document, for every text if the decision says (b), and for every text without a signature if it says (a).
 
@@ -315,6 +329,12 @@ class MatraError extends Error {
   readonly kind: ErrorKind;
   readonly details: Record<string, string | number | boolean>;
 }
+class MatraPanicError extends Error {   // a defect in matra; not a MatraError (decision 5)
+  readonly location: string;
+}
+class MatraClosedError extends Error {} // a call on an engine that has closed; not a MatraError
+
+function isDocumentError(item: Document | DocumentError): item is DocumentError;
 
 const limits: { readonly maxInputBytes: number /* and the rest, as Python's matra.limits */ };
 ```
@@ -323,8 +343,8 @@ const limits: { readonly maxInputBytes: number /* and the rest, as Python's matr
 - **Defaults follow Python.** With no format named, text is plain text and bytes are detected; whether a signature outranks a format named on text is [decision 8](#decision-text-detection), and the core decides it for every language. <claim id="python-defaults" basis="observed">`summarize` returns three sentences and `keyphrases` ten phrases by default [_core.pyi:437](../../python/matra/_core.pyi#L437 "n: int = 3") [_core.pyi:452](../../python/matra/_core.pyi#L452 "n: int = 10")</claim>. `method` is optional and takes the names in the core's list, the names Python takes; no function name carries one.
 - **A document is data.** <claim id="document-is-data" basis="observed">The domain already says so: a document "can come from `Engine::analyze`, from JSON a caller saved and read back", and every outcome holds on one whose parts contradict each other [domain.rs:2007](../../src/domain.rs#L2007 "A document is data.")</claim>. Methods do not cross into another language, fields do. So TypeScript's `Document` is the parsed JSON, and an outcome function sends it to the core, which reads it back as the Rust type. That round trip is unmeasured ([what was not measured](#what-was-not-measured)).
 - **Outcome functions need no engine.** They start the core alone, with no parser and no model. Because they return promises, whether they run on the calling thread or in a worker can change without changing a signature; the milestone that builds them measures both.
-- **`analyzeAll`** yields one item per input, in input order, as each finishes. A failed document is an item, `{ path, error }`, not an exception, as in Rust and Python ([decision 3](#decision-analyze-all)).
-- **`close`** ends the worker. It is the only way to give the model's memory back: the parser's memory did not shrink when the model was freed.
+- **`analyzeAll`** yields one item per input, in input order, as each finishes. A failed document is an item, not an exception, as in Rust and Python ([decision 3](#decision-analyze-all)). <claim id="document-error-flat" basis="observed">Its shape is the one they write: the error's own `kind`, `message` and `details` beside a `path`, flat, with no `error` object inside [domain.rs:2515-2519](../../src/domain.rs#L2515-L2519 'state.serialize_field("kind", self.error.kind())?;') [error.schema.json:5](../../spec/schema/v2/error.schema.json#L5 "which adds `path`")</claim>. `path` is always `null` while TypeScript has no `Input.file`. In Python a document is a class and a failed item a dict; in TypeScript both are plain objects, so the package exports a type guard, `isDocumentError(item)`, which narrows the union. A guard and not a discriminant field, because the wire has no field saying which of the two an object is, and adding one would change the JSON every language reads. <claim id="guard-reads-required" basis="observed">The guard reads what the schemas already require: a failed item has a `kind` and a document has a `provenance`, and neither has the other's [document.schema.json:7](../../spec/schema/v2/document.schema.json#L7 '"required": ["provenance", "metrics", "skipped"],')</claim>.
+- **`close`** ends the worker. It is the only way to give the model's memory back: the parser's memory did not shrink when the model was freed. What it does to calls still waiting is under [Engine lifecycle](#engine-lifecycle).
 - **One call at a time.** Calls on one engine queue and run in order. An engine is not shared between workers, as an `Engine` in Rust is not shared between threads.
 - **One package.** The browser build starts a module worker; the Node build a worker thread; the caller's code is the same. The entry is chosen by the package's export conditions. Only the browser half of that was measured.
 - **`limits`** is generated from the Rust constants when the package is built, so the wrapper can refuse an oversized input before copying it to the worker. <claim id="cap-core" basis="observed">The core refuses it regardless: the spike saw an input one byte over the 8 MiB cap fail with the library's own error [domain.rs:50](../../src/domain.rs#L50 "MAX_INPUT_BYTES") [the spike](#what-the-spike-measured)</claim>.
@@ -337,11 +357,37 @@ Three classes, told apart by who is at fault.
 |---|---|---|
 | The library reports a failure (oversized input, unknown format, a parse that breaks the contract, a model that is not the pin) | `MatraError` with the kind and details every other channel carries | usable |
 | The parser throws a C++ exception or traps | `MatraError`: `model_invalid` while loading, `parse_failed` while parsing | usable after an exception; closed after a trap |
-| matra's own code panics | an `Error` that is not a `MatraError`, carrying the panic's message and location ([decision 5](#decision-core-panic)) | closed |
+| matra's own code panics | a `MatraPanicError`, which is not a `MatraError`, carrying the panic's message and location ([decision 5](#decision-core-panic)) | closed |
 
 - **Kinds cross as data.** <claim id="error-serde" basis="observed">`Error` already serializes as its kind, message and details [domain.rs:455](../../src/domain.rs#L455 "impl Serialize for Error")</claim>. The spike passed only the message as a string; the binding passes the serialized error, and the wrapper builds the `MatraError` from it.
 - **The parser's failures are the parser's.** <claim id="native-catches-panic" basis="observed">The native adapter catches a panic at the C++ boundary and reports `ParseFailed` [udpipe.rs:695](../../src/nlp/udpipe.rs#L695 "fn catch_parse_panic")</claim>. The wrapper does the same at the one place it calls the parser module. <claim id="cpp-contained" basis="observed">In the spike a C++ exception thrown inside the parser, from inside a call the core was making, arrived as `parse failed`, and the same instance then loaded a good model and parsed [the spike](#what-the-spike-measured)</claim>. A trap is different: memory after an abort is not to be trusted, so the engine closes and the caller loads a new one.
-- **A panic cannot be caught in the core.** On this target a panic aborts. A hook records its message and location before it does; the wrapper catches the trap, attaches what the hook recorded, closes the engine, and rejects. A call on a closed engine rejects with an `Error` saying it is closed.
+- **A panic cannot be caught in the core.** On this target a panic aborts. A hook records its message and location before it does; the wrapper catches the trap, attaches what the hook recorded, closes the engine, and rejects. A call on a closed engine rejects with a `MatraClosedError` ([Engine lifecycle](#engine-lifecycle)).
+
+### Engine lifecycle
+
+An engine is in one of three states, and never leaves the second or the third. Working names, fixed when built.
+
+| State | Reached when | A call made in it |
+|---|---|---|
+| open | `Engine.load` resolves | queues and runs in order |
+| closed | `close()` is called, or the parser traps | rejects with `MatraClosedError` |
+| panicked | matra's own code panics | rejects with `MatraClosedError`, whose `cause` is the `MatraPanicError` |
+
+- **`close()` is idempotent.** On an open engine it ends the worker. On a closed or panicked one it does nothing. It never throws.
+- **Closing with calls outstanding.** The call in flight and every queued call reject with `MatraClosedError`. A parse that has started cannot be interrupted, so ending the worker is the only way to stop one.
+- **A panic or a trap with calls outstanding.** The call that met it rejects with what it met: a `MatraPanicError` for a panic, the `MatraError` of the table above for a parser trap. Every queued call rejects with `MatraClosedError` carrying that error as its `cause`. One defect is reported once, and each call that never ran says why.
+- **Leaving `for await` early.** `analyzeAll` takes one input from the caller's iterable when the consumer asks for the next item and not before, as <claim id="rust-pulls-lazily" basis="observed">Rust's reads nothing until its iterator is pulled [lib.rs:463](../../src/lib.rs#L463 "Nothing is read or parsed until the returned iterator is pulled")</claim>. So a `break`, a `return` or a throw inside the loop leaves nothing of that iteration in the queue: no further input is taken, the caller's iterable is closed if it has a `return`, and the engine stays open for the next call. An item in flight, which only a caller driving the iterator by hand can walk away from, runs to its end and its result is dropped.
+- **A closed engine ends an iteration.** A document that fails is an item. An engine that closes or panics is not: the pending step rejects as above and the iteration is over.
+- **No caller reads a message.** Each class sets its own `name`, so a caller matches with `instanceof`, or by `name` where a bundle holds two copies of the package.
+- **Outcome functions have no lifecycle.** They hold no engine and no state. A panic in one rejects with `MatraPanicError`, the wrapper discards that instance of the core, and the next call starts another.
+
+Milestone 5 tests each row and each rule above, in Node and in the three engines; the outcome functions' rule is milestone 4's.
+
+### What crosses the boundary, and its pins
+
+- **Values cross as JSON text.** The core writes a `Document`, a `Summary`, a `Keyphrases` or an error with the serializer that writes the command line's output, and the wrapper parses the text. A document handed to an outcome function goes back the same way. One serializer, so "the same JSON in every language" is literal and no second mapping from a Rust value to a JavaScript value exists to drift. A serializer that builds JavaScript values directly is allowed only in its JSON-compatible form: <claim id="maps-on-the-wire" basis="observed">`Token.features` and an error's `details` are maps [domain.rs:724](../../src/domain.rs#L724 "pub features: std::collections::BTreeMap<String, String>,") [domain.rs:532](../../src/domain.rs#L532 "serializer.serialize_map(")</claim>, and <claim id="maps-become-map" basis="observed">`serde-wasm-bindgen` hands JavaScript a `Map` for one unless its `Serializer::json_compatible()` preset is used [its README](https://github.com/RReverser/serde-wasm-bindgen#supported-types)</claim>. A test holds it whichever is built: a token's `features` and an error's `details` arrive as plain objects, never a `Map`. Milestone 4 measures the round trip.
+- **`wasm-bindgen` is pinned exactly.** The manifest names one version with `=`, `Cargo.lock` holds it, and the build installs the `wasm-bindgen` command at that version, because the command reads only what the same version of the crate wrote. A check reads all three and fails when they differ, in `just check` and in the `typescript` job.
+- **docs.rs does not build the binding.** `Cargo.toml` tells docs.rs to build with `all-features = true` under `[package.metadata.docs.rs]`. A `wasm` feature would join that build on a host that is not WebAssembly, and put `src/wasm/` and its dependencies into documentation no Rust caller reads. Milestone 4 replaces `all-features` with the list of the features it documents today, and continuous integration builds the documentation with that list.
 
 ### Building the parser
 
@@ -450,7 +496,7 @@ The ACES boundary test, on the design as recommended:
 | Question | More | Less |
 |---|---|---|
 | Adaptable | A new target behind a non-default feature. The model's address is the caller's argument, so who hosts it can change with no release. Promises everywhere, so where work runs can change with no signature. The exception flavour is a build setting. Every document names the reader that read it, so replacing one is visible where its output is. | Only a pinned model loads. That is deliberate: a trust anchor is pinned, not configurable. The new adapter relies on a build without threads. |
-| Composable | A second adapter of an existing port. One shared function replaces a rule that would otherwise exist twice. The binding is held to rule 7, and the composition root stays the only place adapters are wired. An outside reader and parser build with the constructor and the span rule matra's own adapters use, so neither has to route around a port. | The crate's manifest gains optional dependencies for a target most Rust callers never build. If [decision 7](#decision-reader-registration) says (b), `with_reader` returns a `Result` where `with_source` does not. |
+| Composable | A second adapter of an existing port. One shared function replaces a rule that would otherwise exist twice. The binding is held to rule 7, and the composition root stays the only place adapters are wired. An outside reader and parser build with the constructor and the span rule matra's own adapters use, so neither has to route around a port. | The crate's manifest gains optional dependencies for a target most Rust callers never build. If [decision 7](#decision-reader-registration) says (b) or (c), `with_reader` returns a `Result` where `with_source` does not, and under (c) a reader has two methods where a source has one. |
 | Extensible | The fourth syntax uses the first three's names, its types come from the schema, and the conformance fixtures tell a contributor when it drifts. A new method reaches every binding with no edit outside the core, and Python's types come from the schema TypeScript's do. | Two toolchains, Emscripten and `wasm-bindgen`, stand between a contributor and a built package. One recipe and one job hide that, and do not remove it. `Decomposer` gains a required method, so every outside reader changes once, and schema 2.1 regenerates every fixture that carries a provenance. |
 
 The resilience floor, discipline by discipline:
@@ -469,10 +515,10 @@ The resilience floor, discipline by discipline:
 In the order they are built, each needing the ones before it unless it says otherwise. Each is one pull request with its documentation and CHANGELOG entry, except milestone 2, whose parts are independent and may land one pull request each. Each leaves the tree shipping what it shipped before. None starts before acceptance.
 
 1. **Types.** `typescript/` with the types generated from `spec/schema/v2/`, `python/matra/types.py` generated from the same schema by the same step with its prose moved into the schema's descriptions, the check that regenerates both and compares, and `MatraError`. No WebAssembly. A TypeScript program can already read what `matra analyze --json` writes.
-2. **The ports and the names.** Everything under [The ports and the names](#the-ports-and-the-names), in Rust and Python: the paragraph from pieces with the markdown reader moved onto it and the cap on what reaches the parser; `Span::of_form`, which the UDPipe adapter calls; the reader's identity, `provenance.reader` and schema 2.1 with its fixtures regenerated; `with_reader` as [decision 7](#decision-reader-registration) rules; one list and mapping per selector, which the configuration, the command line and Python call; and `Input::text` as [decision 8](#decision-text-detection) rules, with the new law. Needs milestone 1, so the new field reaches both languages' types by regeneration. Native output changes only in `provenance`, and for text that carries a signature if decision 8 says (b).
-3. **One copy of the mapping.** The Rust refactor under [The Rust side](#the-rust-side): the shared function, which places spans with milestone 2's `Span::of_form` and stays crate-private, the pin moved, and the builder's default if [decision 2](#decision-token-deps) says so. Native output is held unchanged by the existing conformance suite.
-4. **The core.** The `wasm` feature, `src/wasm/`, rule 7's check, errors as data, the panic hook, and `summarize` and `keyphrases` over a document, their `method` names taken from milestone 2's lists, with the outcome fixture running in Node and the three engines. Measures the round trip.
-5. **The parser.** The Emscripten build pinned to `Cargo.lock`, the digest before load, the worker, `Engine.load`, `analyze`, `analyzeAll` and `close`, with the parse and parity fixtures in Node and the three engines, then in Chrome and Safari. Measures what [decision 4](#decision-exception-handling) rests on, the Node worker, and the core's digest.
+2. **The ports and the names.** Everything under [The ports and the names](#the-ports-and-the-names), in Rust and Python: the paragraph from pieces with the markdown reader moved onto it and the cap on what reaches the parser; `Span::of_form`, which the UDPipe adapter calls; the reader's identity, `provenance.reader` and schema 2.1 with its fixtures regenerated; `with_reader` as [decision 7](#decision-reader-registration) rules; one list and mapping per selector, which the configuration, the command line and Python call, <claim id="cli-two-spellings" basis="observed">the command line in both places it spells a method today, the flag's own enum and the match on the configured name [cli/mod.rs:372](../../src/cli/mod.rs#L372 "enum SummaryMethod {") [cli/mod.rs:1068](../../src/cli/mod.rs#L1068 "Ok(crate::SummaryMethod::TfIdf)")</claim>; the [points a milestone settles](#points-a-milestone-settles) that are this milestone's; and `Input::text` as [decision 8](#decision-text-detection) rules, with the new law. Needs milestone 1, so the new field reaches both languages' types by regeneration. Native output changes only in `provenance`, and for text that carries a signature if decision 8 says (b).
+3. **One copy of the mapping.** The Rust refactor under [The Rust side](#the-rust-side): the shared function, which places spans with milestone 2's `Span::of_form` and stays crate-private, the pin moved, and `deps` as [decision 2](#decision-token-deps) rules. Native output is held unchanged by the existing conformance suite, except each token's `deps` if decision 2 says (c).
+4. **The core.** The `wasm` feature, `src/wasm/`, rule 7's check, errors as data, the panic hook and the two error classes of [decision 5](#decision-core-panic), [values crossing as JSON text](#what-crosses-the-boundary-and-its-pins) with the plain-object test, the exact `wasm-bindgen` pin and its check, the docs.rs feature list, and `summarize` and `keyphrases` over a document, their `method` names taken from milestone 2's lists, with the outcome fixture running in Node and the three engines. Measures the round trip, and sets the bound on a document handed in from outside.
+5. **The parser.** The Emscripten build pinned to `Cargo.lock`, the digest before load, the worker, `Engine.load`, `analyze`, `analyzeAll`, `close` and the [engine lifecycle](#engine-lifecycle) with a test for each of its rules, with the parse and parity fixtures in Node and the three engines, then in Chrome and Safari. Measures what [decision 4](#decision-exception-handling) rests on, the Node worker, and the core's digest.
 6. **The release.** The npm job and environment in `release.yml`, the docsite's install page, guide and reference, the `ffi-surface` skill brought up to date, a newcomer pass, and the first npm release, which publishes only on the owner's approval. The owner may instead release after milestone 1 or 4; each leaves a package that is useful alone.
 7. **A component that renders a parse.** It needs only a document's JSON and the types of milestone 1, so it works with or without the engine and may be built any time after milestone 1, beside milestones 2 to 6. Its element name and attributes are new public names and come as their own API change proposal.
 8. **The playground.** A docs page that loads the package and shows what it returns with the component of milestone 7. The docs site serves it the current model, with attribution ([Who serves the model](#who-serves-the-model)); how the file reaches the deploy, and how GitHub Pages serves it, are settled and measured here.
@@ -482,10 +528,12 @@ In the order they are built, each needing the ones before it unless it says othe
 - **About half the native speed, and 181 MB a page keeps.** Both measured. Neither is tuned, and neither may be tunable.
 - **The model is 95% of the download and cannot be made smaller by compression.**
 - **A panic costs the engine.** Natively a caught panic costs one call.
+- **Two error classes only TypeScript has.** `MatraPanicError` and `MatraClosedError` name states Rust and Python have no engine in, if [decision 5](#decision-core-panic) says (d).
+- **Every document's `deps` changes** from `_` to empty, if [decision 2](#decision-token-deps) says (c).
 - **A second toolchain.** Emscripten joins the build, pinned, for one artefact.
 - **A release has a third approval,** and a third registry where a mistake is permanent.
 - **A third of the core is one metric's compressor.** The proposal keeps it: a document that differs by build is a worse cost than its size.
-- **Every outside reader changes once.** `Decomposer` gains a required `identity`, and if [decision 7](#decision-reader-registration) says (b) `with_reader` returns a `Result`. Either lands before any TypeScript does, so the change is made once.
+- **Every outside reader changes once.** `Decomposer` gains a required `identity`, and if [decision 7](#decision-reader-registration) says (b) or (c) `with_reader` returns a `Result`. Either lands before any TypeScript does, so the change is made once.
 - **A schema minor before the first TypeScript release.** `provenance.reader` moves `provenance.schema` to `2.1` in every document and regenerates every fixture that carries a provenance.
 - **Python's prose moves into JSON.** Field descriptions written in the schema are harder to write than docstrings, and a generated `types.py` reads less like hand-written Python.
 - **The evidence is one spike on one machine.** The list of what was not measured is longer than the list of engines that were.
@@ -561,11 +609,11 @@ The spike is the proof that the public surface was almost enough: an outside cra
 
 </decision>
 
-<decision id="token-deps" title="2. What does a token built through the builder say in a column the parser left out?" reversible="costly" grounds="builder-deps-empty adapter-deps-underscore">
+<decision id="token-deps" title="2. What does a token built through the builder say in a column the parser left out?" reversible="costly" grounds="builder-deps-empty adapter-deps-underscore features-drop-underscore misc-already-empty deps-unasserted deps-documented">
 
 <choice key="a" title="`_` for `deps`, as matra's own adapter writes">
 
-`Token::builder` starts `deps` at `_`. A parser with no enhanced graph then says so the way every document matra has produced says so.
+`Token::builder` starts `deps` at `_`. A parser with no enhanced graph then says so the way every document matra has produced says so. Two spellings of "nothing here" in one field make two documents over the same text differ for no reason a reader can use, and the spike only matched native output after setting this by hand. It is a one-word change to a default, in 0.x, with a line in the CHANGELOG, and no document the shipped adapter writes changes.
 
 </choice>
 
@@ -575,15 +623,23 @@ The contract already allows `_` or empty. Each outside parser sets `deps` itself
 
 </choice>
 
-<recommendation choice="a">
+<choice key="c" title="Empty everywhere">
 
-Two spellings of "nothing here" in one field make two documents over the same text differ for no reason a reader can use, and the spike only matched native output after setting this by hand. It is a one-word change to a default, in 0.x, with a line in the CHANGELOG.
+The builder stays empty, and matra's adapter writes empty for `deps` too. Absence has one spelling, in every column and from every parser, and no file format's placeholder sits in the domain type.
+
+</choice>
+
+<recommendation choice="c">
+
+(a) ends the mismatch by copying one adapter's placeholder into the builder, which would then start `xpos` and `misc` empty and `deps` at `_`: two spellings of absence inside one constructor. `_` is how a CoNLL-U file writes an empty column, and a `Token` is not a line of that file. The domain already holds that rule in the columns beside this one: <claim id="features-drop-underscore" basis="observed">the features column reads `_` and the empty string as the same nothing [domain.rs:779](../../src/domain.rs#L779 "no pair, so both give an empty map")</claim>, and <claim id="misc-already-empty" basis="observed">the adapter's `misc` is empty where there is nothing to say, so `deps` is the one column of matra's own output that says `_` [parity.json:80-81](../../spec/tests/parity/parity.json#L80-L81 '"misc": "",')</claim>. (c) finishes the rule where (a) would write its one exception into the builder.
+
+It is cheapest now. <claim id="deps-unasserted" basis="observed">The conformance suite asserts six token fields and passes the remaining columns through unasserted [spec/README.md:121-123](../../spec/README.md#L121-L123 "are passed through unmodified and are not asserted")</claim>, no TypeScript is published, and a parser built through the builder today already writes empty.
 
 </recommendation>
 
 <against>
 
-It changes what an existing caller's parser emits without that caller changing anything. It also leaves `xpos` and `misc` starting empty, so the builder would then be inconsistent with itself where today it is only inconsistent with the adapter.
+Every document matra writes changes: each token's `deps` goes from `_` to empty with no caller changing anything, where (a) changes no document the shipped adapter writes. Every fixture and worked example that carries a whole token is regenerated, and <claim id="deps-documented" basis="observed">the documentation that promises `_` is rewritten with them [domain.rs:729](../../src/domain.rs#L729 "Always `_` from the")</claim>. A reader that copies the field into column 9 of a CoNLL-U file now writes an empty column, which that format does not allow, and has to write the `_` itself. And `_` is what a person who knows the format expects to see for "no enhanced graph".
 
 </against>
 
@@ -593,7 +649,7 @@ It changes what an existing caller's parser emits without that caller changing a
 
 <choice key="a" title="A promise of an array">
 
-`const docs = await engine.analyzeAll(inputs)`, as first sketched. Every result is held until the last is done, each a document or a `{ path, error }` item.
+`const docs = await engine.analyzeAll(inputs)`, as first sketched. Every result is held until the last is done, each a document or a failed item.
 
 </choice>
 
@@ -653,7 +709,7 @@ The direction matters more than the flavour. Moving from (b) to (a) later widens
 
 </decision>
 
-<decision id="core-panic" title="5. What does a caller see when matra's own code panics?" reversible="costly" grounds="panic-unreachable native-catches-panic kind-open-set">
+<decision id="core-panic" title="5. What does a caller see when matra's own code panics?" reversible="costly" grounds="panic-unreachable native-catches-panic kind-open-set never-parse-message python-panic-class">
 
 <choice key="a" title="An error outside the kinds, and a closed engine">
 
@@ -673,15 +729,23 @@ No new name anywhere. A defect in matra reads as a parser failure.
 
 </choice>
 
-<recommendation choice="a">
+<choice key="d" title="A panic class of its own, and one for a closed engine">
 
-A kind is a failure the library reports and a caller can act on. A panic is a defect in matra, and each language already has its own word for that which is outside the error contract: an unwinding panic in Rust, an exception that is not a `MatraError` in Python. TypeScript's is an `Error` that is not a `MatraError`. It must be loud, name itself and say where, which the hook provides, and it must close the engine, because the spike saw the instance misbehave afterwards. (c) hides a defect behind a kind that tells the caller to check their input.
+The rejection is a `MatraPanicError` (a working name): an `Error` that is not a `MatraError`, carrying the panic's message and location, with the trap as its `cause`. The engine closes. A call on a closed engine rejects with a `MatraClosedError`, also outside `MatraError`. Neither is a kind, and nothing is added to the error schema, Rust, Python or the command line.
+
+</choice>
+
+<recommendation choice="d">
+
+A kind is a failure the library reports and a caller can act on. A panic is a defect in matra, and each language already has its own word for that which is outside the error contract: an unwinding panic in Rust, an exception that is not a `MatraError` in Python. It must be loud, name itself and say where, which the hook provides, and it must close the engine, because the spike saw the instance misbehave afterwards. (c) hides a defect behind a kind that tells the caller to check their input.
+
+That is (a)'s case, and (d) keeps all of it. What (a) leaves out is a name. A plain `Error` is what JavaScript throws for anything, and under (a) it is also what a call on a closed engine rejects with, so a caller or an alerting rule that wants to tell a defect in matra from a closed engine or a failed fetch has to read the message. <claim id="never-parse-message" basis="observed">The error contract tells every caller never to do that [error.schema.json:5](../../spec/schema/v2/error.schema.json#L5 "never parse `message`")</claim>. <claim id="python-panic-class" basis="observed">Python already has the analogue: a panic that crosses its binding raises `pyo3_runtime.PanicException`, a named class that derives from `BaseException` and not from `MatraError` [_core.pyi:152-153](../../python/matra/_core.pyi#L152-L153 "pyo3_runtime.PanicException")</claim>. (d) is that in TypeScript: outside the kinds, and matchable.
 
 </recommendation>
 
 <against>
 
-"Failures reject with an error carrying the library's kind" stops being true of every rejection. <claim id="kind-open-set" basis="observed">The schema calls the kinds "an open set" [error.schema.json:10](../../spec/schema/v2/error.schema.json#L10 "An open set.")</claim>, so (b) is an addition, not a break, and it would give a caller one `catch` that handles everything and a `kind` to log.
+"Failures reject with an error carrying the library's kind" stops being true of every rejection, as it does under (a). <claim id="kind-open-set" basis="observed">The schema calls the kinds "an open set" [error.schema.json:10](../../spec/schema/v2/error.schema.json#L10 "An open set.")</claim>, so (b) is an addition, not a break, and it would give a caller one `catch` that handles everything and a `kind` to log, where (d) gives three classes to know. (d) also adds two public names that TypeScript alone has, for states Rust and Python have no engine in. And `instanceof` fails across two copies of a package, which is why each class carries its `name` as well.
 
 </against>
 
@@ -729,21 +793,27 @@ Replacing the reader matra ships for a format stays what `with_reader` is for, a
 
 </choice>
 
-<choice key="c" title="Refuse every replacement, and replace with a second call">
+<choice key="c" title="Refuse every collision, and replace with a second method">
 
-`with_reader` refuses a format that has a reader, shipped or not, and a `replace_reader` replaces one. Nothing is replaced without a call that says so.
+`with_reader` adds. It returns `Result<Engine>` and refuses a format that has a reader, the one matra ships or the caller's own, failing with `invalid_input`, its `reason` naming the check (`reader_already_registered`, a working name) and its message both readers' identities. `replace_reader` (a working name) sets. It returns `Engine` and puts the reader in place whether or not the format had one. Nothing is replaced without a call that says so, and a caller who means "mine, whatever this build ships" never has to know which readers a build ships.
 
 </choice>
 
-<recommendation choice="a">
+<recommendation choice="c">
 
-The finding was silence, and the reader in provenance ends it: every document names the reader that read it, so a replacement shows wherever its output goes. What is left is the case (b) refuses, a caller who registers two readers for one format, and the engine cannot tell that mistake from a choice. <claim id="one-step-replace" basis="observed">EPR-0006 gave `with_reader` and `with_source` one meaning: each will "replace one part of an engine" [EPR-0006:408](0006-the-0-3-0-surface.md#L408 "replace one part of an engine")</claim>, and `with_source` replaces the one source without complaint. A library that hands back an engine with its readers registered, which an application then overrides for one format, is that meaning used on purpose, and (b) refuses it. (b) also has the engine remember which readers it shipped and which a caller gave it, and puts a `?` on every `with_reader` chain, in each language, for a failure most callers cannot hit. Under (a) the last word wins, the order the shipped defaults already follow, and no signature changes. (c) makes the common case, replacing matra's reader, a second name for one act.
+`with_reader` writes into a table keyed by format, and a table where the last registration wins has one failure it cannot report: the first reader becomes code that never runs, and nothing says so until someone reads `provenance.reader` on a document and knows what it should have said. Recording the reader ends the silence after the fact. (c) ends it at the call, before any document is read, and names both readers.
+
+(b) refuses half the case: a caller's second reader, but not a caller's reader landing on one matra ships, which is the same mistake when the caller did not know matra shipped one. It also has the engine remember which readers were its own. (c) holds no such state: adding refuses, setting sets. The setting method is unconditional so that the documented use, a reader in place of the one this build ships, is one call that keeps working whichever readers a later build adds or drops.
+
+The two design reviews of this proposal disagree here. The first, which read the crate against the published design literature alone, agreed with (a). The independent review of 2026-12-14 applied a rule that a registry refuses a duplicate and names both registrants, and prefers (c). Claude recommends (c), and the principal decides.
 
 </recommendation>
 
 <against>
 
-<claim id="reader-replace-documented" basis="observed">Replacing the reader matra ships is the documented use: a reader "in place of the reader this build ships for it" [lib.rs:372-373](../../src/lib.rs#L372-L373 "in place of the reader")</claim>. A second registration of the caller's own is a different thing: from the moment it lands the first is code that never runs, and only the person who wrote both knows which they meant. Under (a) the engine hands back documents from whichever came last and leaves the mistake to whoever reads `provenance.reader`; (b) refuses it and names both readers before any document is read.
+The case for (a). <claim id="one-step-replace" basis="observed">EPR-0006 gave `with_reader` and `with_source` one meaning: each will "replace one part of an engine" [EPR-0006:408](0006-the-0-3-0-surface.md#L408 "replace one part of an engine")</claim>, and `with_source` replaces the one source without complaint. Under (c) the two stop being alike, and a reader has a second method name where a source has one. <claim id="reader-replace-documented" basis="observed">Replacing the reader matra ships is the documented use: a reader "in place of the reader this build ships for it" [lib.rs:372-373](../../src/lib.rs#L372-L373 "in place of the reader")</claim>, and (c) moves that common act to the new name. A library that hands back an engine with its readers registered, which an application then overrides for one format, is last-wins used on purpose, and the application has to know to call the other method.
+
+The adding call returns a `Result`, so every `with_reader` chain gains a `?` for a failure most callers cannot hit. And a `with_reader` that is correct when written starts to fail on the day a later matra ships a reader for that format: an upgrade breaks a caller who changed nothing, where under (a) the caller's reader keeps winning and provenance says so. With the reader recorded, the silence the finding named is already gone under (a), and the engine cannot tell a second registration made by mistake from one made by choice.
 
 </against>
 
@@ -776,6 +846,14 @@ The type is already evidence, and in Rust the caller has also named a format: tw
 </against>
 
 </decision>
+
+### Points a milestone settles
+
+The review of 2026-12-14 also raised points too small for a decision. Each is settled in the milestone named, in that milestone's pull request, and none changes a recommendation above.
+
+- **A name no reader reads (milestone 2).** `Format::named` refuses nothing: a name it does not know becomes a `Format::Other`, and which formats a build reads is the engine's knowledge. <claim id="format-answers-differ" basis="observed">Today the command line lists three names for `--format`, so `pdf` is refused as the arguments are parsed, while Python takes `pdf` and `docx`, which `analyze` then refuses, and refuses a name matra has no variant for with `invalid_input` and `format_unknown` [cli/mod.rs:390-394](../../src/cli/mod.rs#L390-L394 "enum FormatName {") [engine.rs:236-238](../../src/python/engine.rs#L236-L238 '"format_unknown",')</claim>. Once both read a name through `Format::named`, either the engine's `unsupported_format` is the one answer on every surface, which changes what the command line and Python say for those names, or the core publishes which formats a build reads, so each can refuse early without reaching past boundary rule 7. The milestone picks one and records the change of kind.
+- **The order of a paragraph's pieces (milestone 2).** <claim id="piece-order-unchecked" basis="observed">The check on a paragraph's map holds each piece inside the paragraph's span and never compares one piece's source with the next, and a token span whose end maps before its start is clamped to empty [decompose/mod.rs:380](../../src/decompose/mod.rs#L380 "!inside(piece.source)") [decompose/mod.rs:404](../../src/decompose/mod.rs#L404 ".max(start)")</claim>. `ReadBlock::assembled` makes that reachable from outside the crate, so the milestone says whether pieces must come from the analysed text in order, and checks what it says.
+- **A document from outside (milestone 4).** An outcome function reads a document from anywhere back into the core. The sketch states no bound on that text's size before it is read, and no kind for a document that does not read back. The milestone sets the bound against the input cap, names the kind, and tests both.
 
 ### Who serves the model
 
