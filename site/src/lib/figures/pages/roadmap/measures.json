@@ -288,13 +288,13 @@
       "words": 40
     },
     {
-      "compression_ratio": 0.539,
+      "compression_ratio": 0.5231,
       "kind": "paragraph",
-      "lexical_density": 0.5149,
-      "readability_grade": 11.7823,
-      "sentences": 4,
-      "text": "What remains open is the design, which EPR-0007 proposes and the owner has not accepted: where the binding lives, what a caller sees when something fails, which browsers the parser build admits, what the package is called on npm, what a second reader for one format does, and whether text is detected as bytes are. One question it lays out without a recommendation: who serves the parsing model to a browser. The model is licensed CC BY-NC-SA 4.0, so the package cannot carry it, and its publisher's host refuses requests from other sites, so a page cannot fetch it from there.",
-      "words": 108
+      "lexical_density": 0.5128,
+      "readability_grade": 11.0847,
+      "sentences": 5,
+      "text": "What remains open is the design, which EPR-0007 proposes and the owner has not accepted: where the binding lives, what a caller sees when something fails, which browsers the parser build admits, what the package is called on npm, what a second reader for one format does, and whether text is detected as bytes are. One question it laid out without a recommendation is answered: who serves the parsing model to a browser. The model is licensed CC BY-NC-SA 4.0, so the package cannot carry it, and its publisher's host refuses requests from other sites, so a page cannot fetch it from there. The owner chose that the docs site serves it to the playground, with attribution.",
+      "words": 124
     },
     {
       "compression_ratio": 0.4845,
@@ -504,22 +504,22 @@
       "words": 18
     },
     {
-      "compression_ratio": 0.5759,
+      "compression_ratio": 0.5828,
       "kind": "paragraph",
-      "lexical_density": 0.5057,
-      "readability_grade": 8.9638,
-      "sentences": 6,
-      "text": "What is blocking it. It depends on the WASM binding above, and on a decision about who serves the parsing model to a browser. The model's licence is non-commercial and its publisher's host refuses requests from other sites, so a page needs the model at an address it may fetch. EPR-0007 lays out three options and what each costs: the docs site serves the current model with attribution, the playground waits for the permissively licensed model, or each visitor supplies the file. The choice is the owner's.",
-      "words": 91
+      "lexical_density": 0.5,
+      "readability_grade": 8.7058,
+      "sentences": 5,
+      "text": "What is blocking it. It depends on the WASM binding above. Who serves the parsing model to a browser is decided. The model's licence is non-commercial and its publisher's host refuses requests from other sites, so a page needs the model at an address it may fetch. EPR-0007 lays out three options and what each costs, and the owner chose the first on 2026-11-29: the docs site serves the current model with attribution, and the permissively licensed model is trained beside this work, not ahead of the playground.",
+      "words": 95
     },
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.6364,
-      "readability_grade": 2.6459,
+      "lexical_density": 0.8333,
+      "readability_grade": null,
       "sentences": 2,
-      "text": "Trigger condition. The WASM binding ships and that choice is made.",
-      "words": 11
+      "text": "Trigger condition. The WASM binding ships.",
+      "words": 6
     },
     {
       "compression_ratio": null,

@@ -1,8 +1,19 @@
 # Lab
 
-The Lab is where matra's evals and experiments will live: measurements of
-how well matra does what it claims, and trials of what it might do next,
-each with the data and the method that produced it. Nothing is here yet.
+The Lab is where matra's evals and experiments live: measurements of how
+well matra does what it claims, and trials of what it might do next, each
+with the data and the method that produced it.
+
+One measurement is here:
+[parser accuracy](https://github.com/mox-labs/matra/tree/main/lab/parser-accuracy),
+how the parsing model matra ships scores on the UD English EWT test set when
+matra runs it: a prediction, a method, the result and one command that
+reruns it. Beside it,
+[a permissively licensed parsing model](https://github.com/mox-labs/matra/tree/main/lab/permissive-model)
+holds what was established before one was trained (the licences and the
+publisher's training recipe) and the first training run, whose model scores
+within one point of the shipped one and is not shipped. Both are kept as
+plain files and are not yet set as cards on this page.
 
 The Lab sits apart from the documentation on purpose. The pages under Docs
 describe what ships, and the records under Blueprints say what was decided

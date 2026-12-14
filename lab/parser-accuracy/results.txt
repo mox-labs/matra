@@ -1,0 +1,96 @@
+# Parser accuracy: the shipped model on UD English EWT 2.5 test
+# Written by lab/parser-accuracy/run.sh; do not edit by hand.
+
+matra_commit: 2109c5cfbd4d77e9e9f6bb2e3ba35dda82674dcd
+uncommitted_changes: 0
+matra_version: 0.3.0
+parser: udpipe
+model: english-ewt-ud-2.5-191206
+model_sha256: 784bd0fa85e3d831fd02a55290d0acfd05c953159dc38cc33d52e1b28add9957
+gold: UD_English-EWT d66085c1146283328dd503e6cc8da64d72149131 en_ewt-ud-test.conllu sha256 7ab1db2c67549a3b0e695e38a8fb48efd13c02f5a811f7694c634ec7a4dd19ff
+text: conllu_to_text.pl (UD tools cb47733ddc2aece67c0c958a67def635193ef9b6) sha256 4418af65bd91458f814eb729a962d6279ed52664a2a19c353b3eea3c765a22cc
+scorer: conll18_ud_eval.py (ufal/conll2018 37bc4d70bf415f188dc82a2e2600a38971d1137c) sha256 1072e02af00b1a56205b5e8216d51dee9b8944a104d80744afaccc78859fcb16
+python: 3.14.5
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+platform: Darwin arm64
+
+F1, percent. published: UFAL's raw text row for this model.
+
+metric     published    plain    whole    lines
+Tokens             -    98.90    98.90    98.89
+Sentences       77.4    78.60    78.55    29.50
+Words           98.9    98.90    98.90    98.89
+UPOS            93.3    93.30    93.32    92.74
+XPOS            92.8    92.77    92.79    92.13
+UFeats          94.2    94.27    94.26    93.51
+AllTags         91.3    91.34    91.36    90.40
+Lemmas          95.5    95.45    95.45    95.31
+UAS             80.2    80.41    80.45    68.43
+LAS             77.0    77.22    77.25    65.65
+MLAS            67.7    67.89    67.93    57.50
+BLEX            69.5    69.76    69.81    60.15
+
+                        plain    whole    lines
+paragraphs                316        1     1733
+sentences                1816     1816     3130
+tokens                  25075    25078    25077
+whitespace_rewrites         0        0        0
+run2_identical            yes      yes      yes
+conllu_sha256       
+  plain e46547ddf7cdde23313a05d7dcf66d60bdd3a397695ba4e45673823f932f0811
+  whole 4d5fe65a71c82cdc9cc2b27146fb29642ca243d62f199f49ca683fd299328de9
+  lines 002c7a89582fe4de9d3fab3f8d7522a060a33530eb9fac17c2b69178cb3d7fa6
+
+## Scorer output, plain
+
+Metric     | Precision |    Recall |  F1 Score | AligndAcc
+-----------+-----------+-----------+-----------+-----------
+Tokens     |     98.94 |     98.86 |     98.90 |
+Sentences  |     84.25 |     73.66 |     78.60 |
+Words      |     98.94 |     98.86 |     98.90 |
+UPOS       |     93.34 |     93.26 |     93.30 |     94.34
+XPOS       |     92.81 |     92.73 |     92.77 |     93.80
+UFeats     |     94.31 |     94.23 |     94.27 |     95.32
+AllTags    |     91.37 |     91.30 |     91.34 |     92.35
+Lemmas     |     95.49 |     95.41 |     95.45 |     96.52
+UAS        |     80.45 |     80.38 |     80.41 |     81.31
+LAS        |     77.25 |     77.18 |     77.22 |     78.08
+CLAS       |     73.11 |     72.66 |     72.89 |     73.63
+MLAS       |     68.10 |     67.68 |     67.89 |     68.58
+BLEX       |     69.97 |     69.54 |     69.76 |     70.47
+
+## Scorer output, whole
+
+Metric     | Precision |    Recall |  F1 Score | AligndAcc
+-----------+-----------+-----------+-----------+-----------
+Tokens     |     98.93 |     98.86 |     98.90 |
+Sentences  |     84.20 |     73.62 |     78.55 |
+Words      |     98.93 |     98.86 |     98.90 |
+UPOS       |     93.35 |     93.29 |     93.32 |     94.36
+XPOS       |     92.83 |     92.76 |     92.79 |     93.83
+UFeats     |     94.29 |     94.22 |     94.26 |     95.31
+AllTags    |     91.39 |     91.33 |     91.36 |     92.38
+Lemmas     |     95.49 |     95.42 |     95.45 |     96.52
+UAS        |     80.48 |     80.42 |     80.45 |     81.35
+LAS        |     77.28 |     77.22 |     77.25 |     78.11
+CLAS       |     73.16 |     72.73 |     72.94 |     73.69
+MLAS       |     68.13 |     67.73 |     67.93 |     68.63
+BLEX       |     70.01 |     69.60 |     69.81 |     70.52
+
+## Scorer output, lines
+
+Metric     | Precision |    Recall |  F1 Score | AligndAcc
+-----------+-----------+-----------+-----------+-----------
+Tokens     |     98.93 |     98.85 |     98.89 |
+Sentences  |     24.54 |     36.98 |     29.50 |
+Words      |     98.93 |     98.85 |     98.89 |
+UPOS       |     92.78 |     92.71 |     92.74 |     93.78
+XPOS       |     92.16 |     92.09 |     92.13 |     93.16
+UFeats     |     93.54 |     93.47 |     93.51 |     94.56
+AllTags    |     90.43 |     90.36 |     90.40 |     91.41
+Lemmas     |     95.35 |     95.28 |     95.31 |     96.38
+UAS        |     68.46 |     68.41 |     68.43 |     69.20
+LAS        |     65.67 |     65.62 |     65.65 |     66.39
+CLAS       |     62.31 |     63.34 |     62.82 |     64.18
+MLAS       |     57.04 |     57.98 |     57.50 |     58.74
+BLEX       |     59.66 |     60.64 |     60.15 |     61.44
