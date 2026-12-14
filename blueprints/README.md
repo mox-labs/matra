@@ -304,6 +304,11 @@ docsite (EP-0012, EP-0013) are not carried into a proposal: under this
 process that work is tooling, and its rules live in this file and in
 `site/README.md`.
 
+Numbers 0008 and 0009 were withdrawn on 2026-12-14 while `proposed`, as
+changes that need no proposal under the rule above: an internal refactor and
+a change to this process. They are not reused. EPR-0001 to EPR-0007 were
+written before the one-page shape and are not cut down to it.
+
 <record-index kind="proposals" />
 
 | Proposal | Title | Status | Tracking issue |
@@ -316,8 +321,6 @@ process that work is tooling, and its rules live in this file and in
 | [EPR-0005](proposals/0005-embeddings-and-semantic-clusters.md) | Embeddings and semantic clusters | proposed | none |
 | [EPR-0006](proposals/0006-the-0-3-0-surface.md) | The 0.3.0 surface | implemented | [#161](https://github.com/mox-labs/matra/issues/161) |
 | [EPR-0007](proposals/0007-typescript-and-webassembly.md) | TypeScript and WebAssembly | proposed | [#193](https://github.com/mox-labs/matra/issues/193) |
-| [EPR-0008](proposals/0008-limits-as-one-value.md) | The limits as one value with a default | proposed | [#196](https://github.com/mox-labs/matra/issues/196) |
-| [EPR-0009](proposals/0009-how-a-proposal-converges.md) | How a proposal converges | proposed | none |
 | [EPR-0010](proposals/0010-predicate-and-arguments.md) | A record of each clause's predicate and arguments | proposed | none |
 
 ## Plans
