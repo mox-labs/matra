@@ -61,6 +61,8 @@ blueprints/proposals/0008-limits-as-one-value.html
 blueprints/proposals/0008-limits-as-one-value.md
 blueprints/proposals/0009-how-a-proposal-converges.html
 blueprints/proposals/0009-how-a-proposal-converges.md
+blueprints/proposals/0010-predicate-and-arguments.html
+blueprints/proposals/0010-predicate-and-arguments.md
 blueprints/rfcs/0000-template.html
 blueprints/rfcs/0000-template.md
 blueprints/rfcs/0001-record-architectural-decisions.html

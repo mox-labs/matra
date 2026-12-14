@@ -308,3 +308,12 @@ blueprints/proposals/0009-how-a-proposal-converges.html#rationale-and-alternativ
 blueprints/proposals/0009-how-a-proposal-converges.html#prior-art
 blueprints/proposals/0009-how-a-proposal-converges.html#unresolved-questions
 blueprints/proposals/0009-how-a-proposal-converges.html#future-possibilities
+blueprints/proposals/0010-predicate-and-arguments.html#summary
+blueprints/proposals/0010-predicate-and-arguments.html#motivation
+blueprints/proposals/0010-predicate-and-arguments.html#guide-level-explanation
+blueprints/proposals/0010-predicate-and-arguments.html#reference-level-explanation
+blueprints/proposals/0010-predicate-and-arguments.html#drawbacks
+blueprints/proposals/0010-predicate-and-arguments.html#rationale-and-alternatives
+blueprints/proposals/0010-predicate-and-arguments.html#prior-art
+blueprints/proposals/0010-predicate-and-arguments.html#unresolved-questions
+blueprints/proposals/0010-predicate-and-arguments.html#future-possibilities
