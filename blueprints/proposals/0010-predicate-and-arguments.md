@@ -3,7 +3,7 @@
 - Feature Name: `clause_record`
 - Start Date: 2026-12-14
 - Pinned at: `2132deb0641937187f9ad09e8ea3ec84d22ed467`
-- Proposal PR: [#0](https://github.com/mox-labs/matra/pull/0)
+- Proposal PR: [#221](https://github.com/mox-labs/matra/pull/221)
 - Tracking issue: none yet
 - Status: proposed
 
