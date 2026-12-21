@@ -9,7 +9,7 @@
 
 ## Summary
 
-Every sentence gains one field, `clauses`: a record of who did what in each clause the parse marks. Each holds the predicate, the subject, objects and obliques with their spans, the negation cues, modal auxiliaries and adverbs, whether the clause is passive, and the clause it hangs from. It is read off the parse matra already makes, with no new model and no new dependency. matra reports the structure; the caller decides which clauses are claims and whether any is true.
+One outcome function, `clauses`, returns a record of who did what in each clause the parse marks. Each holds the predicate, the subject, objects and obliques with their spans, the negation cues, modal auxiliaries and adverbs, whether the clause is passive, and the clause it hangs from. It is read off the parse matra already makes, with no new model and no new dependency. matra reports the structure; the caller decides which clauses are claims and whether any is true.
 
 <pragmatics>
 
@@ -58,23 +58,21 @@ matra ships the parse (each token's head and relation, [domain.rs:728](../../src
 ## Guide-level explanation
 
 ```rust
-for sentence in doc.sentences() {
-    for clause in &sentence.clauses { /* clause.predicate_lemma, clause.subject */ }
-}
+for clause in &matra::clauses(&doc)?.clauses { /* clause.predicate_lemma, clause.subject */ }
 ```
 
-In Python a document reads as dicts:
+In Python the outcome reads as dicts:
 
 ```python
-for c in sentence["clauses"]:
+for c in matra.clauses(doc)["clauses"]:
     subject = c["subject"]
     print(c["predicate_lemma"], subject["head_lemma"] if subject is not None else None)
 ```
 
-`matra analyze paper.md --json` writes the same field. For "The sample was collected by the authors in 2020." it holds one clause:
+`matra clauses paper.md --json` writes the same outcome. For "The sample was collected by the authors in 2020." it holds one clause:
 
 ```json
-{ "span": { "byte_start": 0, "byte_end": 47 }, "parent": null, "relation": "root",
+{ "sentence": 0, "span": { "byte_start": 0, "byte_end": 47 }, "parent": null, "relation": "root",
   "predicate_id": 4, "predicate_lemma": "collect",
   "predicate_span": { "byte_start": 15, "byte_end": 24 },
   "copular": false, "passive": true,
@@ -95,15 +93,20 @@ The relations are the parser's own at the pinned commit. The actor, when stated,
 
 ## Reference-level explanation
 
-The sketch, in the field form decision 2 recommends. Both structs are `#[non_exhaustive]`; Python and `document.schema.json` carry the same keys, always present, `parent` and `subject` null when absent, `relation` an open set.
+The sketch, in the function form decision 2 recommends. The structs are `#[non_exhaustive]`; Python and a new `clauses.schema.json` carry the same keys, always present, `parent` and `subject` null when absent, `relation` an open set.
 
 ```rust
-// on Sentence
-pub clauses: Vec<Clause>,
+pub fn clauses(doc: &Document) -> Result<Clauses>
+
+pub struct Clauses {
+    pub provenance: Provenance,   // the document's, as on Summary
+    pub clauses: Vec<Clause>,     // in document order
+}
 
 pub struct Clause {
+    pub sentence: usize,          // position among the document's sentences, from 0
     pub span: Span,               // first to last word under the predicate
-    pub parent: Option<usize>,    // position in this sentence's `clauses`, from 0
+    pub parent: Option<usize>,    // position in `clauses`, from 0; same sentence
     pub relation: String,         // how the clause attaches, as the parser emitted it
     pub predicate_id: usize,      // token id, from 1 as every token id is
     pub predicate_lemma: String,
@@ -126,7 +129,7 @@ pub struct Dependent {
 }
 ```
 
-**Layer.** The types join `domain.rs`. The detector is `src/clauses.rs`, a plain function over `domain` beside `src/hearst.rs`, added to boundary rule 5's scope ([rule5-pure.yml:18](../../.semgrep/rule5-pure.yml#L18 "/src/hearst.rs")) and called where Hearst pairs are filled ([lib.rs:584](../../src/lib.rs#L584 "sentence.hearst_pairs = hearst::hypernymy_pairs(&sentence.tokens);")). Rule 7's lists do not change.
+**Layer.** The types join `domain.rs`, beside `Summary` ([domain.rs:2091](../../src/domain.rs#L2091 "pub struct Summary {")). The function is `src/clauses.rs`, plain code over `domain` beside `src/hearst.rs`, added to boundary rule 5's scope ([rule5-pure.yml:18](../../.semgrep/rule5-pure.yml#L18 "/src/hearst.rs")) and re-exported with the other outcomes ([lib.rs:32](../../src/lib.rs#L32 "pub use extraction::{")). `Engine::annotate` does not call it. Each rule 7 list gains `clauses`.
 
 **Rule.** A token heads a clause when it is a verb, unless attached as an adjective (`amod`), or when it has a copula under it. Its children fill the slots by relation: subject, object, oblique, adverb. `parent` is the nearest ancestor that heads a clause, else null: in "The cat that ate the rat ran", `ate` hangs from the noun `cat`, so its parent is `ran`. A `Dependent` covers its head's whole subtree, so that subject's span includes the relative clause. Negations and modals are those matra already detects ([domain.rs:913](../../src/domain.rs#L913 "pub struct Negation"), [domain.rs:963](../../src/domain.rs#L963 "pub struct Modal")) whose head is the predicate or one of its dependents. Adverbs follow the rule that matra ships no open word list ([domain.rs:1149](../../src/domain.rs#L1149 "reports every root-attached adverbial and ships no lexicon")).
 
@@ -214,15 +217,15 @@ Filled at analysis, as Hearst pairs are.
 
 </choice>
 
-<recommendation choice="b">
+<recommendation choice="a">
 
-matra's recorded mechanism is that a derivation is computed once and serialized, so the planned rules read fields ([ROADMAP.md:57](../../ROADMAP.md#L57 "Predicates read materialized fields, not the raw parse")). A field also survives `--depth sentence`, where a function would find no tokens ([domain.rs:1385](../../src/domain.rs#L1385 "document reads back into this type")). A close call, on size.
+A design review of 0.3.0 ([#231](https://github.com/mox-labs/matra/issues/231)) changed this from the field. Six detectors already run on every sentence in `Sentence::new` ([domain.rs:1476-1481](../../src/domain.rs#L1476-L1481 "let passive = detect_passive")), and a seventh field starts empty there and is filled in `Engine::annotate` ([domain.rs:1493](../../src/domain.rs#L1493 "hearst_pairs: Vec::new(),"), [lib.rs:584](../../src/lib.rs#L584 "sentence.hearst_pairs = hearst::hypernymy_pairs(&sentence.tokens);")): every caller pays for all seven, read or not. The field would be an eighth and the largest. An estimate (a throwaway script applying the rule to the CLI's output for two example inputs) puts the full JSON about 22% larger and the sentence-depth JSON at about 3.4 times its size, and in the WebAssembly binding every document crosses as JSON text ([EPR-0007](0007-typescript-and-webassembly.md#L399 "Values cross as JSON text.")), so that is paid on each call. A function over `&Document` needs no parser, as `summarize` and `keyphrases` need none ([extraction/mod.rs:120](../../src/extraction/mod.rs#L120 "pub fn summarize(doc: &Document, n: usize) -> Result<Summary> {")), and its result is its own JSON outcome.
 
 </recommendation>
 
 <against>
 
-Every caller pays, asked or not. An estimate (a throwaway script applying the rule to the CLI's output for two example inputs) puts the full JSON about 22% larger and the sentence-depth JSON at about 3.4 times its size.
+The best case against: matra's recorded mechanism is that a derivation is computed once and serialized, so the planned rules read fields ([ROADMAP.md:57](../../ROADMAP.md#L57 "Predicates read materialized fields, not the raw parse")). Rule evaluation would have to call the function, or that line be revised. And a field survives in a saved `--depth sentence` document, where a function finds no tokens ([domain.rs:1385](../../src/domain.rs#L1385 "document reads back into this type")) and its result is not saved with the document.
 
 </against>
 
