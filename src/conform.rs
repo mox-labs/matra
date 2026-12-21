@@ -35,7 +35,7 @@ fn fits(text: &str, span: Span) -> bool {
 /// | `block_span_invalid` | a block's or a skipped construct's span is reversed, runs past the analysed text, or splits a character |
 /// | `block_span_order` | blocks out of document order, or two spans among the blocks and skipped constructs overlap |
 /// | `heading_level` | a heading at level 0 |
-/// | `block_text_too_large` | the blocks' texts together are longer than `MAX_INPUT_BYTES` |
+/// | `block_text_too_large` | the blocks' texts together are longer than `MAX_INPUT_BYTES`, which a reader that decodes can reach from an input under it |
 /// | `paragraph_text_mismatch` | a paragraph's text is not the analysed text its span covers |
 pub(crate) fn read(text: &str, read: &Read) -> Result<()> {
     // Each span with what it belongs to, the block (`true`) or skipped
