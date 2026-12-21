@@ -38,8 +38,12 @@ use crate::domain::{self, Format, ParagraphKind, Skipped, Span};
 /// - A heading's level is 1 or more. Its text is what the heading says,
 ///   markers dropped; its span covers the heading, markers included.
 /// - The blocks' texts together, headings and paragraphs, are no longer
-///   than [`domain::limits::MAX_INPUT_BYTES`], the cap the input is held
-///   to.
+///   than [`domain::limits::MAX_INPUT_BYTES`]: the text read from an
+///   input is held to the same cap as the input. A reader that decodes
+///   can reach it from an input under the cap, as the markdown reader
+///   does on text made largely of character references that decode to
+///   more bytes than they take, and the document fails as it does for
+///   any reader.
 /// - A paragraph's text is the analysed text at its span, byte for byte
 ///   ([`ReadBlock::paragraph`]). A reader that needs a paragraph's text
 ///   to differ from its source (markup dropped, an entity decoded) names

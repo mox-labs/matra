@@ -11,7 +11,9 @@ use std::path::PathBuf;
 
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
-use pyo3::types::{PyBool, PyBytes, PyIterator, PyMapping, PySequence, PyString};
+use pyo3::types::{
+    PyBool, PyByteArray, PyBytes, PyInt, PyIterator, PyMapping, PySequence, PyString,
+};
 
 use crate::config::Config;
 use crate::domain::limits::MAX_INPUT_BYTES;
@@ -253,8 +255,13 @@ fn format_of(name: &str) -> PyResult<Format> {
 ///
 /// The data is the caller's, so it is read one level deep and never
 /// walked: a sequence of mappings from `str` to `str` or `int`. Anything
-/// else is refused where it sits, whatever it holds, and the input cap is
-/// counted as each string is read, before it is copied.
+/// else is refused where it sits, whatever it holds, and so is a `str`,
+/// `bytes` or `bytearray` given as the sequence. The input cap is counted
+/// over the UTF-8 bytes of each key and string as it is read, before it
+/// is copied, so the `actual` of the refusal is the bytes read when the
+/// read stopped and not the size of the whole input. Whatever the
+/// caller's own objects raise while being read is refused the same way,
+/// with the exception's text.
 fn blocks_input(blocks: &Bound<'_, PyAny>) -> PyResult<crate::Input> {
     let refuse = |what: String| {
         invalid_input(
@@ -262,14 +269,16 @@ fn blocks_input(blocks: &Bound<'_, PyAny>) -> PyResult<crate::Input> {
             format!("block input is not a block array: {what}"),
         )
     };
-    let Ok(sequence) = blocks.cast::<PySequence>() else {
+    let raised = |e: PyErr| refuse(e.to_string());
+    let text_like = blocks.is_instance_of::<PyString>()
+        || blocks.is_instance_of::<PyBytes>()
+        || blocks.is_instance_of::<PyByteArray>();
+    let Some(sequence) = blocks.cast::<PySequence>().ok().filter(|_| !text_like) else {
         return Err(refuse("expected a sequence of blocks".to_string()));
     };
-    // Every block, key and value counts at least one byte, so the cap
-    // bounds how many of them are read as well as how long they are.
     let mut read = 0usize;
     let mut count = |bytes: usize| {
-        read = read.saturating_add(bytes).saturating_add(1);
+        read = read.saturating_add(bytes);
         if read > MAX_INPUT_BYTES {
             return Err(PyErr::from(MatraError(Error::InputTooLarge {
                 limit: MAX_INPUT_BYTES,
@@ -280,29 +289,32 @@ fn blocks_input(blocks: &Bound<'_, PyAny>) -> PyResult<crate::Input> {
         Ok(())
     };
     let mut array = Vec::new();
-    for index in 0..sequence.len()? {
-        let item = sequence.get_item(index)?;
+    for index in 0..sequence.len().map_err(raised)? {
+        let item = sequence.get_item(index).map_err(raised)?;
         let Ok(fields) = item.cast::<PyMapping>() else {
             return Err(refuse(format!("block {index} is not a mapping")));
         };
-        count(0)?;
         let mut object = serde_json::Map::new();
-        for field in fields.items()?.iter() {
-            let (key, value) = field.extract::<(Bound<'_, PyAny>, Bound<'_, PyAny>)>()?;
+        for field in fields.items().map_err(raised)?.iter() {
+            let (key, value) = field
+                .extract::<(Bound<'_, PyAny>, Bound<'_, PyAny>)>()
+                .map_err(raised)?;
             let Ok(key) = key.cast::<PyString>() else {
                 return Err(refuse(format!(
                     "block {index} has a key that is not a string"
                 )));
             };
-            let key = key.to_str().map_err(|e| refuse(e.to_string()))?;
+            let key = key.to_str().map_err(raised)?;
             count(key.len())?;
             let value = if let Ok(text) = value.cast::<PyString>() {
-                let text = text.to_str().map_err(|e| refuse(e.to_string()))?;
+                let text = text.to_str().map_err(raised)?;
                 count(text.len())?;
                 serde_json::Value::from(text)
-            } else if let (false, Ok(number)) =
-                (value.is_instance_of::<PyBool>(), value.extract::<i64>())
-            {
+            } else if let (true, false, Ok(number)) = (
+                value.is_instance_of::<PyInt>(),
+                value.is_instance_of::<PyBool>(),
+                value.extract::<i64>(),
+            ) {
                 serde_json::Value::from(number)
             } else {
                 return Err(refuse(format!(

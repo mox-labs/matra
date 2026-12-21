@@ -7,7 +7,9 @@ Most of these need the UDPipe model, because an ``Engine`` loads it; the
 
 from __future__ import annotations
 
+import enum
 import pickle
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -133,6 +135,39 @@ def test_bytes_are_detected_or_read_as_named(engine: Any) -> None:
         engine.analyze(bytes=b"%PDF-1.7\n")
 
 
+class _Raising(Sequence[Any]):
+    """A sequence whose items cannot be read."""
+
+    def __len__(self) -> int:
+        return 1
+
+    def __getitem__(self, index: Any) -> Any:
+        raise IndexError(f"no item {index}")
+
+
+class _NotPairs(Mapping[str, str]):
+    """A mapping whose ``items()`` are not pairs."""
+
+    def __len__(self) -> int:
+        return 1
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(["kind"])
+
+    def __getitem__(self, key: str) -> str:
+        return "paragraph"
+
+    def items(self) -> Any:
+        return ["kind"]
+
+
+class _Indexable:
+    """Converts to an int and is not one."""
+
+    def __index__(self) -> int:
+        return 1
+
+
 @pytest.mark.model
 def test_blocks_are_the_blocks_format(engine: Any) -> None:
     """Python data and the JSON form read the same: one reader defines
@@ -166,11 +201,37 @@ def test_blocks_are_the_blocks_format(engine: Any) -> None:
         ([{1: "x", "kind": "paragraph", "text": "x"}], "block array"),
         ([{"kind": "paragraph", "text": b"x"}], "block array"),
         ([{"kind": "paragraph", "text": bytearray(b"x")}], "block array"),
+        # Text is a sequence to Python and is not a sequence of blocks.
+        ("", "block array"),
+        (b"", "block array"),
+        (bytearray(), "block array"),
+        # What the caller's own objects raise while being read.
+        (_Raising(), "block array.*no item 0"),
+        ([_NotPairs()], "block array"),
+        # A level is an int, not whatever converts to one.
+        ([{"kind": "heading", "level": _Indexable(), "text": "x"}], "not a string or an integer"),
+        ([{"kind": "heading", "level": True, "text": "x"}], "not a string or an integer"),
     ],
 )
 def test_bad_blocks_are_refused_by_name(engine: Any, blocks: Any, named: str) -> None:
-    with pytest.raises(matra.InvalidInputError, match=named):
+    with pytest.raises(matra.InvalidInputError, match=named) as caught:
         engine.analyze(blocks=blocks)
+    assert caught.value.details["reason"] in ("blocks_malformed", "heading_level_zero")
+
+
+@pytest.mark.model
+def test_a_level_is_any_int(engine: Any) -> None:
+    """An ``int`` subclass and an ``IntEnum`` are ints, and read as one."""
+
+    class Level(enum.IntEnum):
+        TOP = 1
+
+    class Count(int):
+        pass
+
+    for level in (Level.TOP, Count(1)):
+        doc = engine.analyze(blocks=[{"kind": "heading", "level": level, "text": "Notes"}])
+        assert doc["sections"][0]["level"] == 1
 
 
 @pytest.mark.model
