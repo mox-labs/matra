@@ -37,6 +37,9 @@ use crate::domain::{self, Format, ParagraphKind, Skipped, Span};
 ///   the skipped constructs overlap.
 /// - A heading's level is 1 or more. Its text is what the heading says,
 ///   markers dropped; its span covers the heading, markers included.
+/// - The blocks' texts together, headings and paragraphs, are no longer
+///   than [`domain::limits::MAX_INPUT_BYTES`], the cap the input is held
+///   to.
 /// - A paragraph's text is the analysed text at its span, byte for byte
 ///   ([`ReadBlock::paragraph`]). A reader that needs a paragraph's text
 ///   to differ from its source (markup dropped, an entity decoded) names
@@ -46,8 +49,8 @@ use crate::domain::{self, Format, ParagraphKind, Skipped, Span};
 /// [`domain::Document`], and fails the document with
 /// [`domain::Error::ParseFailed`] when one breaks, its `reason` naming
 /// the check (`block_span_invalid`, `block_span_order`,
-/// `heading_level` or `paragraph_text_mismatch`) and its `cause` the
-/// block. A conforming reader is one whose output passes those checks on
+/// `heading_level`, `block_text_too_large` or `paragraph_text_mismatch`)
+/// and its `cause` the block. A conforming reader is one whose output passes those checks on
 /// every input it accepts.
 ///
 /// # Errors

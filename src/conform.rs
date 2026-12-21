@@ -11,6 +11,7 @@
 //! again. Both checks are single passes, linear in what they read.
 
 use crate::decompose::{BlockKind, Read};
+use crate::domain::limits::MAX_INPUT_BYTES;
 use crate::domain::{Error, Result, Span, Token, form_end};
 
 /// The failure for a broken check: `reason` names it, `cause` says where.
@@ -34,6 +35,7 @@ fn fits(text: &str, span: Span) -> bool {
 /// | `block_span_invalid` | a block's or a skipped construct's span is reversed, runs past the analysed text, or splits a character |
 /// | `block_span_order` | blocks out of document order, or two spans among the blocks and skipped constructs overlap |
 /// | `heading_level` | a heading at level 0 |
+/// | `block_text_too_large` | the blocks' texts together are longer than `MAX_INPUT_BYTES` |
 /// | `paragraph_text_mismatch` | a paragraph's text is not the analysed text its span covers |
 pub(crate) fn read(text: &str, read: &Read) -> Result<()> {
     // Each span with what it belongs to, the block (`true`) or skipped
@@ -41,8 +43,20 @@ pub(crate) fn read(text: &str, read: &Read) -> Result<()> {
     let mut spans: Vec<(Span, bool, usize)> =
         Vec::with_capacity(read.blocks.len() + read.skipped.len());
     let mut previous: Option<Span> = None;
+    let mut carried = 0usize;
     for (index, block) in read.blocks.iter().enumerate() {
         let n = index + 1;
+        let (BlockKind::Heading { text: own, .. } | BlockKind::Paragraph { text: own, .. }) =
+            &block.0;
+        carried = carried.saturating_add(own.len());
+        if carried > MAX_INPUT_BYTES {
+            return Err(broken(
+                "block_text_too_large",
+                format!(
+                    "block {n} brings the blocks' text to {carried} bytes, over the limit of {MAX_INPUT_BYTES}"
+                ),
+            ));
+        }
         let span = block.span();
         if !fits(text, span) {
             return Err(broken(
@@ -446,6 +460,16 @@ mod tests {
             (
                 Read::new(vec![ReadBlock::heading(0, "x", Span::new(0, 3))], vec![]),
                 Some("heading_level"),
+            ),
+            (
+                Read::new(
+                    vec![
+                        ReadBlock::heading(1, "x".repeat(MAX_INPUT_BYTES), Span::new(0, 3)),
+                        para("two", 4),
+                    ],
+                    vec![],
+                ),
+                Some("block_text_too_large"),
             ),
             (
                 Read::new(

@@ -62,6 +62,7 @@ The engine trusts no parser and no reader, matra's own included. Before anything
 | `block_span_invalid` | A block's or a skipped construct's span is reversed, runs past the analysed text, or splits a character | a reader |
 | `block_span_order` | The blocks are out of document order, or two spans among the blocks and skipped constructs overlap | a reader |
 | `heading_level` | A heading is at level 0 | a reader |
+| `block_text_too_large` | The blocks' texts together, headings and paragraphs, are longer than `MAX_INPUT_BYTES`, the cap the input itself is held to | a reader |
 | `paragraph_text_mismatch` | A paragraph's text is not the analysed text its span covers | a reader |
 
 A conforming parser or reader is one whose output passes these checks on every input it accepts. The checks are a pass over what they read: on the docsite's own pages they cost about 0.014% of UDPipe's parse time, about 3 microseconds a paragraph.

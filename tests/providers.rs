@@ -13,8 +13,10 @@
 //! (`token_form_mismatch`). A reader conforms when every span is a span
 //! of the analysed text (`block_span_invalid`), blocks are in document
 //! order and no two spans overlap (`block_span_order`), every heading
-//! is at level 1 or more (`heading_level`), and every paragraph's text
-//! is the analysed text at its span (`paragraph_text_mismatch`). A
+//! is at level 1 or more (`heading_level`), the blocks' texts together
+//! are within the input cap (`block_text_too_large`), and every
+//! paragraph's text is the analysed text at its span
+//! (`paragraph_text_mismatch`). A
 //! source conforms by returning the bytes of the path it was given, or
 //! an error. An implementation that passes these checks over its own
 //! inputs, run through `Engine::analyze`, holds the contract.
@@ -340,6 +342,19 @@ fn every_broken_reader_rule_is_caught_and_named() {
                 vec![],
             ),
             "heading_level",
+        ),
+        // A heading's text is the reader's own, so only this check holds
+        // it to the cap the input was held to.
+        (
+            Read::new(
+                vec![ReadBlock::heading(
+                    1,
+                    "x".repeat(matra::domain::limits::MAX_INPUT_BYTES + 1),
+                    Span::new(0, 5),
+                )],
+                vec![],
+            ),
+            "block_text_too_large",
         ),
         (
             Read::new(

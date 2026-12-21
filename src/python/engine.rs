@@ -11,10 +11,11 @@ use std::path::PathBuf;
 
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyIterator, PyString};
+use pyo3::types::{PyBool, PyBytes, PyIterator, PyMapping, PySequence, PyString};
 
 use crate::config::Config;
-use crate::domain::Format;
+use crate::domain::limits::MAX_INPUT_BYTES;
+use crate::domain::{Error, Format};
 
 use super::document::{PyDocument, document_error_dict};
 use super::errors::{MatraError, invalid_input};
@@ -250,17 +251,72 @@ fn format_of(name: &str) -> PyResult<Format> {
 /// vocabulary is defined, so a `kind` or a field it does not know is
 /// refused by name exactly as it is from JSON.
 ///
-/// pythonize's blind spots do not reach this route: the dicts become
-/// JSON values, so a non-string key, bytes or a bytearray is refused by
-/// `depythonize` or by the reader rather than widened.
+/// The data is the caller's, so it is read one level deep and never
+/// walked: a sequence of mappings from `str` to `str` or `int`. Anything
+/// else is refused where it sits, whatever it holds, and the input cap is
+/// counted as each string is read, before it is copied.
 fn blocks_input(blocks: &Bound<'_, PyAny>) -> PyResult<crate::Input> {
-    let value: serde_json::Value = pythonize::depythonize(blocks).map_err(|e| {
+    let refuse = |what: String| {
         invalid_input(
             "blocks_malformed",
-            format!("block input is not a block array: {e}"),
+            format!("block input is not a block array: {what}"),
         )
-    })?;
-    Ok(crate::Input::text(value.to_string(), Format::Blocks))
+    };
+    let Ok(sequence) = blocks.cast::<PySequence>() else {
+        return Err(refuse("expected a sequence of blocks".to_string()));
+    };
+    // Every block, key and value counts at least one byte, so the cap
+    // bounds how many of them are read as well as how long they are.
+    let mut read = 0usize;
+    let mut count = |bytes: usize| {
+        read = read.saturating_add(bytes).saturating_add(1);
+        if read > MAX_INPUT_BYTES {
+            return Err(PyErr::from(MatraError(Error::InputTooLarge {
+                limit: MAX_INPUT_BYTES,
+                actual: read,
+                what: "input",
+            })));
+        }
+        Ok(())
+    };
+    let mut array = Vec::new();
+    for index in 0..sequence.len()? {
+        let item = sequence.get_item(index)?;
+        let Ok(fields) = item.cast::<PyMapping>() else {
+            return Err(refuse(format!("block {index} is not a mapping")));
+        };
+        count(0)?;
+        let mut object = serde_json::Map::new();
+        for field in fields.items()?.iter() {
+            let (key, value) = field.extract::<(Bound<'_, PyAny>, Bound<'_, PyAny>)>()?;
+            let Ok(key) = key.cast::<PyString>() else {
+                return Err(refuse(format!(
+                    "block {index} has a key that is not a string"
+                )));
+            };
+            let key = key.to_str().map_err(|e| refuse(e.to_string()))?;
+            count(key.len())?;
+            let value = if let Ok(text) = value.cast::<PyString>() {
+                let text = text.to_str().map_err(|e| refuse(e.to_string()))?;
+                count(text.len())?;
+                serde_json::Value::from(text)
+            } else if let (false, Ok(number)) =
+                (value.is_instance_of::<PyBool>(), value.extract::<i64>())
+            {
+                serde_json::Value::from(number)
+            } else {
+                return Err(refuse(format!(
+                    "block {index} field `{key}` is not a string or an integer"
+                )));
+            };
+            object.insert(key.to_string(), value);
+        }
+        array.push(serde_json::Value::Object(object));
+    }
+    Ok(crate::Input::text(
+        serde_json::Value::Array(array).to_string(),
+        Format::Blocks,
+    ))
 }
 
 /// The inputs given, for a message: "none", "text", "text and file".
