@@ -117,13 +117,13 @@
       "words": 102
     },
     {
-      "compression_ratio": 0.4845,
+      "compression_ratio": 0.4753,
       "kind": "paragraph",
-      "lexical_density": 0.5446,
-      "readability_grade": 10.6353,
-      "sentences": 5,
-      "text": "--depth decides how much of the parse --json writes. document writes the provenance, the metrics and skipped, and no sections; paragraph adds the sections and their paragraphs, with no sentences; sentence adds the sentences, with no tokens; and token, the default, writes everything. A level below the depth is absent as a key, never an empty array, because an empty sentences would say a paragraph has none, and what remains keeps the whole document's key order, so the two diff line for line. Tokens are most of a document's JSON, so a caller that reads only the measures pays for no more than it reads. --depth without --json is a usage error.",
-      "words": 114
+      "lexical_density": 0.5646,
+      "readability_grade": 12.1065,
+      "sentences": 6,
+      "text": "--depth decides how much of the parse --json writes. document writes the provenance, the metrics and skipped, and no sections; paragraph adds the sections and their paragraphs, with no sentences; sentence adds the sentences, with no tokens; and token, the default, writes everything. A level below the depth is absent as a key, never an empty array, because an empty sentences would say a paragraph has none, and what remains keeps the whole document's key order, so the two diff line for line. Tokens are most of a document's JSON, so a caller that reads only the measures pays for no more than it reads. A cut document is a report, not a whole document: Rust's Document reads it back with the removed levels empty, and summarize, keyphrases and clusters refuse one that lacks what they read (invalid_input, reason document_cut). --depth without --json is a usage error.",
+      "words": 150
     },
     {
       "compression_ratio": null,
@@ -531,13 +531,13 @@
       "words": 52
     },
     {
-      "compression_ratio": 0.558,
+      "compression_ratio": 0.5434,
       "kind": "paragraph",
-      "lexical_density": 0.5645,
-      "readability_grade": 6.9013,
-      "sentences": 3,
-      "text": "A Document also names its own schema version, in result.provenance.schema (\"2.0\"), and that is the only place it appears. A minor version adds optional fields only; anything else is a major. So ignore fields you do not recognize, treat every string set you receive as open (format, pos, dep, mood, pattern, the feature names), and reject a major you do not know.",
-      "words": 62
+      "lexical_density": 0.5676,
+      "readability_grade": 6.7518,
+      "sentences": 4,
+      "text": "A Document also names its own schema version, in result.provenance.schema (\"2.0\"), and that is the only place it appears. A minor version adds optional fields only; anything else is a major. So ignore fields you do not recognize, treat every string set you receive as open (format, pos, dep, mood, pattern, the feature names), and reject a major you do not know. Rust's Document does: one whose provenance.schema is not 2.minor does not deserialize.",
+      "words": 75
     },
     {
       "compression_ratio": 0.5577,

@@ -798,14 +798,17 @@ fn standard_readers() -> decompose::Decomposers {
 /// [`domain::Error::InputTooLarge`] (`what` = `"clusters"`) when the
 /// document has more than 2,000 sentences, checked before anything is
 /// embedded; [`domain::Error::InvalidInput`] when `threshold` is not
-/// finite, or the embedder breaks its contract (the wrong number of
-/// vectors, vectors of different lengths, a non-finite value); and
-/// whatever the embedder returns.
+/// finite, the embedder breaks its contract (the wrong number of
+/// vectors, vectors of different lengths, a non-finite value), or the
+/// document counts sentences it does not hold, as one cut by
+/// `matra analyze --depth document` or `paragraph` does (`document_cut`);
+/// and whatever the embedder returns.
 pub fn clusters(
     doc: &Document,
     embedder: &dyn embed::Embedder,
     threshold: f64,
 ) -> domain::Result<domain::Clusters> {
+    extraction::refuse_cut(doc, false)?;
     let texts: Vec<&str> = doc.sentences().map(|s| s.text.as_str()).collect();
     // The count cap fires before the expensive stage, not after it: an
     // over-cap document must not run a full embedding pass just to be

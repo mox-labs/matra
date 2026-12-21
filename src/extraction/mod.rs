@@ -22,7 +22,7 @@ mod tfidf;
 mod yake;
 
 use crate::domain::{
-    Document, Keyphrase, Keyphrases, Parameters, Result, Sentence, Summary, SummarySentence,
+    Document, Error, Keyphrase, Keyphrases, Parameters, Result, Sentence, Summary, SummarySentence,
 };
 
 pub(crate) use semantic::cluster;
@@ -96,6 +96,33 @@ pub(crate) const DEFAULT_SUMMARY_METHOD: SummaryMethod = SummaryMethod::TfIdf;
 /// the same test. Changing it is a breaking change.
 pub(crate) const DEFAULT_KEYPHRASE_METHOD: KeyphraseMethod = KeyphraseMethod::Rake;
 
+/// Refuse a document that counts content it does not hold: sentences in
+/// its metrics and none in its sections, or, when the outcome reads
+/// `tokens`, a sentence with words and no tokens. That is what
+/// `matra analyze --json --depth` writes and [`Document`] reads back, and
+/// an outcome over it would be an empty success for a document that is
+/// not empty.
+pub(crate) fn refuse_cut(doc: &Document, tokens: bool) -> Result<()> {
+    let missing = if doc.metrics.total_sentences > 0 && doc.sentences().next().is_none() {
+        "sentences"
+    } else if tokens
+        && doc
+            .sentences()
+            .any(|s| s.word_count > 0 && s.tokens.is_empty())
+    {
+        "tokens"
+    } else {
+        return Ok(());
+    };
+    Err(Error::InvalidInput {
+        reason: "document_cut",
+        message: format!(
+            "the document counts {missing} it does not hold, as `matra analyze --depth` \
+             writes it; this needs the whole document"
+        ),
+    })
+}
+
 /// The `n` sentences that best represent `doc`, in document order, ranked
 /// by the default method (TF-IDF).
 ///
@@ -116,7 +143,10 @@ pub(crate) const DEFAULT_KEYPHRASE_METHOD: KeyphraseMethod = KeyphraseMethod::Ra
 /// # Errors
 ///
 /// [`crate::domain::Error::InputTooLarge`] when the document has more
-/// sentences than the method's cap (2,000, `what` naming the method).
+/// sentences than the method's cap (2,000, `what` naming the method);
+/// [`crate::domain::Error::InvalidInput`] (`document_cut`) when the
+/// document counts sentences or tokens it does not hold, as one cut by
+/// `matra analyze --depth` does.
 pub fn summarize(doc: &Document, n: usize) -> Result<Summary> {
     summarize_with(doc, n, DEFAULT_SUMMARY_METHOD)
 }
@@ -135,6 +165,7 @@ pub fn summarize(doc: &Document, n: usize) -> Result<Summary> {
 ///
 /// As [`summarize`].
 pub fn summarize_with(doc: &Document, n: usize, method: SummaryMethod) -> Result<Summary> {
+    refuse_cut(doc, true)?;
     let sentences: Vec<&Sentence> = doc.sentences().collect();
     let ranked = match method {
         SummaryMethod::TfIdf => tfidf::rank(&sentences, n)?,
@@ -170,7 +201,10 @@ pub fn summarize_with(doc: &Document, n: usize, method: SummaryMethod) -> Result
 /// # Errors
 ///
 /// [`crate::domain::Error::InputTooLarge`] when the document has more
-/// tokens than the method's cap (200,000, `what` naming the method).
+/// tokens than the method's cap (200,000, `what` naming the method);
+/// [`crate::domain::Error::InvalidInput`] (`document_cut`) when the
+/// document counts sentences or tokens it does not hold, as one cut by
+/// `matra analyze --depth` does.
 pub fn keyphrases(doc: &Document, n: usize) -> Result<Keyphrases> {
     keyphrases_with(doc, n, DEFAULT_KEYPHRASE_METHOD)
 }
@@ -189,6 +223,7 @@ pub fn keyphrases(doc: &Document, n: usize) -> Result<Keyphrases> {
 ///
 /// As [`keyphrases`].
 pub fn keyphrases_with(doc: &Document, n: usize, method: KeyphraseMethod) -> Result<Keyphrases> {
+    refuse_cut(doc, true)?;
     let sentences: Vec<&Sentence> = doc.sentences().collect();
     let phrases = match method {
         KeyphraseMethod::Rake => rake::keyphrases(&sentences, n)?,
