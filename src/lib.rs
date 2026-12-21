@@ -801,7 +801,7 @@ fn standard_readers() -> decompose::Decomposers {
 /// finite, the embedder breaks its contract (the wrong number of
 /// vectors, vectors of different lengths, a non-finite value), or the
 /// document counts sentences it does not hold, as one cut by
-/// `matra analyze --depth document` or `paragraph` does (`document_cut`);
+/// `matra analyze --json --depth document` or `paragraph` does (`document_cut`);
 /// and whatever the embedder returns.
 pub fn clusters(
     doc: &Document,

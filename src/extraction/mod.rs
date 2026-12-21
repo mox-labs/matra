@@ -117,7 +117,7 @@ pub(crate) fn refuse_cut(doc: &Document, tokens: bool) -> Result<()> {
     Err(Error::InvalidInput {
         reason: "document_cut",
         message: format!(
-            "the document counts {missing} it does not hold, as `matra analyze --depth` \
+            "the document counts {missing} it does not hold, as `matra analyze --json --depth` \
              writes it; this needs the whole document"
         ),
     })
@@ -146,7 +146,7 @@ pub(crate) fn refuse_cut(doc: &Document, tokens: bool) -> Result<()> {
 /// sentences than the method's cap (2,000, `what` naming the method);
 /// [`crate::domain::Error::InvalidInput`] (`document_cut`) when the
 /// document counts sentences or tokens it does not hold, as one cut by
-/// `matra analyze --depth` does.
+/// `matra analyze --json --depth` does.
 pub fn summarize(doc: &Document, n: usize) -> Result<Summary> {
     summarize_with(doc, n, DEFAULT_SUMMARY_METHOD)
 }
@@ -204,7 +204,7 @@ pub fn summarize_with(doc: &Document, n: usize, method: SummaryMethod) -> Result
 /// tokens than the method's cap (200,000, `what` naming the method);
 /// [`crate::domain::Error::InvalidInput`] (`document_cut`) when the
 /// document counts sentences or tokens it does not hold, as one cut by
-/// `matra analyze --depth` does.
+/// `matra analyze --json --depth` does.
 pub fn keyphrases(doc: &Document, n: usize) -> Result<Keyphrases> {
     keyphrases_with(doc, n, DEFAULT_KEYPHRASE_METHOD)
 }

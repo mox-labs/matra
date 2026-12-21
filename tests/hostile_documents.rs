@@ -83,6 +83,10 @@ struct Case {
     edit: fn(&mut Value),
 }
 
+/// A case that empties a level zeroes the count that describes it
+/// (`metrics.total_sentences`, a sentence's `word_count`), so the document
+/// is empty and not cut, and the outcomes run over it and do not refuse
+/// it as `document_cut`.
 fn cases() -> Vec<Case> {
     vec![
         Case {
@@ -163,6 +167,7 @@ fn cases() -> Vec<Case> {
             edit: |doc| {
                 for s in sentences(doc) {
                     s["tokens"] = json!([]);
+                    s["word_count"] = json!(0);
                 }
             },
         },
@@ -171,6 +176,7 @@ fn cases() -> Vec<Case> {
             edit: |doc| {
                 for s in sentences(doc) {
                     s["tokens"] = json!([]);
+                    s["word_count"] = json!(0);
                     s["text"] = json!("");
                 }
             },
@@ -181,11 +187,15 @@ fn cases() -> Vec<Case> {
                 for p in paragraphs(doc) {
                     p["sentences"] = json!([]);
                 }
+                doc["metrics"]["total_sentences"] = json!(0);
             },
         },
         Case {
             name: "no sections",
-            edit: |doc| doc["sections"] = json!([]),
+            edit: |doc| {
+                doc["sections"] = json!([]);
+                doc["metrics"]["total_sentences"] = json!(0);
+            },
         },
         Case {
             name: "sections with no paragraphs",
@@ -193,6 +203,7 @@ fn cases() -> Vec<Case> {
                 for section in doc["sections"].as_array_mut().into_iter().flatten() {
                     section["paragraphs"] = json!([]);
                 }
+                doc["metrics"]["total_sentences"] = json!(0);
             },
         },
         Case {
