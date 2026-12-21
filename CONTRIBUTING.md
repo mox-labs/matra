@@ -27,12 +27,12 @@ A change takes the record its size calls for, after the Rust process
 ([`blueprints/README.md`](blueprints/README.md) has the full rule; read it
 before opening an issue or PR):
 
-- **An enhancement proposal** (`EPR-NNNN`) for a substantial change
-  matra's users notice: the public surface in Rust, Python, the command
-  line or the JSON schema; semantics or behaviour, the default model
-  included; removing or deprecating a substantial feature; an architecture
-  boundary. It is a pull request adding a file to `blueprints/proposals/`,
-  discussed there. It may merge with its status `proposed`, so it renders
+- **An enhancement proposal** (`EPR-NNNN`) for a substantial architecture
+  or design change: a change to the public API in Rust, Python, the command
+  line or the JSON schema that is not a bug fix; removing a public feature;
+  a change to the layers, a port or a boundary rule; a licence, a published
+  model or a new place the project publishes to. It is a pull request adding
+  one page to `blueprints/proposals/`, discussed there. It may merge with its status `proposed`, so it renders
   on the docsite for review; it is accepted when the owner merges the
   change of its status line to `accepted`. Each accepted proposal has a
   tracking issue, labelled `tracking`, with its milestone checklist.
@@ -98,7 +98,7 @@ Decisions go through four surfaces depending on stakes.
 **Open-ended exploration** -> GitHub Discussions. Early proposals, "should
 we consider X", retrospectives. No commitment, no labels.
 
-**A substantial change matra's users notice** -> an enhancement proposal.
+**A substantial architecture or design change** -> an enhancement proposal.
 Copy `blueprints/proposals/0000-template.md` to the next free number and
 open it as a pull request; the pull request is where it is discussed. It
 may merge with its status `proposed`, which decides nothing and puts it on
