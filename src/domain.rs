@@ -1388,6 +1388,7 @@ pub struct Sentence {
     /// `matra analyze --json --depth sentence` writes a sentence, so a cut
     /// document reads back into this type. Empty then means "not written",
     /// not "no tokens": the sentence's derived fields still describe them.
+    /// `summarize` and `keyphrases` refuse such a sentence (`document_cut`).
     #[serde(default)]
     pub tokens: Vec<Token>,
     /// Count of non-punctuation tokens, derived at construction.
@@ -1791,9 +1792,30 @@ pub struct DocumentMetrics {
 /// A minor adds optional fields only, which a reader that ignores fields
 /// it does not recognize never notices. A major is anything else: a
 /// field removed, renamed or retyped, or a field whose meaning changes.
-/// A reader rejects a major it does not know. The published JSON Schema
-/// for each major is in `spec/schema/`.
+/// A reader rejects a major it does not know, and so does this one:
+/// deserializing a [`Provenance`] whose `schema` is not this major and a
+/// minor fails. The published JSON Schema for each major is in
+/// `spec/schema/`.
 pub const SCHEMA_VERSION: &str = "2.0";
+
+/// [`Provenance::schema`] as read, refused unless it is this build's
+/// major and a numeric minor.
+fn read_schema<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<String, D::Error> {
+    let schema = <String as serde::Deserialize>::deserialize(deserializer)?;
+    let major = SCHEMA_VERSION.split('.').next().unwrap_or(SCHEMA_VERSION);
+    match schema.split_once('.') {
+        Some((m, minor))
+            if m == major && !minor.is_empty() && minor.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            Ok(schema)
+        }
+        _ => Err(<D::Error as serde::de::Error>::custom(format!(
+            "schema `{schema}` is not one this build reads: it reads `{major}.minor`"
+        ))),
+    }
+}
 
 /// Who produced a result: a model-backed component named by what it is,
 /// which model it ran and that model's digest and licence.
@@ -1903,6 +1925,8 @@ pub struct Provenance {
     pub matra: String,
     /// The schema version of the result, `"major.minor"`
     /// ([`SCHEMA_VERSION`]). The one place a schema version appears.
+    /// Reading one of another major, or not of that form, fails.
+    #[serde(deserialize_with = "read_schema")]
     pub schema: String,
     /// The parser that produced the sentences and tokens.
     pub parser: Identity,
@@ -2027,7 +2051,8 @@ pub struct Document {
     ///
     /// Read as empty when the JSON has no `sections` key, as
     /// `matra analyze --json --depth document` writes a document; its
-    /// metrics still describe them.
+    /// metrics still describe them. Every outcome refuses a document
+    /// whose metrics count sentences it does not hold (`document_cut`).
     #[serde(default)]
     pub sections: Vec<Section>,
     /// The document's metrics, filled by `Engine::compose`.

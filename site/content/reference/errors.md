@@ -109,6 +109,7 @@ One kind covers every such check, because they share that remedy, and `reason` s
 | `embedder_vector_count` | The embedder returned a different number of vectors than there are sentences | `clusters` |
 | `embedder_dimensions_differ` | Two of the embedder's vectors have different lengths | `clusters` |
 | `embedder_value_not_finite` | A vector holds a NaN or an infinity | `clusters` |
+| `document_cut` | The document counts sentences or tokens it does not hold, as one written by `matra analyze --json --depth` and read back does | `summarize`, `keyphrases` and their `_with` forms; `clusters` when no sentence is held |
 | `not_a_directory` | The path is not a directory | `Inputs::dir` |
 | `is_a_directory` | The path is a directory where one file is read | `Engine::analyze` of an `Input::file` or `Input::file_as` |
 | `blocks_malformed` | Block input is not an array of heading and paragraph blocks | `Engine::analyze` of input read as `Format::Blocks`; Python's `Engine.analyze(blocks=...)` |

@@ -432,3 +432,108 @@ fn every_case_changes_the_document() {
         assert_ne!(value, original, "{}: the edit changed nothing", case.name);
     }
 }
+
+/// The fixture's document as `matra analyze --json --depth` writes it:
+/// the keys below `depth` removed.
+fn cut(depth: &str) -> Document {
+    let mut doc = base();
+    match depth {
+        "document" => {
+            doc.as_object_mut().expect("an object").remove("sections");
+        }
+        "paragraph" => {
+            for paragraph in paragraphs(&mut doc) {
+                paragraph
+                    .as_object_mut()
+                    .expect("an object")
+                    .remove("sentences");
+            }
+        }
+        _ => {
+            for sentence in sentences(&mut doc) {
+                sentence
+                    .as_object_mut()
+                    .expect("an object")
+                    .remove("tokens");
+            }
+        }
+    }
+    serde_json::from_value(doc).expect("a cut document reads back")
+}
+
+/// `invalid_input` with reason `document_cut`, and nothing else.
+fn assert_refused_as_cut<T: std::fmt::Debug>(result: Result<T>, context: &str) {
+    match result {
+        Err(matra::domain::Error::InvalidInput { reason, .. }) => {
+            assert_eq!(reason, "document_cut", "{context}");
+        }
+        other => panic!("{context}: expected `document_cut`, got {other:?}"),
+    }
+}
+
+/// Regression: a document cut by `--depth` reads back with the removed
+/// levels empty, and `summarize` and `keyphrases` answered it with `Ok`
+/// and nothing in it while its metrics counted sentences. An outcome
+/// refuses a document that lacks what it reads, at every depth.
+#[test]
+fn no_outcome_answers_a_cut_document_with_an_empty_success() {
+    let whole: Document = serde_json::from_value(base()).expect("the fixture reads");
+    assert!(
+        !matra::summarize(&whole, 3)
+            .expect("summary")
+            .sentences
+            .is_empty()
+    );
+    assert!(
+        !matra::keyphrases(&whole, 3)
+            .expect("phrases")
+            .phrases
+            .is_empty()
+    );
+    matra::clusters(&whole, &ByteEmbedder, 0.9).expect("clusters");
+
+    for depth in ["document", "paragraph", "sentence"] {
+        let doc = cut(depth);
+        assert!(doc.metrics.total_sentences > 0, "{depth}");
+        assert_refused_as_cut(matra::summarize(&doc, 3), depth);
+        assert_refused_as_cut(
+            matra::summarize_with(&doc, 3, SummaryMethod::TextRank),
+            depth,
+        );
+        assert_refused_as_cut(matra::keyphrases(&doc, 3), depth);
+        assert_refused_as_cut(
+            matra::keyphrases_with(&doc, 3, KeyphraseMethod::Yake),
+            depth,
+        );
+        // `clusters` reads sentence texts and no tokens, so the
+        // `sentence` cut holds everything it needs.
+        let clusters = matra::clusters(&doc, &ByteEmbedder, 0.9);
+        if depth == "sentence" {
+            clusters.expect("clusters over sentence texts");
+        } else {
+            assert_refused_as_cut(clusters, depth);
+        }
+    }
+}
+
+/// Regression: the schema says a reader rejects a major it does not
+/// know, and `Document` read `"3.0"` and `"garbage"` alike. A minor this
+/// build has not seen still reads, since a minor only adds fields.
+#[test]
+fn a_document_of_another_schema_major_does_not_deserialize() {
+    let read = |schema: &str| {
+        let mut doc = base();
+        doc["provenance"]["schema"] = json!(schema);
+        serde_json::from_value::<Document>(doc)
+    };
+    for schema in ["2.0", "2.7"] {
+        read(schema).unwrap_or_else(|e| panic!("schema {schema:?} did not read: {e}"));
+    }
+    for schema in ["3.0", "1.0", "20.0", "garbage", "2", "2.", "2.x", ""] {
+        let error = match read(schema) {
+            Ok(_) => panic!("schema {schema:?} read as a document"),
+            Err(error) => error.to_string(),
+        };
+        assert!(error.contains("2.minor"), "schema {schema:?}: {error}");
+    }
+}
