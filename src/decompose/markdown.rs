@@ -701,6 +701,18 @@ mod tests {
         assert_eq!(slice(md, s.paragraphs[1].2), "Second.");
     }
 
+    /// Regression: a line that opened with a bare `\r` after an indented
+    /// code block was in no paragraph and no skipped span.
+    #[test]
+    fn a_bare_carriage_return_ends_a_line() {
+        let md = "\tw\n\rx y";
+        let s = shape(md);
+        assert_eq!(s.skipped, [(SkippedKind::Code, Span::new(1, 2))]);
+        assert_eq!(s.paragraphs.len(), 1);
+        assert_eq!(s.paragraphs[0].1, "x y");
+        assert_eq!(slice(md, s.paragraphs[0].2), "x y");
+    }
+
     /// Regression: blockquote text lost its `>` markers by string
     /// surgery. The text the parser reads is still the quote's words, and
     /// the span now covers the markers, so nothing is lost.
