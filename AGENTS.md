@@ -75,7 +75,7 @@ runs on the pull request and its findings are applied before merge.
   tooling and dependency updates once CI is green and the review raises no
   blockers, and leaves a comment with its rationale as the audit trail.
 - **An agent never approves a deployment environment.** A release stops at the
-  `crates-io` and `pypi` environments until the owner approves each; that
+  `crates-io`, `pypi` and `npm` environments until each is approved; that
   approval is the release decision. An agent may prepare and dispatch a release,
   and never clicks through its gates.
 

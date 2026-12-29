@@ -50,7 +50,7 @@ Two layers stand between a pull request and `main`, and they are not equal.
 Two kinds of act are the owner's alone, whatever trust has built up.
 
 - **Decisions.** An enhancement proposal is accepted only when the owner merges the change of its status line to `accepted`, and an API change proposal only when the owner says so on its issue. Claude writes and argues both, and may merge a proposal while its status is `proposed`, so it can be read on this site; that decides nothing, and Claude never merges a pull request that accepts one.
-- **Releases.** Claude prepares a release and dispatches the workflow, which verifies, tags, builds and attests it, then stops at two deployment environments, one per registry, each requiring the owner's approval. That approval is the release decision, because a published version cannot be withdrawn. An agent never approves a deployment.
+- **Releases.** Claude prepares a release and dispatches the workflow, which verifies, tags, builds and attests it, then stops at three deployment environments, one per registry, each requiring the owner's approval. That approval is the release decision, because a published version cannot be withdrawn. An agent never approves a deployment.
 
 Everything else merges on Claude's standing authority: once CI is green and the review raises no blockers, Claude merges and leaves a comment giving its reasoning, which is the audit trail. Every commit Claude makes carries a `Co-Authored-By` trailer naming the model, and every release the release workflow builds carries an attestation that [SECURITY.md](https://github.com/mox-labs/matra/blob/main/SECURITY.md) shows how to verify.
 

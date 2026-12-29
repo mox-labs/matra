@@ -132,7 +132,7 @@ The full process is `blueprints/README.md`.
   `proposed`, once CI is green and the review raises no blockers, each with
   a merge comment giving the rationale.
 - **An agent never approves a deployment environment.** Claude may prepare
-  and dispatch a release; the run then waits at the `crates-io` and `pypi`
+  and dispatch a release; the run then waits at the `crates-io`, `pypi` and `npm`
   environments for the owner, and the owner's approval is the release
   decision.
 
@@ -216,15 +216,16 @@ decides when it publishes.
    the release did not verify. A release cannot be started from a branch
    other than `main`, and a version that disagrees with `Cargo.toml`
    stops the run before anything is built.
-6. **Two manual approval gates.** The run pauses at the `crates-io`
-   environment and again at `pypi`. The owner approving each deployment in
-   the Actions UI is the per-publish approval for that registry, and the
-   release decision. An agent never approves one. Nothing publishes from a
+6. **Three manual approval gates.** The run pauses at the `crates-io`,
+   `pypi` and `npm` environments, in any order. A person approving each
+   deployment in the Actions UI is the per-publish approval for that
+   registry, and the release decision. An agent never approves one. Nothing publishes from a
    laptop.
 7. After both publishes, a smoke job installs the released version from
    PyPI and from crates.io, on Linux and macOS, under a CPython one
    minor above the abi3 floor, and runs `matra --version` and
-   `matra --skill` from each install.
+   `matra --skill` from each install. A job of its own does the same for
+   npm, so neither registry waits for it.
 
 To retry a publish that failed after the tag was created, dispatch again
 with `-f skip_tag=true`. That reuses the existing tag and builds from it
@@ -235,23 +236,64 @@ The deliberate manual gate is by policy, not because automation is hard.
 Publishing is irreversible (yanking leaves a tombstone) and visible to
 every downstream consumer; it deserves an explicit human moment.
 
-**Settings the workflow cannot enforce for itself.** These live in three
+**Settings the workflow cannot enforce for itself.** These live in four
 web UIs, and the 0.2.0 release is what proved each one matters:
 
-- The `crates-io` and `pypi` GitHub environments each need **required
+- The `crates-io`, `pypi` and `npm` GitHub environments each need **required
   reviewers**. Without them the workflow publishes unattended, which is
   what `pypi` did for 0.2.0 while `crates-io` correctly waited.
 - Each environment's **deployment branch policy must allow `main`**,
   since the release is dispatched from there. A branch-only policy is
   also why the tag-triggered workflow failed outright for 0.2.0 with
   `Tag "v0.2.0" is not allowed to deploy to crates-io due to environment
-  protection rules`. If a tag trigger is ever restored, both
+  protection rules`. If a tag trigger is ever restored, all three
   environments need a `v*` tag policy as well.
 - The **Trusted Publishing configuration on both registries names a
   workflow filename**, and that filename is now `release.yml`. It was
   `publish.yml` on crates.io and `publish-pypi.yml` on PyPI. Until both
   are updated, the OIDC exchange fails and neither registry accepts an
-  upload.
+  upload. npm's names it too, and the `npm` environment.
+
+### The first npm release
+
+npm lets a package have a trusted publisher only once the package exists,
+and a trusted publisher that has not published expires after two days. So
+these steps are a person's, once, on the day of the release that first
+goes to npm. Until they are done a release still reaches crates.io and
+PyPI; `publish-npm` fails and publishes nothing, and the header of
+`release.yml` says how to publish that version afterwards.
+
+1. **On GitHub, create the `npm` environment**, with required reviewers and
+   deployment limited to `main`. First, because GitHub creates an
+   environment a job names and nobody made, without reviewers.
+2. **On npmjs.com, sign in to the account that will maintain the package**,
+   with [two-factor authentication](https://docs.npmjs.com/configuring-two-factor-authentication) on.
+3. **Create the package.** In an empty directory, with npm 11.15 or later:
+
+   ```bash
+   npm init --yes
+   npm pkg set name=matra version=0.0.1
+   npm login
+   npm stage publish
+   ```
+
+   [Staging a package that does not exist](https://docs.npmjs.com/staged-publishing)
+   publishes a public placeholder, `0.0.0-stage`, and holds `0.0.1`
+   unseen. This is where npm may refuse the name as too close to another.
+   It takes the name in public, and
+   [npm lets it be undone](https://docs.npmjs.com/policies/unpublish) only
+   within limits, a version number never.
+4. **Add the trusted publisher**, in the package's settings on npmjs.com:
+   GitHub Actions, organization `mox-labs`, repository `matra`, workflow
+   `release.yml`, environment `npm`, and allow `npm publish`, which is
+   [off unless chosen](https://docs.npmjs.com/trusted-publishers). It can
+   be deleted at any time, and expires if nothing is published in two days.
+5. **Reject the staged `0.0.1`**, with `npm stage reject` or on npmjs.com,
+   so that nobody approves it later.
+6. **Dispatch the release** and approve its `npm` deployment.
+7. **Afterwards, disallow tokens**: in the package's publishing access,
+   choose "Require two-factor authentication and disallow tokens". The
+   trusted publisher keeps working.
 
 ---
 
@@ -360,6 +402,7 @@ just conformance      # every crust against the shared spec
 just coverage-all     # line coverage, Rust and Python
 just lint             # clippy and ruff
 just typescript       # the generated types, and matra in WebAssembly, tested
+just npm-package      # the npm tarball, installed and used as its guide says
 ```
 
 `just typescript`, and so `just check`, needs bun, Node.js 26, Python 3.10,
