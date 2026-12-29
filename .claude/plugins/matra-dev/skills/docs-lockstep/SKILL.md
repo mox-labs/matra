@@ -5,7 +5,7 @@ description: >-
   change takes (proposal, API change proposal, plain pull request, plan) and the supersede protocol,
   tracking issues, the README pitch, and the rule that shipping docs describe only what ships. Use
   when a change lands and the records must follow, or when deciding whether a change needs an enhancement proposal
-  at all. Not for: docsite page design and gates (site/README.md).
+  at all. Not for: docsite page design and gates (docsite).
 ---
 
 # docs-lockstep
