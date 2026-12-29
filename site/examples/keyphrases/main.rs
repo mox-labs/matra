@@ -1,4 +1,4 @@
-// cargo add matra@0.3 serde_json
+// cargo add matra@0.4 serde_json
 use matra::domain::Format;
 use matra::{Engine, Input, KeyphraseMethod};
 

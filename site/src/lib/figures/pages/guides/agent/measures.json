@@ -41,7 +41,7 @@
       "lexical_density": 0.4878,
       "readability_grade": 1.3723,
       "sentences": 3,
-      "text": "Keep the version floor in the uvx line. The skill describes the command line of the version that prints it, and 0.2's spells its commands and its JSON differently from the 0.3 these pages describe. 0.1.0's has no --skill at all.",
+      "text": "Keep the version floor in the uvx line. The skill describes the command line of the version that prints it, and 0.2's spells its commands and its JSON differently from the 0.4 these pages describe. 0.1.0's has no --skill at all.",
       "words": 42
     },
     {

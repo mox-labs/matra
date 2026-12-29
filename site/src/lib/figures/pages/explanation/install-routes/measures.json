@@ -27,13 +27,13 @@
       "words": 101
     },
     {
-      "compression_ratio": 0.5455,
+      "compression_ratio": 0.5481,
       "kind": "paragraph",
-      "lexical_density": 0.4938,
-      "readability_grade": 4.1758,
+      "lexical_density": 0.4831,
+      "readability_grade": 3.4176,
       "sentences": 5,
-      "text": "An unpinned install line takes whatever the registry hands out. Today that is 0.3.x on crates.io and PyPI, and it will not stay that way. 0.1.0 is also still published, and its matra is the separate Python implementation above. So is 0.2, whose surface 0.3.0 renamed throughout. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.",
-      "words": 83
+      "text": "An unpinned install line takes whatever the registry hands out. Today that is 0.4.x on crates.io and PyPI, and it will not stay that way. 0.1.0 is also still published, and its matra is the separate Python implementation above. So are 0.2, whose surface 0.3.0 renamed throughout, and 0.3, some of whose answers 0.4.0 changed. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.",
+      "words": 89
     },
     {
       "compression_ratio": 0.5599,
@@ -41,7 +41,7 @@
       "lexical_density": 0.5125,
       "readability_grade": 2.42,
       "sentences": 3,
-      "text": "The Python lines take a floor, 'matra>=0.3', because what they claim holds for 0.3.0 and every release after it, and an exact pin would still name 0.3.0 after a later release ships. The cargo lines take a caret requirement, matra@0.3 and --version '^0.3', which is how cargo states a version. Cargo reads a change in the first non-zero component as breaking, so the caret accepts 0.3.0 and later 0.3 releases and stops short of 0.4.0, which a floor would not.",
+      "text": "The Python lines take a floor, 'matra>=0.4', because what they claim holds for 0.4.0 and every release after it, and an exact pin would still name 0.4.0 after a later release ships. The cargo lines take a caret requirement, matra@0.4 and --version '^0.4', which is how cargo states a version. Cargo reads a change in the first non-zero component as breaking, so the caret accepts 0.4.0 and later 0.4 releases and stops short of 0.5.0, which a floor would not.",
       "words": 81
     },
     {

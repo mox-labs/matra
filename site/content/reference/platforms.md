@@ -6,9 +6,9 @@ What each of matra's install routes needs and installs, and the models matra dow
 
 | Route | Command | Builds from source | Features in the build |
 |---|---|---|---|
-| Rust library | `cargo add matra@0.3` | yes | `udpipe` (the default) |
-| CLI binary | `cargo install matra --version '^0.3' --features cli` | yes | `udpipe cli` |
-| Python package | `pip install 'matra>=0.3'` | only where no wheel fits | `udpipe model2vec python cli` |
+| Rust library | `cargo add matra@0.4` | yes | `udpipe` (the default) |
+| CLI binary | `cargo install matra --version '^0.4' --features cli` | yes | `udpipe cli` |
+| Python package | `pip install 'matra>=0.4'` | only where no wheel fits | `udpipe model2vec python cli` |
 | npm package | `npm install matra@0.4` | no | `wasm`, with the same parser compiled to WebAssembly |
 
 The Python package installs the library and the `matra` command, which is the Rust CLI reached through the extension module, and has no runtime dependencies of its own. The npm package is the library alone, for Node.js and the browser, and has none either; [Runtimes](typescript.md#runtimes) lists where it is tested.
@@ -37,18 +37,18 @@ Every release file from 0.2.1 on carries a build provenance attestation; [Verify
 
 | Requirement | Used by | Accepts |
 |---|---|---|
-| `matra@0.3`, `--version '^0.3'` | cargo | 0.3.0 or a later release semver-compatible with it, so not 0.4.0 |
-| `'matra>=0.3'` | pip, uv, uvx | 0.3.0 and every later release |
+| `matra@0.4`, `--version '^0.4'` | cargo | 0.4.0 or a later release semver-compatible with it, so not 0.5.0 |
+| `'matra>=0.4'` | pip, uv, uvx | 0.4.0 and every later release |
 | `matra@0.4` | npm | 0.4.0 or a later 0.4 release |
 
-An install line with no version takes the newest release on the registry. 0.1.0 is still published, and its `matra` command is a separate Python implementation with its own `--json` shape and a model directory fixed at `~/.matra/models`. 0.2 is published too, with the surface [Migrate from 0.2 to 0.3](../guides/migrate-to-0-3.md) moves you off.
+An install line with no version takes the newest release on the registry. 0.1.0 is still published, and its `matra` command is a separate Python implementation with its own `--json` shape and a model directory fixed at `~/.matra/models`. 0.2 and 0.3 are published too; [Migrate from 0.2 to 0.3](../guides/migrate-to-0-3.md) and [Migrate from 0.3 to 0.4](../guides/migrate-to-0-4.md) list what changed after each.
 
 ## Build features
 
 `matra --version` prints the version, then the features the build was compiled with:
 
 ```
-matra 0.3.0
+matra 0.4.0
 features: udpipe cli
 ```
 

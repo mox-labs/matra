@@ -26,7 +26,7 @@ Do not reach for it to score quality, detect authorship, or judge an argument. I
 
 ## Install and first run
 
-The Python package ships the command, so `uvx 'matra>=0.3' --version` runs it with nothing installed and nothing configured. Pin the floor: a bare `uvx matra` resolves to whatever release is newest or already cached, 0.2's command line spells its commands and JSON differently from this one, and the command line before 0.2.0 was a different program without `--skill`. PyPI and crates.io serve 0.3.x, so the pinned line resolves. `cargo install matra --version '^0.3' --features cli` installs the Rust binary instead, and `uv add 'matra>=0.3'` puts the same command on a project.
+The Python package ships the command, so `uvx 'matra>=0.4' --version` runs it with nothing installed and nothing configured. Pin the floor: a bare `uvx matra` resolves to whatever release is newest or already cached, 0.2's command line spells its commands and JSON differently from this one, and the command line before 0.2.0 was a different program without `--skill`. PyPI and crates.io serve 0.4.x, so the pinned line resolves. `cargo install matra --version '^0.4' --features cli` installs the Rust binary instead, and `uv add 'matra>=0.4'` puts the same command on a project.
 
 ```console
 $ matra --version
