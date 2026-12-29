@@ -380,14 +380,10 @@ fn keyphrase_method() -> impl TypedValueParser<Value = KeyphraseMethod> {
         .try_map(|name| KeyphraseMethod::named(&name).ok_or("unknown method"))
 }
 
-/// The formats `--help` and shell completion offer: those this build
-/// reads. PDF and DOCX are recognised and read by no build, so offering
-/// one would only ever fail.
-static READ_FORMATS: &[Format] = &[Format::Markdown, Format::PlainText, Format::Blocks];
-
-/// `--format`, read through [`Format::named`]. It lists [`READ_FORMATS`]
-/// and takes any name, because which formats have a reader is the
-/// engine's to answer: a name none reads is its `unsupported_format`.
+/// `--format`, read through [`Format::named`]. It lists the formats this
+/// build reads and takes any name: one with no reader is refused in
+/// [`analyzed`] as `unsupported_format`, the library's own error, rather
+/// than here as a usage error.
 #[derive(Clone)]
 struct FormatParser;
 
@@ -406,7 +402,7 @@ impl TypedValueParser for FormatParser {
 
     fn possible_values(&self) -> Option<Box<dyn Iterator<Item = PossibleValue> + '_>> {
         Some(Box::new(
-            READ_FORMATS.iter().map(|f| PossibleValue::new(f.name())),
+            crate::Engine::shipped_formats().map(|f| PossibleValue::new(f.name())),
         ))
     }
 }
@@ -913,8 +909,9 @@ fn one_document(
 /// One file or stdin, analysed: its label, the document, and the
 /// configuration the engine was built from.
 ///
-/// Stdin is read before the engine is built, so an oversized stream
-/// costs no model load.
+/// A `--format` with no reader is refused first, and stdin is read before
+/// the engine is built, so neither a misspelled name nor an oversized
+/// stream costs a model load or a download.
 fn analyzed(
     cli: &Cli,
     target: Target,
@@ -922,6 +919,12 @@ fn analyzed(
     format: Option<Format>,
     err: &mut dyn Write,
 ) -> Fallible<(String, Document, Config)> {
+    if let Some(format) = &format {
+        crate::Engine::check_shipped(format).map_err(|error| Failure::Error {
+            error,
+            path: matches!(target, Target::File(_)).then(|| path.to_path_buf()),
+        })?;
+    }
     let (input, file) = match target {
         Target::File(file) => {
             let input = match &format {
