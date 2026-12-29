@@ -75,7 +75,7 @@ export async function run(
 		same(error.details, details, `the details of ${kind}`);
 	};
 	const invalid = (call: Promise<unknown>, reason: string) => refused(call, 'invalid_input', { reason });
-	for (const n of [-1, 1.5, NaN, Infinity]) await invalid(summarize(doc, { n }), 'count_invalid');
+	for (const n of [-1, 1.5, NaN, Infinity, 2 ** 32]) await invalid(summarize(doc, { n }), 'count_invalid');
 	await invalid(summarize(doc, { method: 'rake' as 'tfidf' }), 'method_unknown');
 	await invalid(keyphrases(doc, { method: 'tfidf' as 'rake' }), 'method_unknown');
 

@@ -61,8 +61,9 @@ use crate::domain;
 /// [`domain::Span::of_form`], which finds a form by the rule the engine
 /// checks spans by. An empty paragraph may return no sentences.
 ///
-/// The engine checks every rule above before a token reaches a
-/// [`domain::Document`], and fails the document with
+/// The engine checks the ids, heads, spans and forms before a token
+/// reaches a [`domain::Document`], and nothing about the other columns, a
+/// `_` among them. It fails the document with
 /// [`domain::Error::ParseFailed`] when one breaks, its `reason` naming
 /// the check (`token_id_sequence`, `head_out_of_range`, `root_count`,
 /// `head_cycle`, `token_span_invalid`, `token_span_order` or
