@@ -306,13 +306,13 @@
       "words": 7
     },
     {
-      "compression_ratio": 0.5073,
+      "compression_ratio": 0.5018,
       "kind": "list_item",
-      "lexical_density": 0.5276,
-      "readability_grade": 10.9689,
+      "lexical_density": 0.5143,
+      "readability_grade": 11.4629,
       "sentences": 6,
-      "text": "The engine has no reader for the input's format: Pdf or Docx, whether named by the caller, read off the extension, or recognised from the bytes (%PDF, or a zip archive holding [Content_Types].xml, which outranks the extension), or a Format::Other the caller named and registered no reader for. The command line's --format and Python's format= take any name and answer the same way, so a misspelled markdwon is this error too; the command line refuses it before the model is loaded or downloaded. format is that format, and feature names the Cargo feature that would read it; no feature of this version reads any of them, so feature is None. A reader registered with Engine::with_reader reads any of them. Markdown, PlainText and Blocks always have a reader.",
-      "words": 133
+      "text": "The engine has no reader for the input's format: Pdf or Docx, whether named by the caller, read off the extension, or recognised from the bytes (%PDF, or a zip archive holding [Content_Types].xml, which outranks the extension and a format the caller named, in a text as in a file), or a Format::Other the caller named and registered no reader for. The command line's --format and Python's format= take any name and answer the same way, so a misspelled markdwon is this error too; the command line refuses it before the model is loaded or downloaded. format is that format, and feature names the Cargo feature that would read it; no feature of this version reads any of them, so feature is None. A reader registered with Engine::with_reader reads any of them. Markdown, PlainText and Blocks always have a reader.",
+      "words": 146
     },
     {
       "compression_ratio": null,

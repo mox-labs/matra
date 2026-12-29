@@ -33,7 +33,7 @@ $ matra analyze docs/ --json --depth document
 
 ## Versions, and the rules for reading
 
-A `Document` carries its own schema version in `provenance.schema`, as `"major.minor"`: `"2.0"` today, and nowhere else. `format_version` moves with the schema's major, so a consumer of the envelope sees the same break. `matra --schema` lists the JSON Schemas of this major, compiled into the program, and `matra --schema document` prints one.
+A `Document` carries its own schema version in `provenance.schema`, as `"major.minor"`: `"2.1"` today, and nowhere else. `format_version` moves with the schema's major, so a consumer of the envelope sees the same break. `matra --schema` lists the JSON Schemas of this major, compiled into the program, and `matra --schema document` prints one.
 
 - A minor adds optional fields only. A major is anything else: a field removed, renamed or retyped, or a field whose meaning changes.
 - Ignore fields you do not recognize; a newer minor adds them.
@@ -79,8 +79,8 @@ Null means the document did not meet the metric's condition; null is not zero.
 | Field | Type | Holds |
 |---|---|---|
 | `matra` | string | The matra version that produced the document |
-| `schema` | string | The schema version, `"major.minor"`, `"2.0"` today |
-| `parser` | object | `name`, `model`, `sha256`, `license`: `udpipe`, `english-ewt-ud-2.5-191206`, the model file's digest, `CC BY-NC-SA 4.0 (non-commercial)`. A model matra does not pin reports its digest and a null `model` and `license` |
+| `schema` | string | The schema version, `"major.minor"`, `"2.1"` today |
+| `parser`, `reader` | object | `name`, `model`, `sha256`, `license` each. The parser's: `udpipe`, `english-ewt-ud-2.5-191206`, the model file's digest, `CC BY-NC-SA 4.0 (non-commercial)`; a model matra does not pin reports its digest and a null `model` and `license`. The reader's: `markdown`, `plain_text` or `blocks`, and three nulls. A document written before schema 2.1 has no `reader` |
 | `format` | string | The format the input was read as: `markdown`, `plain_text` or `blocks` |
 | `source` | object | `path` (null for stdin and in-memory text), and the `bytes` and `sha256` of the analysed text the spans point into: the input itself for markdown and plain text |
 

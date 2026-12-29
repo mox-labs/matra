@@ -63,13 +63,13 @@
       "words": 65
     },
     {
-      "compression_ratio": 0.5874,
+      "compression_ratio": 0.5839,
       "kind": "paragraph",
-      "lexical_density": 0.5882,
-      "readability_grade": 16.0641,
+      "lexical_density": 0.5676,
+      "readability_grade": 16.8589,
       "sentences": 2,
-      "text": "Behind analyze, the input side is cut by decision, one crate-private module each: fetching the bytes (with the symlink and size guards), detecting the format (a PDF or DOCX signature, then the format you named, then the extension), reading one format into blocks with their spans, building the section tree from blocks, and parsing. A new format is a reader and a registration line; no published signature moves.",
-      "words": 68
+      "text": "Behind analyze, the input side is cut by decision, one crate-private module each: fetching the bytes (with the symlink and size guards), detecting the format (a PDF or DOCX signature, in a text as in bytes, then the format you named, then the extension), reading one format into blocks with their spans, building the section tree from blocks, and parsing. A new format is a reader and a registration line; no published signature moves.",
+      "words": 74
     },
     {
       "compression_ratio": 0.5935,
@@ -198,13 +198,13 @@
       "words": 47
     },
     {
-      "compression_ratio": 0.5061,
+      "compression_ratio": 0.5031,
       "kind": "paragraph",
-      "lexical_density": 0.5492,
-      "readability_grade": 12.6899,
-      "sentences": 5,
-      "text": "Every port is open to your own adapter. clusters takes any &dyn Embedder, and with your own implementation it needs no feature flag at all. Engine::with_parser takes a parser of your own (NlpProvider), in any build; with_reader registers a reader (Decomposer) for a format, a Format::Other you name included; and with_source reads the paths inputs name from somewhere else (Source). The engine checks what a parser or a reader returns before it reaches a Document, so a part of yours cannot hand the outcomes a tree with a cycle or a span outside its text. Without implementing anything, bytes you fetch yourself go in through Input::bytes, and a format matra has no reader for goes in as headings and paragraphs through Input::blocks.",
-      "words": 129
+      "lexical_density": 0.5455,
+      "readability_grade": 11.9415,
+      "sentences": 6,
+      "text": "Every port is open to your own adapter. clusters takes any &dyn Embedder, and with your own implementation it needs no feature flag at all. Engine::with_parser takes a parser of your own (NlpProvider), in any build; with_reader registers a reader (Decomposer) for a format, a Format::Other you name included, and each document's provenance.reader names the one that read it; and with_source reads the paths inputs name from somewhere else (Source). The engine checks what a parser or a reader returns before it reaches a Document, so a part of yours cannot hand the outcomes a tree with a cycle or a span outside its text. Without implementing anything, bytes you fetch yourself go in through Input::bytes, and a format matra has no reader for goes in as headings and paragraphs through Input::blocks.",
+      "words": 140
     },
     {
       "compression_ratio": null,

@@ -125,6 +125,7 @@ fn assert_derived(
     assert_eq!(got.matra, doc.provenance.matra);
     assert_eq!(got.schema, doc.provenance.schema);
     assert_eq!(got.parser, doc.provenance.parser);
+    assert_eq!(got.reader, doc.provenance.reader);
     assert_eq!(got.format, doc.provenance.format);
     assert_eq!(got.source, doc.provenance.source);
 }

@@ -63,7 +63,7 @@ for item in engine.analyze_all(Inputs::dir("./corpus")?) {
 
 | Constructor | The document is | Format from |
 |---|---|---|
-| `Input::text(string, format)` | the text itself | the argument |
+| `Input::text(string, format)` | the text itself | a PDF or DOCX signature, else the argument |
 | `Input::bytes(data, format)` | bytes from anywhere | a PDF or DOCX signature, else the argument, else plain text |
 | `Input::file(path)` | the file, read when analysed | a PDF or DOCX signature, else the extension |
 | `Input::file_as(path, format)` | the file, read when analysed | a PDF or DOCX signature, else the argument |
@@ -80,7 +80,7 @@ for item in engine.analyze_all(Inputs::dir("./corpus")?) {
 
 The grains always agree: `analyze_all` is `analyze` mapped over the inputs, for every `Input` constructor. Inside, `analyze` reads and parses the document, then measures it; those two stages are the engine's own, and the library's test suite pins that analysis is exactly the one followed by the other, so the grains cannot drift apart silently.
 
-The readers this build ships are markdown, plain text and block input. `Format::Pdf` and `Format::Docx` are recognised, by extension and by signature, and have no reader: analysing one returns `Error::UnsupportedFormat` with that format, and so do bytes that are not UTF-8 and carry no signature matra recognises (with `format: None`). The signature outranks the extension and the format you name, so a PDF renamed `notes.txt` is still refused as a PDF rather than read as text.
+The readers this build ships are markdown, plain text and block input. `Format::Pdf` and `Format::Docx` are recognised, by extension and by signature, and have no reader: analysing one returns `Error::UnsupportedFormat` with that format, and so do bytes that are not UTF-8 and carry no signature matra recognises (with `format: None`). The signature outranks the extension and the format you name, so a PDF renamed `notes.txt` is still refused as a PDF rather than read as text, and so is a string that opens with `%PDF`: text is read exactly as its bytes are.
 
 ## What the size gates reject
 
@@ -352,7 +352,7 @@ ReadBlock::assembled(ParagraphKind::Paragraph, Span::new(0, 29), [
 ])
 ```
 
-For a format that is not text, extract the text and name it with `Read::with_text`, and every span points into that. Register a reader for a format with `with_reader`, which composes with the standard constructors:
+For a format that is not text, extract the text and name it with `Read::with_text`, and every span points into that. `identity` names your reader, and lands in the `provenance.reader` of every document it reads. Two readers that read the same input differently must not report the same identity, so put a version in the name: `Identity::new("my-html 1.2", None, None, None)`. Register a reader for a format with `with_reader`, which composes with the standard constructors:
 
 ```rust
 let engine = Engine::new()?
@@ -361,7 +361,7 @@ let engine = Engine::new()?
 let doc = engine.analyze(Input::file_as("page.html", Format::named("html")))?;
 ```
 
-A PDF or DOCX is detected by its bytes, so a registered reader for it runs on `Input::file` with no format named. A `Format::Other` is never detected: name it on the input, as above. Replacing a shipped reader, say `Format::Markdown`, works the same way.
+A PDF or DOCX is detected by its bytes, so a registered reader for it runs on `Input::file` with no format named. A `Format::Other` is never detected: name it on the input, as above. Replacing a shipped reader, say `Format::Markdown`, works the same way. The last reader registered for a format is the one that runs, and `provenance.reader` says which it was.
 
 A source takes a path and returns the bytes there. `with_source` swaps it in for the local filesystem, so `Input::file("bucket/notes.md")` reads through it, the extension still decides the format, and the path is still what `provenance.source.path` records. `Inputs::dir` still lists the local filesystem, and `Input::bytes` and `Input::blocks` need no source at all.
 

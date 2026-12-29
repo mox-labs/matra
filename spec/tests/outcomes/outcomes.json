@@ -305,12 +305,18 @@
   "document": {
     "provenance": {
       "matra": "0.3.0",
-      "schema": "2.0",
+      "schema": "2.1",
       "parser": {
         "name": "udpipe",
         "model": "english-ewt-ud-2.5-191206",
         "sha256": "784bd0fa85e3d831fd02a55290d0acfd05c953159dc38cc33d52e1b28add9957",
         "license": "CC BY-NC-SA 4.0 (non-commercial)"
+      },
+      "reader": {
+        "name": "plain_text",
+        "model": null,
+        "sha256": null,
+        "license": null
       },
       "format": "plain_text",
       "source": {

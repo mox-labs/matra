@@ -36,13 +36,13 @@
       "words": 90
     },
     {
-      "compression_ratio": 0.5092,
+      "compression_ratio": 0.5036,
       "kind": "paragraph",
-      "lexical_density": 0.5225,
-      "readability_grade": 10.9727,
-      "sentences": 6,
-      "text": "Detect. The bytes are checked against the cap again (the same limit under the \"input\" label, because bytes and text handed in directly never passed the first gate), then given a format: a PDF or DOCX signature first, then a format the caller named, then the extension, so .md is Format::Markdown. A format with no reader in the engine's table is Error::UnsupportedFormat. Otherwise the reader registered for the format gets the bytes; a text reader decodes them as UTF-8, and bytes that are not are Error::UnsupportedFormat too. Unless the reader names an analysed text of its own, as a PDF reader would, the bytes become the analysed text, with no copy.",
-      "words": 115
+      "lexical_density": 0.5126,
+      "readability_grade": 10.9853,
+      "sentences": 5,
+      "text": "Detect. The bytes are checked against the cap again (the same limit under the \"input\" label, because bytes and text handed in directly never passed the first gate), then given a format, a text the same way as a file: a PDF or DOCX signature first, then a format the caller named, then the extension, so .md is Format::Markdown. A format with no reader in the engine's table is Error::UnsupportedFormat. Otherwise the reader registered for the format gets the bytes; a text reader decodes them as UTF-8, and bytes that are not are Error::UnsupportedFormat too. Unless the reader names an analysed text of its own, as a PDF reader would, the bytes become the analysed text, with no copy.",
+      "words": 123
     },
     {
       "compression_ratio": 0.5,
@@ -414,22 +414,22 @@
       "words": 62
     },
     {
-      "compression_ratio": 0.5018,
+      "compression_ratio": 0.4881,
       "kind": "paragraph",
-      "lexical_density": 0.5659,
-      "readability_grade": 13.102,
+      "lexical_density": 0.5612,
+      "readability_grade": 13.7342,
       "sentences": 6,
-      "text": "Every port is open to outside implementers, and each is one or two methods over domain types. NlpProvider has two, parse and identity: a paragraph in, sentences of tokens out, and who parsed them, which the engine records in every document's provenance. Decomposer has one, decompose: a format's bytes in, blocks and skipped constructs out, built with Read::new and ReadBlock::heading, ReadBlock::paragraph and ReadBlock::assembled, the last for a paragraph whose text drops markup or decodes entities. Source has one, read: a path in, bytes out. Embedder is the same shape one tier over: clusters takes it as &dyn Embedder, and its identity travels into every result's provenance so the scores stay attributable to the model that produced them. That is what makes UDPipe an implementation detail rather than the library.",
-      "words": 137
+      "text": "Every port is open to outside implementers, and each is one or two methods over domain types. NlpProvider has two, parse and identity: a paragraph in, sentences of tokens out, and who parsed them, which the engine records in every document's provenance. Decomposer has two, decompose and identity: a format's bytes in, blocks and skipped constructs out, built with Read::new and ReadBlock::heading, ReadBlock::paragraph and ReadBlock::assembled, the last for a paragraph whose text drops markup or decodes entities; and who read them, recorded beside the parser. Source has one, read: a path in, bytes out. Embedder is the same shape one tier over: clusters takes it as &dyn Embedder, and its identity travels into every result's provenance so the scores stay attributable to the model that produced them. That is what makes UDPipe an implementation detail rather than the library.",
+      "words": 147
     },
     {
-      "compression_ratio": 0.4636,
+      "compression_ratio": 0.4562,
       "kind": "paragraph",
-      "lexical_density": 0.5581,
-      "readability_grade": 9.7785,
+      "lexical_density": 0.5618,
+      "readability_grade": 10.3116,
       "sentences": 6,
-      "text": "The engine holds a parser, a table mapping each Format to a boxed reader, and a source, and a caller replaces any of them without forking matra. Engine::with_parser(parser) builds an engine around a parser of your own, in any build, with the shipped readers and the file source; .with_reader(format, reader) registers a reader for a format, replacing a shipped one, supplying one for Format::Pdf or Format::Docx, or reading a Format::Other you name; .with_source(source) reads the paths inputs name from somewhere else. Both methods compose with the standard constructors, so Engine::new()?.with_reader(Format::Pdf, MyPdf) is UDPipe with your PDF reader. It is one constructor and two consuming methods rather than a builder type: every part but the parser has a default, so there is nothing for a builder to hold that the engine does not already hold. Inputs::dir still lists the local filesystem, and Input::bytes and Input::blocks reach no source and no reader, so a caller with bytes or blocks from anywhere needs neither. Bring your own parser or reader walks through one of each.",
-      "words": 186
+      "text": "The engine holds a parser, a table mapping each Format to a boxed reader, and a source, and a caller replaces any of them without forking matra. Engine::with_parser(parser) builds an engine around a parser of your own, in any build, with the shipped readers and the file source; .with_reader(format, reader) registers a reader for a format, replacing a shipped one or one registered before it, supplying one for Format::Pdf or Format::Docx, or reading a Format::Other you name; .with_source(source) reads the paths inputs name from somewhere else. Both methods compose with the standard constructors, so Engine::new()?.with_reader(Format::Pdf, MyPdf) is UDPipe with your PDF reader. It is one constructor and two consuming methods rather than a builder type: every part but the parser has a default, so there is nothing for a builder to hold that the engine does not already hold. Inputs::dir still lists the local filesystem, Input::bytes reaches no source, and Input::blocks neither a source nor a registered reader, so its documents name matra's blocks as the reader. Bring your own parser or reader walks through one of each.",
+      "words": 193
     },
     {
       "compression_ratio": 0.5072,

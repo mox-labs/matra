@@ -135,13 +135,13 @@
       "words": 58
     },
     {
-      "compression_ratio": 0.562,
+      "compression_ratio": 0.5438,
       "kind": "paragraph",
-      "lexical_density": 0.5395,
-      "readability_grade": 10.9174,
+      "lexical_density": 0.5161,
+      "readability_grade": 11.7485,
       "sentences": 4,
-      "text": "The readers this build ships are markdown, plain text and block input. Format::Pdf and Format::Docx are recognised, by extension and by signature, and have no reader: analysing one returns Error::UnsupportedFormat with that format, and so do bytes that are not UTF-8 and carry no signature matra recognises (with format: None). The signature outranks the extension and the format you name, so a PDF renamed notes.txt is still refused as a PDF rather than read as text.",
-      "words": 80
+      "text": "The readers this build ships are markdown, plain text and block input. Format::Pdf and Format::Docx are recognised, by extension and by signature, and have no reader: analysing one returns Error::UnsupportedFormat with that format, and so do bytes that are not UTF-8 and carry no signature matra recognises (with format: None). The signature outranks the extension and the format you name, so a PDF renamed notes.txt is still refused as a PDF rather than read as text, and so is a string that opens with %PDF: text is read exactly as its bytes are.",
+      "words": 97
     },
     {
       "compression_ratio": null,
@@ -531,22 +531,22 @@
       "words": 114
     },
     {
-      "compression_ratio": null,
+      "compression_ratio": 0.5292,
       "kind": "paragraph",
-      "lexical_density": 0.4571,
-      "readability_grade": 15.9286,
-      "sentences": 2,
-      "text": "For a format that is not text, extract the text and name it with Read::with_text, and every span points into that. Register a reader for a format with with_reader, which composes with the standard constructors:",
-      "words": 36
+      "lexical_density": 0.52,
+      "readability_grade": 9.2973,
+      "sentences": 5,
+      "text": "For a format that is not text, extract the text and name it with Read::with_text, and every span points into that. identity names your reader, and lands in the provenance.reader of every document it reads. Two readers that read the same input differently must not report the same identity, so put a version in the name: Identity::new(\"my-html 1.2\", None, None, None). Register a reader for a format with with_reader, which composes with the standard constructors:",
+      "words": 79
     },
     {
-      "compression_ratio": null,
+      "compression_ratio": 0.6125,
       "kind": "paragraph",
-      "lexical_density": 0.5,
-      "readability_grade": 8.9027,
-      "sentences": 3,
-      "text": "A PDF or DOCX is detected by its bytes, so a registered reader for it runs on Input::file with no format named. A Format::Other is never detected: name it on the input, as above. Replacing a shipped reader, say Format::Markdown, works the same way.",
-      "words": 47
+      "lexical_density": 0.4839,
+      "readability_grade": 7.8976,
+      "sentences": 5,
+      "text": "A PDF or DOCX is detected by its bytes, so a registered reader for it runs on Input::file with no format named. A Format::Other is never detected: name it on the input, as above. Replacing a shipped reader, say Format::Markdown, works the same way. The last reader registered for a format is the one that runs, and provenance.reader says which it was.",
+      "words": 65
     },
     {
       "compression_ratio": 0.5521,

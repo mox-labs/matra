@@ -225,7 +225,8 @@ class Engine:
         - `blocks` is headings and paragraphs you supply (`BlockDict`).
 
         `format` applies to `text`, `bytes` and `file`. A PDF or DOCX
-        signature in the bytes outranks it.
+        signature in the bytes outranks it, for `text` too: a `str` that
+        opens with `%PDF` is a PDF decoded as text, and is refused.
 
         Raises:
             TypeError: not exactly one input, or `format` with `blocks`.
@@ -251,7 +252,8 @@ class Engine:
 
         Exactly one of `dir` (every regular file in it, in path order;
         symlinks and subdirectories are skipped, not followed) and
-        `texts` (each read as `format`, plain text when none is given).
+        `texts` (each read as `analyze` reads `text`, in `format`, plain
+        text when none is given).
         Nothing is read or parsed until the iterator is pulled.
 
         Each item is the `Document` for an input that analyzed, or a

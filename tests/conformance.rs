@@ -338,6 +338,11 @@ fn rust_crust_conforms_to_spec() {
             "{name}: parser model"
         );
         assert!(p.parser.license.is_some(), "{name}: parser licence");
+        assert_eq!(
+            p.reader.as_ref().map(|r| r.name.as_str()),
+            Some(fixture.format.name()),
+            "{name}: reader"
+        );
         assert_eq!(p.source.path, None, "{name}: in-memory input");
         assert_eq!(p.source.bytes, fixture.input.len(), "{name}: input bytes");
         let digest: String = Sha256::digest(fixture.input.as_bytes())
