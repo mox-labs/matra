@@ -1,6 +1,6 @@
 # matra
 
-matra parses English text into sections, paragraphs, sentences and words, and returns measures, summaries and keyphrases over them, from Rust, Python or the command line.
+matra parses English text into sections, paragraphs, sentences and words, and returns measures, summaries and keyphrases over them, from Rust, Python, TypeScript or the command line.
 
 ## Quick start
 

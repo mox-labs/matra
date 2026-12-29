@@ -271,6 +271,8 @@ fn a_format_with_no_reader_is_refused_before_the_model() {
             assert_eq!(error["kind"], "unsupported_format", "{command} {format}");
             assert_eq!(error["details"], serde_json::json!({ "format": format }));
             assert!(!err.contains("downloading"), "{err}");
+            assert!(err.contains("--format takes one of: "), "{err}");
+            assert!(err.contains("markdown"), "{err}");
         }
     }
     let (_, out, _) = run(&[

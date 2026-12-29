@@ -58,8 +58,11 @@ The second line names the features this build was compiled with, so the Python p
 ## The Python package
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install 'matra>=0.4'    # or: uv add 'matra>=0.4'
 ```
+
+The first line makes a virtual environment, which some systems require: without one, Homebrew's Python stops with `externally-managed-environment`.
 
 This installs the library and the `matra` command together; the command is the same program as the CLI binary above, so `uvx 'matra>=0.4' analyze essay.md` and the installed binary do the same thing. Keep the version floor in the line: [why the install lines name a version](../explanation/install-routes.md#why-every-install-line-names-a-version) says what an unpinned one can give you.
 

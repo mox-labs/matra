@@ -201,5 +201,5 @@ matra is tested with Vite 8. Other bundlers are untested; one has to turn `new W
 | `MatraError`, `model_invalid` | The bytes are not the pinned model: a partial download, another model, or a server's error page sent with status 200. |
 | `MatraError`, `io` | The model's address gave no model; `details.cause` has the HTTP status or the network error. |
 | `TypeError`, `` `model` is not a URL `` | In Node.js, `model` was given a file's path. Pass the file's bytes. |
-| `CompileError` naming `exnref` | The runtime is too old for the parser's WebAssembly. [Runtimes](../reference/typescript.md#runtimes) lists what is tested. |
+| `CompileError` naming `exnref` or `noexternref` | The runtime is too old for the parser's WebAssembly. [Runtimes](../reference/typescript.md#runtimes) lists what is tested. |
 | `MatraClosedError` | The engine was closed, by you or by what its `cause` names. Load another. |
