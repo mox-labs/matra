@@ -39,6 +39,10 @@ those by hand.
 
 - The Python wheel for Intel Macs (macOS x86_64). On an Intel Mac, use the Linux wheel in a container, or build from source.
 
+### Fixed
+
+- `Sentence.negations` reports the `neither` of "neither ... nor" when the parse links it as `cc:preconj`. Only the `nor` was reported before.
+
 ## [0.4.0] - 2026-12-29
 
 ### Highlights

@@ -935,7 +935,8 @@ pub struct Negation {
 /// (RFC-0008). The shapes were verified against live UDPipe parses:
 /// `not` and `never` attach as `advmod` to the word they negate,
 /// determiner `no` and `neither` attach as `det` to the noun they
-/// negate, and `nor` attaches as `cc` to the conjunct it links.
+/// negate, `nor` attaches as `cc` to the conjunct it links, and a
+/// `neither` paired with it attaches as `cc:preconj`.
 /// Matching on the cue lemma plus the carrying relation keeps
 /// precision, and it bounds recall to those shapes by decision:
 /// `nothing` as a subject (`nsubj`) does not fire, pronominal
@@ -944,7 +945,7 @@ pub struct Negation {
 /// (`can` + `not`) fires exactly once, on the `not` token.
 fn detect_negations(tokens: &[Token]) -> Vec<Negation> {
     const CUE_LEMMAS: [&str; 5] = ["not", "never", "no", "neither", "nor"];
-    const CUE_DEPS: [&str; 3] = ["advmod", "det", "cc"];
+    const CUE_DEPS: [&str; 4] = ["advmod", "det", "cc", "cc:preconj"];
     tokens
         .iter()
         .filter(|t| CUE_LEMMAS.contains(&t.lemma.as_str()) && CUE_DEPS.contains(&t.dep.as_str()))
@@ -2938,6 +2939,30 @@ mod tests {
             ],
         );
         assert!(sent.negations.is_empty());
+    }
+
+    #[test]
+    fn negation_detects_neither_paired_with_nor() {
+        // "Neither rain nor snow stopped it." The first half of the pair
+        // attaches as cc:preconj, which was once missed.
+        let sent = Sentence::new(
+            "Neither rain nor snow stopped it.".to_string(),
+            vec![
+                make_token(1, "neither", "CCONJ", "cc:preconj", 2),
+                make_token(2, "rain", "NOUN", "nsubj", 5),
+                make_token(3, "nor", "CCONJ", "cc", 4),
+                make_token(4, "snow", "NOUN", "conj", 2),
+                make_token(5, "stopped", "VERB", "root", 0),
+                make_token(6, "it", "PRON", "obj", 5),
+                make_token(7, ".", "PUNCT", "punct", 5),
+            ],
+        );
+        let cues: Vec<_> = sent
+            .negations
+            .iter()
+            .map(|n| (n.cue_id, n.head_id))
+            .collect();
+        assert_eq!(cues, vec![(1, 2), (3, 4)]);
     }
 
     #[test]
