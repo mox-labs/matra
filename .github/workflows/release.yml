@@ -379,16 +379,12 @@ jobs:
           # built natively rather than under QEMU, which would push the
           # job past its timeout.
           #
-          # macos-x86_64 cross-compiles from the arm64 runner: GitHub
-          # is retiring the Intel macos-13 runners and jobs targeting
-          # them starve in the queue, and macos-14 is withdrawn (its jobs fail
-          # at once as "not supported"), so both build on macos-26, the image
-          # ci.yml gets from macos-latest. Cross-built wheels cannot smoke
-          # test on the arm host, so those steps are native-only.
-          - { name: linux-x86_64, runner: ubuntu-latest, manylinux: true, target: "" }
-          - { name: linux-aarch64, runner: ubuntu-24.04-arm, manylinux: true, target: "" }
-          - { name: macos-x86_64, runner: macos-26, manylinux: false, target: x86_64-apple-darwin }
-          - { name: macos-aarch64, runner: macos-26, manylinux: false, target: "" }
+          # macos-26 is the image ci.yml gets from macos-latest. Intel Macs
+          # get no wheel: they use the Linux one in a container, or build
+          # from source.
+          - { name: linux-x86_64, runner: ubuntu-latest, manylinux: true }
+          - { name: linux-aarch64, runner: ubuntu-24.04-arm, manylinux: true }
+          - { name: macos-aarch64, runner: macos-26, manylinux: false }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -426,19 +422,12 @@ jobs:
         if: ${{ !matrix.platform.manylinux }}
         with:
           toolchain: stable
-          targets: ${{ matrix.platform.target }}
       - name: Build wheel on the runner (macOS)
         if: ${{ !matrix.platform.manylinux }}
-        env:
-          BUILD_TARGET: ${{ matrix.platform.target }}
         run: |
           set -euo pipefail
           python -m pip install maturin==1.14.1
-          if [ -n "$BUILD_TARGET" ]; then
-            maturin build --release --out dist --target "$BUILD_TARGET"
-          else
-            maturin build --release --out dist
-          fi
+          maturin build --release --out dist
       # The abi3 contract, checked rather than assumed: one wheel per
       # platform, tagged cp312-abi3, and Linux wheels no higher than the
       # manylinux2014 floor. A dropped `abi3-py312` feature or a build
@@ -461,17 +450,14 @@ jobs:
               *) echo "::error::$name is not manylinux2014"; exit 1 ;;
             esac
           fi
-      # Native builds only: a cross-built wheel cannot run on the host.
       # The interpreter here is deliberately newer than the one the
       # wheel was built against, so this proves the abi3 wheel installs
       # without a source build on a later CPython. --only-binary :all:
       # makes pip fail rather than quietly fall back to building.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        if: matrix.platform.target == ''
         with:
           python-version: "3.13"
       - name: Smoke test on a newer CPython than the wheel was built for
-        if: matrix.platform.target == ''
         run: |
           set -euo pipefail
           python -m venv /tmp/smoke
@@ -598,7 +584,7 @@ jobs:
           wheels=$(find dist -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')
           sdists=$(find dist -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')
           packages=$(find npm -maxdepth 1 -name '*.tgz' | wc -l | tr -d ' ')
-          [ "$wheels" = "4" ] || { echo "::error::expected 4 wheels, got $wheels"; exit 1; }
+          [ "$wheels" = "3" ] || { echo "::error::expected 3 wheels, got $wheels"; exit 1; }
           [ "$sdists" = "1" ] || { echo "::error::expected 1 sdist, got $sdists"; exit 1; }
           [ "$packages" = "1" ] || { echo "::error::expected 1 npm package, got $packages"; exit 1; }
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
