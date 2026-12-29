@@ -74,10 +74,10 @@
     {
       "compression_ratio": null,
       "kind": "list_item",
-      "lexical_density": 0.6,
-      "readability_grade": 7.0017,
+      "lexical_density": 0.6667,
+      "readability_grade": 8.575,
       "sentences": 2,
-      "text": "deps (CoNLL-U column 9) is always _. The udpipe-rs binding does not surface enhanced dependencies.",
+      "text": "deps (CoNLL-U column 9) is always empty. The udpipe-rs binding does not surface enhanced dependencies.",
       "words": 17
     },
     {

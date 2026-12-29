@@ -20,7 +20,7 @@ The ten CoNLL-U columns plus one derived flag. All cross to Python.
 | `features` | morphology (tense, number, person), as a map from feature to value |
 | `head` | `id` of the token this one depends on, `0` for the root |
 | `dep` | the dependency relation to that head |
-| `deps` | secondary dependencies, always `_` from the UDPipe adapter, whose binding does not surface them |
+| `deps` | secondary dependencies, always empty from the UDPipe adapter, whose binding does not surface them |
 | `misc` | annotation |
 | `is_punct` | punctuation flag |
 
