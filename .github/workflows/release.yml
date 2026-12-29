@@ -664,18 +664,18 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      # dist holds the five artifacts this run built and nothing else.
+      # dist holds the four artifacts this run built and nothing else.
       # The upload takes a directory, so an extra file in it is an extra
       # file on PyPI, and a missing one is a platform that falls to a
       # source build for the life of the release.
-      - name: dist is exactly the five artifacts of this version
+      - name: dist is exactly the four artifacts of this version
         env:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           ls -l dist
           total=$(find dist -maxdepth 1 -type f | wc -l | tr -d ' ')
-          [ "$total" = "5" ] || { echo "::error::expected 5 files in dist, got $total"; exit 1; }
+          [ "$total" = "4" ] || { echo "::error::expected 4 files in dist, got $total"; exit 1; }
           for f in dist/*; do
             case "$(basename "$f")" in
               matra-"$VERSION"-*.whl|matra-"$VERSION".tar.gz) ;;
