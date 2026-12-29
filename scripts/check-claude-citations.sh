@@ -12,7 +12,7 @@
 # the lesson is a gate.
 #
 # A citation is a path with a file extension, a colon, and a line number or a
-# range (`src/lib.rs:461`, `.claude/agents/reviewer.md:7-9`), not preceded by a
+# range (`src/lib.rs:461`, `.claude/plugins/matra-dev/agents/reviewer.md:7-9`), not preceded by a
 # character that could continue a path or a URL. The path resolves against the
 # repository root, or, failing that, against src/, because .claude/ prose names
 # Rust files as the crate does (`nlp/udpipe.rs`). A range is checked at its end.

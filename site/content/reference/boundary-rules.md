@@ -2,7 +2,7 @@
 
 Eight rules hold matra's hexagonal architecture in place.
 
-`CLAUDE.md` carries a summary list and points here for the reasoning.
+`AGENTS.md` carries a summary list and points here for the reasoning.
 
 ## What enforcement means here
 

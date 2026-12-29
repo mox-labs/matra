@@ -55,10 +55,12 @@ jobs:
             /code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
 
             Review criteria: this repository defines its own review
-            gates in .claude/skills/pr-review/SKILL.md (boundary rules
+            gates in the file
+            .claude/plugins/matra-dev/skills/pr-review/SKILL.md (boundary rules
             with grep-blind spellings, pipeline laws L1-L7, the structure-over-interpretation
             discipline, FFI exposure criterion, security gate, pit of
-            success). Load that skill and apply its gates as the
+            success). Read that file by its path, since the plugin holding
+            it may not be loaded here, and apply its gates as the
             primary criteria; generic review heuristics are secondary.
             Findings must name the gate they violate.
           # The two MCP tools are the posting channel: in agent mode the

@@ -22,7 +22,7 @@ Architectural disciplines for matra. This skill codifies the hex layout, the bou
 
 ## The non-negotiable foundation — ACES
 
-Before any architectural decision, run the boundary test from `.claude/skills/aces/SKILL.md`. ACES (Adaptable, Composable, Extensible) is the design philosophy matra is built on. It is non-negotiable. The three questions:
+Before any architectural decision, run the boundary test from `.claude/plugins/matra-dev/skills/aces/SKILL.md`. ACES (Adaptable, Composable, Extensible) is the design philosophy matra is built on. It is non-negotiable. The three questions:
 
 1. Does the change make the system more adaptable, or less?
 2. More composable, or less?

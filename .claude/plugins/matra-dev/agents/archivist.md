@@ -58,7 +58,7 @@ The `scripts/changelog-release.sh` script rolls `## [Unreleased]` into a version
 
 ## Proposal, API change proposal and plan conventions
 
-The process is `blueprints/README.md`, and `.claude/skills/docs-lockstep/SKILL.md` carries the working detail (the grain, the headers, tracking issues, the supersede protocol). Read them there rather than from a copy here.
+The process is `blueprints/README.md`, and `.claude/plugins/matra-dev/skills/docs-lockstep/SKILL.md` carries the working detail (the grain, the headers, tracking issues, the supersede protocol). Read them there rather than from a copy here.
 
 ## Arch notes
 
@@ -68,7 +68,7 @@ The process is `blueprints/README.md`, and `.claude/skills/docs-lockstep/SKILL.m
 
 matra's docs went through a substantial cleanup on 2026-05-20 because they had drifted to describe an aspirational two-crate workspace, an `Engine` struct, `analyze_directory_iter`, `MatraError`, `otel` feature, and tracing-always-on — none of which existed in code at the time (EP-0008 later shipped a real `Engine`, deliberately; the defect was docs asserting one before it existed). Anti-pattern to avoid.
 
-Rule: every claim in a shipping doc (`README.md`, `CLAUDE.md`, `site/content/`) must be grounded in either:
+Rule: every claim in a shipping doc (`README.md`, `AGENTS.md`, `site/content/`) must be grounded in either:
 
 - **Code that exists** in `src/`, `python/`, or `Cargo.toml`.
 - **`ROADMAP.md`**, if it's intended but not yet shipped. No shipping page carries a planned marker.

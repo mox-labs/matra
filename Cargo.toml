@@ -28,6 +28,8 @@ categories = ["text-processing", "science"]
 exclude = [
     "scratch/*",
     ".claude/*",
+    ".claude-plugin/marketplace.json",
+    ".agents/*",
     "target/*",
     "site/*",
     "typescript/*",
