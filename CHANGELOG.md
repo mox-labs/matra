@@ -31,6 +31,10 @@ those by hand.
 
 ## [Unreleased]
 
+### Added
+
+- `lab/field-accuracy/run.sh` scores every field matra returns, from a token's lemma to a sentence's negations, against the human annotation of the UD English EWT 2.5 test set, for the shipped parser or for any CoNLL-U file over the same text (`examples/field_accuracy.rs`).
+
 ### Removed
 
 - The Python wheel for Intel Macs (macOS x86_64). On an Intel Mac, use the Linux wheel in a container, or build from source.
