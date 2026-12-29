@@ -9,8 +9,9 @@ What each of matra's install routes needs and installs, and the models matra dow
 | Rust library | `cargo add matra@0.3` | yes | `udpipe` (the default) |
 | CLI binary | `cargo install matra --version '^0.3' --features cli` | yes | `udpipe cli` |
 | Python package | `pip install 'matra>=0.3'` | only where no wheel fits | `udpipe model2vec python cli` |
+| npm package | `npm install matra@0.4` | no | `wasm`, with the same parser compiled to WebAssembly |
 
-The Python package installs the library and the `matra` command, which is the Rust CLI reached through the extension module, and has no runtime dependencies of its own.
+The Python package installs the library and the `matra` command, which is the Rust CLI reached through the extension module, and has no runtime dependencies of its own. The npm package is the library alone, for Node.js and the browser, and has none either; [Runtimes](typescript.md#runtimes) lists where it is tested.
 
 ## Toolchains
 
@@ -38,6 +39,7 @@ Every release file from 0.2.1 on carries a build provenance attestation; [Verify
 |---|---|---|
 | `matra@0.3`, `--version '^0.3'` | cargo | 0.3.0 or a later release semver-compatible with it, so not 0.4.0 |
 | `'matra>=0.3'` | pip, uv, uvx | 0.3.0 and every later release |
+| `matra@0.4` | npm | 0.4.0 or a later 0.4 release |
 
 An install line with no version takes the newest release on the registry. 0.1.0 is still published, and its `matra` command is a separate Python implementation with its own `--json` shape and a model directory fixed at `~/.matra/models`. 0.2 is published too, with the surface [Migrate from 0.2 to 0.3](../guides/migrate-to-0-3.md) moves you off.
 
@@ -65,6 +67,8 @@ The library, the CLI and the Python package resolve the model directory the same
 
 ## The model download
 
+The npm package downloads nothing on its own: its caller passes the parsing model to `Engine.load`, which checks the same size and SHA-256 ([TypeScript](typescript.md#engine)). For the other routes:
+
 | | Parsing model | Embedding model |
 |---|---|---|
 | Fetched by | `Engine::new` and `Engine::from_config`, in Rust and in Python, and the command line, on first use | `Model2Vec::potion_base_8m`, `Model2Vec::from_config`, their Python forms and `matra clusters`, on first use |
@@ -78,7 +82,7 @@ The library prints nothing while it downloads. The command line prints two lines
 
 ## Model licenses
 
-matra's code is MIT. The models it downloads are separate files, published by other people under licenses of their own.
+matra's code is MIT. The models it uses are separate files, published by other people under licenses of their own.
 
 | Model | Used for | Source | License |
 | --- | --- | --- | --- |

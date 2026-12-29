@@ -2,13 +2,26 @@
 	"name": "matra",
 	"version": "0.3.0",
 	"private": true,
-	"description": "matra in WebAssembly, and types for what it writes. Not published.",
+	"description": "Text in, structured analysis out: sentences, dependency trees, readability, summaries and keyphrases, in Node.js and in the browser.",
+	"keywords": ["nlp", "parser", "readability", "summarization", "keyphrases", "webassembly"],
 	"license": "MIT",
+	"homepage": "https://mox-labs.github.io/matra/guides/typescript.html",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/mox-labs/matra.git",
+		"directory": "typescript"
+	},
+	"bugs": "https://github.com/mox-labs/matra/issues",
 	"type": "module",
 	"exports": {
-		"node": "./src/node.ts",
-		"default": "./src/index.ts"
+		"node": "./src/node.js",
+		"default": "./src/index.js"
 	},
+	"files": [
+		"src",
+		"wasm",
+		"!src/{core,node-files,node-worker,serve,udpipe,worker}.d.ts"
+	],
 	"scripts": {
 		"check": "tsc --noEmit",
 		"test": "bun test/reads-cli-output.ts && node test/node.ts && node test/browsers.ts"
@@ -16,6 +29,7 @@
 	"devDependencies": {
 		"@types/node": "26.6.12",
 		"playwright-core": "1.66.0",
-		"typescript": "6.0.3"
+		"typescript": "6.0.3",
+		"vite": "8.4.2"
 	}
 }

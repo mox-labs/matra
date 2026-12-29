@@ -48,7 +48,7 @@ The gate installs the built artifact the way a user would and then uses it. Impo
 
 Absences are findings. When a lane does not exist, say so rather than assuming coverage.
 
-**Where matra stands against this.** Point 1 holds for the wheel, and point 4 holds for the library and the agent skill. Point 2 does not: the release smoke test installs the wheel and then runs an import, which is the check point 2 rules out. Point 3 became true only when the wheel matrix was fixed, and the missing Linux ARM wheel is what its absence cost. The docsite's own commands are executed nowhere.
+**Where matra stands against this.** Point 1 holds for the wheel, and point 4 holds for the library and the agent skill. Point 2 does not: the release smoke test installs the wheel and then runs an import, which is the check point 2 rules out. Point 3 became true only when the wheel matrix was fixed, and the missing Linux ARM wheel is what its absence cost. The npm package meets points 1, 2 and 4: `typescript/test/tarball.ts` installs the tarball in an empty directory and runs the programs printed in the TypeScript guide against the output it prints. The docsite's other commands are executed nowhere.
 
 ## Layer two: the exploratory pass
 

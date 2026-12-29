@@ -20,11 +20,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.4643,
-      "readability_grade": 13.4514,
-      "sentences": 1,
-      "text": "The Python package installs the library and the matra command, which is the Rust CLI reached through the extension module, and has no runtime dependencies of its own.",
-      "words": 28
+      "lexical_density": 0.48,
+      "readability_grade": 8.61,
+      "sentences": 3,
+      "text": "The Python package installs the library and the matra command, which is the Rust CLI reached through the extension module, and has no runtime dependencies of its own. The npm package is the library alone, for Node.js and the browser, and has none either; Runtimes lists where it is tested.",
+      "words": 50
     },
     {
       "compression_ratio": 0.569,
@@ -126,6 +126,15 @@
       "words": 24
     },
     {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": 7.57,
+      "sentences": 2,
+      "text": "The npm package downloads nothing on its own: its caller passes the parsing model to Engine.load, which checks the same size and SHA-256 (TypeScript). For the other routes:",
+      "words": 30
+    },
+    {
       "compression_ratio": 0.4973,
       "kind": "paragraph",
       "lexical_density": 0.5376,
@@ -149,7 +158,7 @@
       "lexical_density": 0.5,
       "readability_grade": 7.19,
       "sentences": 2,
-      "text": "matra's code is MIT. The models it downloads are separate files, published by other people under licenses of their own.",
+      "text": "matra's code is MIT. The models it uses are separate files, published by other people under licenses of their own.",
       "words": 21
     },
     {

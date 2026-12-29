@@ -9,13 +9,13 @@
   "page": "tutorials/installation.md",
   "paragraphs": [
     {
-      "compression_ratio": 0.5976,
+      "compression_ratio": 0.5791,
       "kind": "paragraph",
-      "lexical_density": 0.541,
-      "readability_grade": 8.0089,
+      "lexical_density": 0.5469,
+      "readability_grade": 8.4019,
       "sentences": 3,
-      "text": "Install matra as a Rust library, a command-line binary or a Python package, then check that it works. Each route is one command; take the one for the language you call matra from, or more than one. Platforms and models lists what each route needs and installs, and One core, three install routes explains why the commands look as they do.",
-      "words": 62
+      "text": "Install matra as a Rust library, a command-line binary, a Python package or an npm package, then check that it works. Each route is one command; take the one for the language you call matra from, or more than one. Platforms and models lists what each route needs and installs, and One core, three install routes explains why the commands look as they do.",
+      "words": 65
     },
     {
       "compression_ratio": null,
@@ -108,13 +108,22 @@
       "words": 19
     },
     {
+      "compression_ratio": 0.5806,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": 5.6664,
+      "sentences": 6,
+      "text": "This installs the library for Node.js and for the browser, with its types, and compiles nothing. It does not install the matra command. You also supply the parsing model, which this package neither holds nor downloads: Analyze text in Node.js or a web page has the steps, and a program that checks the install.",
+      "words": 54
+    },
+    {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.561,
-      "readability_grade": 9.0229,
+      "lexical_density": 0.587,
+      "readability_grade": 9.3726,
       "sentences": 2,
-      "text": "There is nothing to install. The library, the CLI and the Python package each download the English UDPipe model (about 16 MB) on first use, verify it against a pinned hash, and cache it in the model directory, by default ~/.local/share/matra/models.",
-      "words": 41
+      "text": "Outside the npm package, there is nothing to install. The Rust library, the CLI and the Python package each download the English UDPipe model (about 16 MB) on first use, verify it against a pinned hash, and cache it in the model directory, by default ~/.local/share/matra/models.",
+      "words": 46
     },
     {
       "compression_ratio": null,
@@ -137,11 +146,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.6538,
-      "readability_grade": 6.2723,
+      "lexical_density": 0.6667,
+      "readability_grade": 7.1565,
       "sentences": 2,
-      "text": "The command line, the config file, Rust and Python always use this model. No surface loads a different UDPipe model file: the model is a pin.",
-      "words": 26
+      "text": "The command line, the config file, Rust, Python and TypeScript always use this model. No surface loads a different UDPipe model file: the model is a pin.",
+      "words": 27
     },
     {
       "compression_ratio": null,
@@ -218,11 +227,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.5,
-      "readability_grade": 9.0117,
+      "lexical_density": 0.52,
+      "readability_grade": 10.208,
       "sentences": 1,
-      "text": "Next: Your first analysis walks through what that result holds, or go to Rust, Python or CLI for the surface you are calling from.",
-      "words": 24
+      "text": "Next: Your first analysis walks through what that result holds, or go to Rust, Python, TypeScript or CLI for the surface you are calling from.",
+      "words": 25
     }
   ]
 }
