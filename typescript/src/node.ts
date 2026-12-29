@@ -1,7 +1,11 @@
-/** The entry for Node.js, whose `fetch` reads no file. */
-import { readFile } from 'node:fs/promises';
-import { readCoreWith } from './core.ts';
+/** The entry for Node.js. */
+import { Worker } from 'node:worker_threads';
+import { startWorkerWith } from './engine.ts';
+import './node-files.ts';
 
-readCoreWith(() => readFile(new URL('../wasm/matra_bg.wasm', import.meta.url)));
+startWorkerWith((reply, failed) => {
+	const worker = new Worker(new URL('./node-worker.ts', import.meta.url));
+	return worker.on('message', reply).on('error', failed);
+});
 
 export * from './index.ts';

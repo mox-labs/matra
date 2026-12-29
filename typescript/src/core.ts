@@ -11,14 +11,19 @@ export function readCoreWith(source: () => Promise<BufferSource>): void {
 
 let started: Promise<unknown> | undefined;
 
+/** What `call` returns, read from its JSON. */
+export async function ask(call: (glue: typeof core) => string): Promise<unknown> {
+	return JSON.parse(await answer(call));
+}
+
 /**
- * What `call` returns, read from its JSON.
+ * What `call` returns.
  *
  * The core throws the text of a failure it reports. Anything else thrown means
  * it stopped where it should not have, so the instance is discarded and the
  * next call runs on a fresh one.
  */
-export async function ask(call: (glue: typeof core) => string): Promise<unknown> {
+export async function answer(call: (glue: typeof core) => string): Promise<string> {
 	started ??= start(read && { module_or_path: read() });
 	try {
 		await started;
@@ -26,13 +31,11 @@ export async function ask(call: (glue: typeof core) => string): Promise<unknown>
 		started = undefined; // The next call tries again.
 		throw error;
 	}
-	let answer: string;
 	try {
-		answer = call(core);
+		return call(core);
 	} catch (cause) {
 		if (typeof cause === 'string') throw new MatraError(JSON.parse(cause));
 		const { message, location } = JSON.parse(core.discard() ?? '{}');
 		throw new MatraPanicError(message ?? String(cause), location ?? '', cause);
 	}
-	return JSON.parse(answer);
 }

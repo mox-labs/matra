@@ -744,6 +744,17 @@ impl Engine {
     }
 }
 
+#[cfg(feature = "wasm")]
+impl Engine {
+    /// An engine around UDPipe compiled to a WebAssembly module of its own:
+    /// `udpipe` is the JavaScript object that holds the module and a model's
+    /// bytes. The one crate-private constructor the binding may call
+    /// (boundary rule 7), so the adapter needs no public name.
+    pub(crate) fn from_module(udpipe: wasm_bindgen::JsValue) -> domain::Result<Engine> {
+        Ok(Engine::with_parser(nlp::wasm::Udpipe::new(udpipe)?))
+    }
+}
+
 /// The reader this build ships for `format`, or `None` for a format that
 /// is recognised but has no reader, and for a format matra has no name
 /// for, which only a caller's reader reads.

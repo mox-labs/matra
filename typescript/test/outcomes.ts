@@ -11,23 +11,22 @@ import type { ask as Ask } from '../src/core.ts';
 
 type Fixture = typeof fixtureJson;
 
-const TOLERANCE = 1e-6;
 const MAX_DOCUMENT_BYTES = 64 * 1024 * 1024;
 
-function check(ok: boolean, what: string): asserts ok {
+export function check(ok: boolean, what: string): asserts ok {
 	if (!ok) throw new Error(`failed: ${what}`);
 }
 
-/** Equal as JSON, numbers within the spec's tolerance, and every object a plain one: a `Map` is not. */
-function same(got: unknown, expected: unknown, at: string): void {
+/** Equal as JSON, numbers within `tolerance`, the spec's by default, and every object a plain one: a `Map` is not. */
+export function same(got: unknown, expected: unknown, at: string, tolerance = 1e-6): void {
 	if (typeof got === 'number' && typeof expected === 'number') {
-		check(Math.abs(got - expected) < TOLERANCE, `${at}: ${got} is not ${expected}`);
+		check(Math.abs(got - expected) <= tolerance, `${at}: ${got} is not ${expected}`);
 	} else if (typeof got === 'object' && got && typeof expected === 'object' && expected) {
 		check(Object.getPrototypeOf(got) === Object.getPrototypeOf(expected), `${at} is not plain`);
 		const keys = (value: object) => Object.keys(value).sort().join();
 		check(keys(got) === keys(expected), `${at} has ${keys(got)}, not ${keys(expected)}`);
 		for (const [key, value] of Object.entries(expected))
-			same((got as Record<string, unknown>)[key], value, `${at}.${key}`);
+			same((got as Record<string, unknown>)[key], value, `${at}.${key}`, tolerance);
 	} else {
 		check(got === expected, `${at}: ${got} is not ${expected}`);
 	}
