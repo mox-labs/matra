@@ -49,7 +49,7 @@ The serde form of an error is `{kind, message, details}`, and a Python exception
 
 | `what` | Gate | Limit | Measured over |
 |---|---|---|---|
-| `input` | The only route from text to the parser, and the command line's stdin read | 8 MiB (8,388,608) | UTF-8 byte length. The command line counts bytes before decoding them |
+| `input` | The only route from text to the parser, and the command line's stdin read | 8 MiB (8,388,608) | UTF-8 byte length of the input, and of the text read from it, which decoded character references can make the longer of the two. The command line counts bytes before decoding them |
 | `file_read` | Reading a file from disk | 8,388,608 bytes | File size from the filesystem, checked before any read. The read stops one past the cap, so for a file that grows after the check it is the bytes read |
 | `tfidf` | TF-IDF summarization | 2,000 | Sentences in the slice |
 | `textrank` | TextRank summarization | 2,000 | Sentences in the slice |
