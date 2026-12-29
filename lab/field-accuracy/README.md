@@ -113,7 +113,10 @@ A run takes about 20 seconds once the example is built.
 ## Result
 
 Measured on matra 0.4.0 with its shipped model; the commit is in
-`results.txt`, with every field, every feature name and every relation.
+`results.txt`, with every field, every feature name and every relation. The
+first run found a gap in the rule for `negations`, described below, which has
+since been closed. The table and `results.txt` are from after that; only the
+two `negations` rows changed.
 
 | Field | Human cases | Precision | Recall | F1 | 95% interval |
 |---|---|---|---|---|---|
@@ -122,7 +125,7 @@ Measured on matra 0.4.0 with its shipped model; the commit is in
 | `features` | 25,096 | 94.21 | 94.13 | 94.17 | 93.59 to 94.63 |
 | `modals` | 400 | 94.24 | 94.00 | 94.12 | 91.54 to 96.57 |
 | `pos` | 25,096 | 93.34 | 93.26 | 93.30 | 92.61 to 93.89 |
-| `negations` | 257 | 92.31 | 93.39 | 92.84 | 89.26 to 96.10 |
+| `negations` | 259 | 92.37 | 93.44 | 92.90 | 89.30 to 96.12 |
 | `xpos` | 25,096 | 92.81 | 92.73 | 92.77 | 92.08 to 93.34 |
 | `dep` | 25,096 | 86.09 | 86.01 | 86.05 | 84.77 to 87.03 |
 | `root_mood` | 1,075 | 85.85 | 81.86 | 83.81 | 81.64 to 85.74 |
@@ -158,7 +161,7 @@ Against the prediction:
 3. Holds. `vocative` is below 60 too, on too few cases to count.
 4. Holds, at 98.44.
 5. Fails: I expected too little of both. `modals` is 94.12, just above the range, and
-   `negations` 92.84, well above 77 to 88. The cue is found above 98 in both,
+   `negations` 92.84 (257 cases, before the rule changed), well above 77 to 88. The cue is found above 98 in both,
    as predicted, and with it the word it attaches to is right about 95 times
    in 100.
 6. Holds: 57.45, and 63.83 with the subject ignored.
@@ -194,10 +197,11 @@ is the right one. The same check was looked at for the other two and dropped:
 
 **One gap in a rule.** Looking at those columns showed that `neither` in
 "neither X nor Y" is annotated `cc:preconj`, which the rule for `negations`
-does not list, so matra misses it under either parse. "Please note that
+did not list, so matra missed it under either parse. "Please note that
 neither the e-mail address nor name of the sender have been verified." is one
-of two cases in the test set. No score here shows it, since both sides miss it
-alike.
+of two cases in the test set. No score showed it, since both sides missed it
+alike. The rule lists that relation now, and finds both cases under both
+parses.
 
 ## Comparing two parsers
 
@@ -245,12 +249,15 @@ A candidate replaces the shipped model when:
 5. `xpos`, `tree_depth`, `hearst_pairs` and the rows for single features and
    relations explain a result and do not decide it.
 
+The first use of it, on the one trained model, is in the
+[permissive model](../permissive-model/README.md#field-by-field) record.
+
 ## What this does not show
 
 - **Whether matra's rules are right.** The treebank marks parses, not matra's
   fields. The human side of each derived field is matra's own rule applied to
   a human parse, so a wrong rule is wrong on both sides and scores as
-  agreement, as `neither` does. Whether what matra calls a clausal complement
+  agreement, as `neither` did. Whether what matra calls a clausal complement
   is what a linguist would mark needs people to mark the fields themselves.
 - **Other text.** The model was trained on the training part of this same
   treebank: English web text of a few kinds, in short documents. Text unlike

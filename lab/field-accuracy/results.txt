@@ -1,7 +1,7 @@
 # Field accuracy on UD English EWT 2.5 test
 # Written by lab/field-accuracy/run.sh; do not edit by hand.
 
-matra_commit: 1127e7b7041691e4774b9115fa3614d9620fb61e
+matra_commit: 40967e6d6d27f5f171b7942d83c63b408651484c
 uncommitted_changes: 0
 matra: 0.4.0
 parser: udpipe
@@ -37,8 +37,8 @@ hearst_pairs                                 12         8       6  75.00  50.00 
 hearst_pairs (pattern and heads)             12         8       7  87.50  58.33  70.00  33.33 to 90.91  few
 modals                                      400       399     376  94.24  94.00  94.12  91.54 to 96.57
 modals (auxiliary only)                     400       399     397  99.50  99.25  99.37  98.73 to 99.87
-negations                                   257       260     240  92.31  93.39  92.84  89.26 to 96.10
-negations (cue only)                        257       260     255  98.08  99.22  98.65  97.50 to 99.62
+negations                                   259       262     242  92.37  93.44  92.90  89.30 to 96.12
+negations (cue only)                        259       262     257  98.09  99.23  98.66  97.52 to 99.62
 passive                                     109       111      87  78.38  79.82  79.09  71.72 to 85.96
 passive (same boundary)                      97        97      87  89.69  89.69  89.69  84.62 to 93.88
 root_adverbials                             518       509     417  81.93  80.50  81.21  77.73 to 84.28
@@ -176,7 +176,7 @@ root                                       2077      1816    1559  85.85  75.06 
 vocative                                     21        22       5  22.73  23.81  23.26  6.67 to 40.82  few
 xcomp                                       353       362     283  78.18  80.17  79.16  74.97 to 82.61
 
-## matra's rule for modals against the annotators' tag MD
+## matra's rule for modals against the tag MD
 
 field                                      gold predicted matched      P      R     F1  95% interval
 modals on the human parse                   400       400     400 100.00 100.00 100.00  100.00 to 100.00
@@ -196,14 +196,14 @@ XPOS                                      25096     25075   23272  92.81  92.73 
 
 ## Document numbers, the predicted value less the human one
 
-field                        documents one side human mean   equal %      mean mean size 90% under  95% interval of the mean size
-total_words                        316        0    69.5886     78.48   -0.0506    0.4051    1.0000  0.2658 to 0.6551
-total_sentences                    316        0     6.5728     62.03   -0.8259    0.9272    2.0000  0.6392 to 1.2532
-mean_sentence_length               316        0    10.4263     53.16    1.2143    1.5274    4.2917  1.1966 to 1.8860
-sentence_length_std                274        9     7.0592     48.54    0.2990    1.0256    3.2198  0.7536 to 1.3428
-vocabulary_ttr                     316        0     0.7923     65.51    0.0020    0.0061    0.0196  0.0046 to 0.0077
-nominalization_ratio               316        0     0.0127     84.49   -0.0003    0.0008    0.0002  0.0003 to 0.0018
-passive_ratio                      316        0     0.0456     84.81    0.0044    0.0143    0.0298  0.0088 to 0.0207
-paragraph readability_grade        278        1     6.4885    100.00    0.0000    0.0000    0.0000  0.0000 to 0.0000
-paragraph lexical_density          316        0     0.5640    100.00    0.0000    0.0000    0.0000  0.0000 to 0.0000
-paragraph compression_ratio         96        1     0.5541    100.00    0.0000    0.0000    0.0000  0.0000 to 0.0000
+field                  documents one side human mean     mean mean size  95% interval of the mean size
+total_words                  316        0    69.5886  -0.0506    0.4051  0.2658 to 0.6551
+total_sentences              316        0     6.5728  -0.8259    0.9272  0.6392 to 1.2532
+mean_sentence_length         316        0    10.4263   1.2143    1.5274  1.1966 to 1.8860
+sentence_length_std          274        9     7.0592   0.2990    1.0256  0.7536 to 1.3428
+vocabulary_ttr               316        0     0.7923   0.0020    0.0061  0.0046 to 0.0077
+nominalization_ratio         316        0     0.0127  -0.0003    0.0008  0.0003 to 0.0018
+passive_ratio                316        0     0.0456   0.0044    0.0143  0.0088 to 0.0207
+readability_grade            278        1     6.4885   0.0000    0.0000  0.0000 to 0.0000
+lexical_density              316        0     0.5640   0.0000    0.0000  0.0000 to 0.0000
+compression_ratio             96        1     0.5541   0.0000    0.0000  0.0000 to 0.0000
