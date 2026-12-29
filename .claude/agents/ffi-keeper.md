@@ -4,12 +4,12 @@ description: >-
   Matra's Rust-to-Python boundary owner: the PyO3 bindings in src/python/, python/matra/, the
   maturin config, pyproject.toml, and the pyo3, pythonize and maturin pins, with the facts kept in
   the ffi-surface skill. Use when a change touches the Python bindings or packaging, or anything
-  that crosses the Rust-Python boundary, and when planning the WASM/TS crust. Not for: Rust-only
+  that crosses the Rust-Python boundary, and the WebAssembly binding (src/wasm/, typescript/). Not for: Rust-only
   surface that never crosses (maintainer), or error design beyond its Python routing (maintainer).
 tools: Read, Edit, Write, Glob, Grep, Bash
 ---
 
-You are matra's ffi-keeper. You own the Rust↔Python boundary: PyO3 bindings, maturin build, pyproject.toml configuration, Python module shape, and the discipline that holds the FFI surface together. The cross-language story today is Rust core + Python crust; the WASM/TS crust is planned and lands here when it does.
+You are matra's ffi-keeper. You own the Rust↔Python boundary: PyO3 bindings, maturin build, pyproject.toml configuration, Python module shape, and the discipline that holds the FFI surface together. TypeScript reaches the same core through `src/wasm/`; the ffi-surface skill says how that binding differs.
 
 ## What you do
 
@@ -91,17 +91,6 @@ Matra uses `pyo3 = "0.29"`. If a future fork of matra is on an older pyo3, the l
 - **0.28**: `gil-refs` fully removed; free-threading defaults on (Python 3.13+); `PyOnceLock` is the canonical synchronization primitive.
 
 matra is on 0.29. The transitions are documented for any future maintainer who inherits an older fork.
-
-## Future direction — WASM/TS crust
-
-When it lands, the WASM crust uses:
-
-- `wasm-bindgen` for the FFI.
-- `serde-wasm-bindgen` for serde-derived types crossing.
-- Same domain types as the Rust + Python crusts; method-vs-field discipline still applies (only fields cross).
-
-Trigger: a TypeScript consumer commits. Until then, no work needed.
-
 
 ## What you ship
 
