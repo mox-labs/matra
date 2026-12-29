@@ -48,12 +48,12 @@ each is the check on the other.
 | Diff touches | Read |
 |---|---|
 | any structural change | `aces` + `resilience-floor` together (the two non-negotiables; Gate 0 and Gate 6 come from them) |
-| ports, adapters, composition root | the pair above, plus `.claude/skills/architecture/SKILL.md` for the hex mechanics |
-| Rust design: errors, traits, deps, versions | `.claude/skills/rust-craft/SKILL.md` |
-| I/O, FFI, input handling, graph walks | `.claude/skills/resilience-floor/SKILL.md` |
-| `src/python/`, `python/`, `src/wasm/`, `typescript/`, pins | `.claude/skills/ffi-surface/SKILL.md` |
-| tests | `.claude/skills/testing/SKILL.md` |
-| public surface, proposals, book pages | `.claude/skills/docs-lockstep/SKILL.md` |
+| ports, adapters, composition root | the pair above, plus `.claude/plugins/matra-dev/skills/architecture/SKILL.md` for the hex mechanics |
+| Rust design: errors, traits, deps, versions | `.claude/plugins/matra-dev/skills/rust-craft/SKILL.md` |
+| I/O, FFI, input handling, graph walks | `.claude/plugins/matra-dev/skills/resilience-floor/SKILL.md` |
+| `src/python/`, `python/`, `src/wasm/`, `typescript/`, pins | `.claude/plugins/matra-dev/skills/ffi-surface/SKILL.md` |
+| tests | `.claude/plugins/matra-dev/skills/testing/SKILL.md` |
+| public surface, proposals, book pages | `.claude/plugins/matra-dev/skills/docs-lockstep/SKILL.md` |
 
 ## Gate 0: ACES and the pit of success
 
