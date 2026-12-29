@@ -1,10 +1,11 @@
 {
   "name": "matra-dev",
-  "description": "The harness for working on matra itself: the agents, the skills and the formatter hook. To use matra rather than change it, take the matra plugin at the repository root.",
+  "description": "The harness for working on matra itself: the agents, the skills, the formatter hook and the list of open work. To use matra rather than change it, take the matra plugin at the repository root.",
   "author": {
     "name": "mox labs",
     "url": "https://github.com/mox-labs"
   },
   "repository": "https://github.com/mox-labs/matra",
-  "license": "MIT"
+  "license": "MIT",
+  "types": "./types/index.d.ts"
 }
