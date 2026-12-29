@@ -60,6 +60,7 @@ those by hand.
 
 ### Fixed
 
+- Markdown keeps the paragraph after an indented code block when a lone carriage return separates them (#240).
 - Markdown with a link reference definition between a task list marker alone on its line and the text below it (`- [ ]`, then `[a]: url`, then text) failed with `parse_failed` and `block_span_order`: the marker and the text were one block, and the definition lay inside it. The marker is now an empty list item of its own there, as it is before a heading. A second definition of the same label in that place was dropped without a trace, and is now in `skipped`.
 - A second link reference definition of the same label, indented four columns or more under another, was read by nothing and missing from `skipped`. It is now recorded.
 - A parser that returned a token with an empty form put an empty span in the `Document`. The form is now refused with `token_form_mismatch`, and `Span::of_form` places none.
@@ -74,7 +75,6 @@ those by hand.
 - The documentation of `MIN_READABILITY_WORDS` and `MIN_COMPRESSION_WORDS` said the words are counted by whitespace. Both gates read `word_count`, the parse's tokens that are not punctuation, as the methodology reference says. `MAX_INPUT_BYTES` gave its reason as about 1 GiB resident at the cap, a figure with no recorded measurement; it now states the one measurement taken, about 2.7 GB through the command line on one machine. No value or behaviour changes.
 - The figures measured from the errors page, the command line and Rust guides, and the domain types and methodology references were measured again after those pages changed, by the recipe that first reproduced every old value from the old pages. On the errors page RAKE now lists 594 phrases where it listed 589, the first at 12.125 (was 12.135) and `error` at 1.458 (was 1.468) and 309th where it was 306th, with 231 at the floor (was 229), and YAKE's first phrase, `move copy`, scores 2385.206 (was 2257.447 in 0.3.0). The three pair scores in the semantic clusters guide (0.8281, 0.5800, 0.6121), its 141-word floor and its 54-word window are unchanged, and so is the RAKE length example from the methodology page (5.667 over 5.200).
 - The documentation of `Span::of_form`, the `NlpProvider` contract, and the domain types and errors references said whitespace inside a form matches any run of whitespace in the text. It matches any non-empty run, as the engine has always checked: a form with a space does not match a text with none.
-- Markdown text after an indented code block and a line starting with a bare carriage return (`\r` with no `\n` after it) was in no paragraph and no skipped span. The markdown reader now ends a line at a bare carriage return everywhere, as CommonMark does, so that text is read; a line after a bare carriage return inside code, which was taken as more of the same line, is now read as a line of its own. Input without a bare carriage return reads as before (#240).
 
 ## [0.3.0] - 2026-11-06
 

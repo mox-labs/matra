@@ -1390,6 +1390,25 @@ mod tests {
         Engine::with_parser(EmptyNlp)
     }
 
+    #[test]
+    fn bare_cr_after_indented_code_keeps_the_following_paragraph() {
+        let engine = accounting_engine();
+        for (input, source, text) in [
+            ("\tw\n\rx y", "x y", "x y"),
+            ("    code\r\n\ré\r\nnext", "é\r\nnext", "é\nnext"),
+        ] {
+            let doc = engine
+                .annotate(Input::text(input, Format::Markdown))
+                .unwrap();
+            accounting(input, &doc).unwrap();
+            let mut paragraphs = doc.paragraphs();
+            let p = paragraphs.next().unwrap();
+            assert_eq!(&input[p.span.byte_start..p.span.byte_end], source);
+            assert_eq!(p.text, text);
+            assert!(paragraphs.next().is_none());
+        }
+    }
+
     /// L8 over every conformance fixture, in the format it names.
     #[test]
     fn law_l8_holds_over_every_conformance_fixture() {
