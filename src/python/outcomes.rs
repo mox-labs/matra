@@ -15,6 +15,17 @@ use super::embed::PyEmbedder;
 use super::errors::{MatraError, invalid_input};
 use super::to_py;
 
+/// `method=` naming no method: the refusal, with the names that work.
+fn method_unknown(outcome: &str, name: &str, known: &[&str]) -> PyErr {
+    invalid_input(
+        "method_unknown",
+        format!(
+            "unknown {outcome} method `{name}`; expected one of {}",
+            known.join(", ")
+        ),
+    )
+}
+
 /// The `n` sentences that best represent `doc`, in document order:
 /// `summarize`, or `summarize_with` when a method is named. The default
 /// `n` is the command line's (`summary.n` in `config/default.toml`).
@@ -30,13 +41,10 @@ pub fn summarize<'py>(
     let doc = doc.get().inner();
     let summary = match method {
         None => crate::summarize(doc, n),
-        Some("tfidf") => crate::summarize_with(doc, n, SummaryMethod::TfIdf),
-        Some("textrank") => crate::summarize_with(doc, n, SummaryMethod::TextRank),
-        Some(other) => {
-            return Err(invalid_input(
-                "method_unknown",
-                format!("unknown summary method `{other}`; expected tfidf or textrank"),
-            ));
+        Some(name) => {
+            let method = SummaryMethod::named(name)
+                .ok_or_else(|| method_unknown("summary", name, &SummaryMethod::names()))?;
+            crate::summarize_with(doc, n, method)
         }
     }
     .map_err(MatraError)?;
@@ -60,13 +68,10 @@ pub fn keyphrases<'py>(
     let doc = doc.get().inner();
     let found = match method {
         None => crate::keyphrases(doc, n),
-        Some("rake") => crate::keyphrases_with(doc, n, KeyphraseMethod::Rake),
-        Some("yake") => crate::keyphrases_with(doc, n, KeyphraseMethod::Yake),
-        Some(other) => {
-            return Err(invalid_input(
-                "method_unknown",
-                format!("unknown keyphrase method `{other}`; expected rake or yake"),
-            ));
+        Some(name) => {
+            let method = KeyphraseMethod::named(name)
+                .ok_or_else(|| method_unknown("keyphrase", name, &KeyphraseMethod::names()))?;
+            crate::keyphrases_with(doc, n, method)
         }
     }
     .map_err(MatraError)?;

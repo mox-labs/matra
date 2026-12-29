@@ -19,6 +19,7 @@
 //! - [`errors`]: one exception class per error kind.
 //! - [`cli`]: `cli_main`, the command line's Python launcher.
 //! - [`add_limits`]: `domain::limits`, the values `matra.limits` reads.
+//! - [`add_names`]: the format and method names the type unions are held to.
 
 mod cli;
 mod document;
@@ -28,6 +29,9 @@ mod errors;
 mod outcomes;
 
 use pyo3::prelude::*;
+
+use crate::domain::Format;
+use crate::{KeyphraseMethod, SummaryMethod};
 
 /// A serde value as the Python value pythonize builds: dicts, lists,
 /// strings, numbers, `None`.
@@ -49,7 +53,20 @@ pub fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(pyo3::wrap_pyfunction!(outcomes::clusters, m)?)?;
     m.add_function(pyo3::wrap_pyfunction!(cli::cli_main, m)?)?;
     add_limits(m)?;
+    add_names(m)?;
     Ok(())
+}
+
+/// The names the core gives its formats and methods, for the Python tests
+/// to compare the unions in `python/matra/_types.py` with (`FormatName`,
+/// `SummaryMethodName` and `KeyphraseMethodName`). Set as attributes
+/// rather than added, so they stay out of the module's `__all__`: a
+/// caller reads the unions.
+fn add_names(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    let formats: Vec<&str> = Format::KNOWN.iter().map(Format::name).collect();
+    m.setattr("_FORMAT_NAMES", formats)?;
+    m.setattr("_SUMMARY_METHOD_NAMES", SummaryMethod::names())?;
+    m.setattr("_KEYPHRASE_METHOD_NAMES", KeyphraseMethod::names())
 }
 
 /// Every constant in [`crate::domain::limits`], as a module attribute of

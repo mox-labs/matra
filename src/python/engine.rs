@@ -93,7 +93,7 @@ impl PyEngine {
                 named(&given)
             )));
         }
-        let format = format.as_deref().map(format_of).transpose()?;
+        let format = format.map(Format::named);
         let input = if let Some(text) = text {
             crate::Input::text(text, format.unwrap_or(Format::PlainText))
         } else if let Some(bytes) = bytes {
@@ -149,11 +149,7 @@ impl PyEngine {
                          pass it to analyze(), or wrap it in a list",
                     ));
                 }
-                let format = format
-                    .as_deref()
-                    .map(format_of)
-                    .transpose()?
-                    .unwrap_or(Format::PlainText);
+                let format = format.map_or(Format::PlainText, Format::named);
                 Pending::Texts {
                     iter: texts.try_iter()?.unbind(),
                     format,
@@ -226,25 +222,6 @@ impl DocumentStream {
             None => Ok(None),
         }
     }
-}
-
-/// A format name in the vocabulary every surface shares (`FormatName` in
-/// `matra.types`), read by the same serde form the JSON writes, so the
-/// two cannot spell one differently. A name matra has no variant for is
-/// refused: it would read as `Format::Other`, which only a reader a Rust
-/// caller registers reads, and Python registers none.
-fn format_of(name: &str) -> PyResult<Format> {
-    let format: Format = serde_json::from_value(serde_json::Value::String(name.to_string()))
-        .map_err(|e| invalid_input("format_unknown", format!("format: {e}")))?;
-    if let Format::Other(other) = &format {
-        return Err(invalid_input(
-            "format_unknown",
-            format!(
-                "format: unknown format {other:?}, expected one of `markdown`, `plain_text`, `blocks`, `pdf`, `docx`"
-            ),
-        ));
-    }
-    Ok(format)
 }
 
 /// Block input from Python data: the list of heading and paragraph dicts

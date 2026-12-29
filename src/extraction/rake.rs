@@ -38,7 +38,7 @@ pub(super) fn keyphrases(sentences: &[&Sentence], n: usize) -> Result<Vec<Keyphr
         return Err(Error::InputTooLarge {
             limit: MAX_TOKENS,
             actual: total_tokens,
-            what: "rake",
+            what: super::KeyphraseMethod::Rake.name(),
         });
     }
 
