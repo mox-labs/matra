@@ -1,6 +1,7 @@
 //! Markdown reader. CommonMark, read by pulldown-cmark, whose offset
 //! iterator gives every event the byte range of the source it came from.
 
+use std::borrow::Cow;
 use std::ops::Range;
 
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
@@ -52,7 +53,23 @@ fn options() -> Options {
         | Options::ENABLE_PLUSES_DELIMITED_METADATA_BLOCKS
 }
 
+/// CommonMark treats a lone CR as a line ending. pulldown-cmark scans
+/// indented code up to the next LF, which can swallow the paragraph
+/// after a CR. Replace only lone CRs so every byte offset still refers
+/// to the original input and a CRLF stays one line ending.
+fn normalize_lone_cr(input: &str) -> Cow<'_, str> {
+    let mut text = Cow::Borrowed(input);
+    for (i, _) in input.match_indices('\r') {
+        if !input[i + 1..].starts_with('\n') {
+            text.to_mut().replace_range(i..i + 1, "\n");
+        }
+    }
+    text
+}
+
 fn read(input: &str) -> Read {
+    let text = normalize_lone_cr(input);
+    let input = text.as_ref();
     let mut events = Parser::new_ext(input, options()).into_offset_iter();
     let mut reader = Reader::new(input);
     for (event, range) in events.by_ref() {
