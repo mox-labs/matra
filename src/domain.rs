@@ -2298,6 +2298,38 @@ pub enum Format {
     Other(String),
 }
 
+/// The names of [`Format`]'s variants: `KNOWN` and `name`, from one list.
+/// `name` matches with no wildcard, so a variant added to the enum does
+/// not compile until it has a name here, and the same entry puts it in
+/// `KNOWN`, where [`Format::named`] finds it. The Python tests hold the
+/// `FormatName` union in `python/matra/_types.py` to this list.
+macro_rules! format_names {
+    ($($variant:ident => $name:literal),+ $(,)?) => {
+        impl Format {
+            /// Every format matra has a variant for: all but
+            /// [`Format::Other`].
+            pub(crate) const KNOWN: &'static [Format] = &[$(Format::$variant),+];
+
+            /// The format's name in the shared vocabulary, as it
+            /// serializes: the inverse of [`Format::named`].
+            pub fn name(&self) -> &str {
+                match self {
+                    $(Format::$variant => $name,)+
+                    Format::Other(name) => name,
+                }
+            }
+        }
+    };
+}
+
+format_names! {
+    Markdown => "markdown",
+    PlainText => "plain_text",
+    Blocks => "blocks",
+    Pdf => "pdf",
+    Docx => "docx",
+}
+
 impl Format {
     /// The format a name in the shared vocabulary names: the variant
     /// matra has for it (`"markdown"` is [`Format::Markdown`]), or
@@ -2313,30 +2345,6 @@ impl Format {
         match Format::KNOWN.iter().find(|known| known.name() == name) {
             Some(known) => known.clone(),
             None => Format::Other(name),
-        }
-    }
-
-    /// Every format matra has a variant for: all but [`Format::Other`]. A
-    /// variant given a name below needs its place here too, which is what
-    /// [`Format::named`] finds it by.
-    pub(crate) const KNOWN: &'static [Format] = &[
-        Format::Markdown,
-        Format::PlainText,
-        Format::Blocks,
-        Format::Pdf,
-        Format::Docx,
-    ];
-
-    /// The format's name in the shared vocabulary, as it serializes: the
-    /// inverse of [`Format::named`].
-    pub fn name(&self) -> &str {
-        match self {
-            Format::Markdown => "markdown",
-            Format::PlainText => "plain_text",
-            Format::Blocks => "blocks",
-            Format::Pdf => "pdf",
-            Format::Docx => "docx",
-            Format::Other(name) => name,
         }
     }
 

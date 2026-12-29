@@ -265,8 +265,8 @@ class Engine:
             TypeError: not exactly one of `dir` and `texts`, `texts` is a
                 `str`, or `format` with `dir`.
             IoError: `dir` does not exist or cannot be listed.
-            InvalidInputError: `dir` is not a directory, or an unknown
-                `format`.
+            InvalidInputError: `dir` is not a directory.
+            UnsupportedFormatError: a `format` no reader ships for.
         """
         ...
 

@@ -150,6 +150,9 @@ impl PyEngine {
                     ));
                 }
                 let format = format.map_or(Format::PlainText, Format::named);
+                // One name for every text, so a name with no reader is
+                // the call's failure rather than each text's.
+                crate::Engine::check_shipped(&format).map_err(MatraError)?;
                 Pending::Texts {
                     iter: texts.try_iter()?.unbind(),
                     format,
