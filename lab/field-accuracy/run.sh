@@ -2,8 +2,11 @@
 # Score every field matra returns against the human annotation of the UD
 # English EWT 2.5 test set. See README.md beside this file.
 #
-#   lab/field-accuracy/run.sh                  the shipped parser; writes results.txt
-#   lab/field-accuracy/run.sh PARSE.conllu     another parse of the same text; prints
+#   lab/field-accuracy/run.sh
+#       the shipped parser; writes results.txt
+#   lab/field-accuracy/run.sh PARSE.conllu [BASELINE.conllu]
+#       another parse of the same text; prints how it differs from the
+#       baseline (the shipped parser unless named), then its own scores
 #
 # Needs what lab/parser-accuracy/run.sh needs, and uses its downloads. Stops
 # if the counts differ from the CoNLL 2018 scorer's.
@@ -14,15 +17,18 @@ root=$(cd "$here/../.." && pwd)
 . "$root/lab/parser-accuracy/fetch.sh"
 out=${cache%/*}/field-accuracy
 mkdir -p "$out"
-parse=${1:-$out/shipped.conllu}
-case $parse in /*) ;; *) parse=$PWD/$parse ;; esac
+absolute() { case $1 in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
+parse=$(absolute "${1:-$out/shipped.conllu}")
+baseline=$(absolute "${2:-$out/shipped.conllu}")
 
 cd "$root"
 cargo build -q --release --example field_accuracy --example parse_to_conllu
 bin=${CARGO_TARGET_DIR:-target}/release/examples
 
+if [ $# -lt 2 ]; then
+	"$bin/parse_to_conllu" plain "$text" "$out/shipped.conllu" >"$out/shipped.info"
+fi
 if [ $# -eq 0 ]; then
-	"$bin/parse_to_conllu" plain "$text" "$parse" >"$out/shipped.info"
 	"$bin/field_accuracy" "$text" "$gold" shipped >"$out/direct.txt"
 fi
 "$bin/field_accuracy" "$text" "$gold" "$parse" >"$out/report.txt"
@@ -62,5 +68,8 @@ if [ $# -eq 0 ]; then
 	report >"$here/results.txt"
 	echo "run.sh: wrote $here/results.txt"
 else
+	echo "# The candidate less the baseline, $(sha256 "$baseline")"
+	"$bin/field_accuracy" "$text" "$gold" "$parse" "$baseline"
+	echo
 	report "$parse"
 fi

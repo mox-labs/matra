@@ -8,15 +8,17 @@
 //!
 //! `TEXT` holds one document per paragraph. `PREDICTED` is a CoNLL-U file
 //! over the same text, or the word `shipped` for `Engine::new`'s parser.
+//! With a `BASELINE`, given the same way, it prints how `PREDICTED` differs
+//! from it instead.
 //!
-//!   cargo run --release --example field_accuracy -- TEXT GOLD.conllu PREDICTED
+//!   cargo run --release --example field_accuracy -- TEXT GOLD.conllu PREDICTED [BASELINE]
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::error::Error;
 use std::fs;
 
-use matra::domain::{self, Document, Format, HearstSpan, Identity, Sentence, Span, Token};
+use matra::domain::{self, Document, Format, Identity, Sentence, Span, Token};
 use matra::nlp::NlpProvider;
 use matra::{Engine, Input};
 
@@ -27,17 +29,24 @@ const SEED: u64 = 20261229;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [text, gold, predicted] = args.as_slice() else {
-        return Err("usage: field_accuracy TEXT GOLD.conllu PREDICTED.conllu|shipped".into());
+    let (text, gold, parses) = match args.as_slice() {
+        [text, gold, parses @ ..] if matches!(parses.len(), 1 | 2) => (text, gold, parses),
+        _ => return Err("usage: field_accuracy TEXT GOLD PREDICTED [BASELINE]".into()),
     };
     let text = fs::read_to_string(text)?;
     let gold = replay(&text, &fs::read_to_string(gold)?)?;
-    let predicted = if predicted == "shipped" {
-        analyze(&Engine::new()?, &text)?
-    } else {
-        replay(&text, &fs::read_to_string(predicted)?)?
+    let audit = |parse: &String| -> Result<Audit, Box<dyn Error>> {
+        let documents = match parse.as_str() {
+            "shipped" => analyze(&Engine::new()?, &text)?,
+            path => replay(&text, &fs::read_to_string(path)?)?,
+        };
+        Ok(Audit::new(&gold, &documents))
     };
-    print!("{}", Audit::new(&gold, &predicted).report());
+    let predicted = audit(&parses[0])?;
+    match parses.get(1) {
+        Some(baseline) => print!("{}", predicted.against(&audit(baseline)?)),
+        None => print!("{}", predicted.report()),
+    }
     Ok(())
 }
 
@@ -77,50 +86,34 @@ fn token(line: &str) -> Result<Option<Token>, String> {
     // A multiword range (`1-2`) fails here: its words have no place of their own.
     let number = |s: &str| s.parse().map_err(|_| format!("{s:?} in {line:?}"));
     let or_empty = |s: &str| if s == "_" { "" } else { s }.to_string();
-    let lemma = if form == "_" {
-        lemma.to_string()
-    } else {
-        or_empty(lemma)
-    };
-    let token = Token::builder(
-        number(id)?,
-        form.into(),
-        lemma,
-        or_empty(pos),
-        number(head)?,
-        or_empty(dep),
-    )
-    .xpos(or_empty(xpos))
-    .feats(or_empty(feats))
-    .misc(or_empty(misc))
-    .is_punct(pos == "PUNCT")
-    .build();
+    let (id, head, lemma) = (number(id)?, number(head)?, or_empty(lemma));
+    let token = Token::builder(id, form.into(), lemma, or_empty(pos), head, or_empty(dep))
+        .xpos(or_empty(xpos))
+        .feats(or_empty(feats))
+        .misc(or_empty(misc))
+        .is_punct(pos == "PUNCT")
+        .build();
     Ok(Some(token))
 }
 
 impl NlpProvider for Replay {
     fn parse(&self, text: &str) -> domain::Result<Vec<Vec<Token>>> {
-        let fail = |cause: String| domain::Error::ParseFailed {
-            reason: None,
-            cause,
+        let fail = |what: String, at: usize| {
+            let cause = format!("{what} {:?}", &text[at..]);
+            domain::Error::ParseFailed {
+                reason: None,
+                cause,
+            }
         };
         let mut sentences = Vec::new();
         let mut cursor = 0;
         while !text[cursor..].trim().is_empty() {
-            let mut tokens = self.0.borrow_mut().pop_front().ok_or_else(|| {
-                fail(format!(
-                    "the CoNLL-U file ends before {:?}",
-                    &text[cursor..]
-                ))
-            })?;
+            let next = self.0.borrow_mut().pop_front();
+            let mut tokens = next.ok_or_else(|| fail("the file ends before".into(), cursor))?;
             for token in &mut tokens {
-                token.span = Span::of_form(text, cursor, &token.text).ok_or_else(|| {
-                    fail(format!(
-                        "{:?} does not start {:?}",
-                        token.text,
-                        &text[cursor..]
-                    ))
-                })?;
+                let span = Span::of_form(text, cursor, &token.text);
+                token.span =
+                    span.ok_or_else(|| fail(format!("{:?} does not start", token.text), cursor))?;
                 cursor = token.span.byte_end;
             }
             sentences.push(tokens);
@@ -170,10 +163,7 @@ const GROUPS: [(Group, &str); 7] = [
     (Group::Feature, "token.features, by name"),
     (Group::Relation, "token.dep, by relation"),
     (Group::Arc, "token.head and token.dep together, by relation"),
-    (
-        Group::Rule,
-        "matra's rule for modals against the annotators' tag MD",
-    ),
+    (Group::Rule, "matra's rule for modals against the tag MD"),
     (Group::Scorer, "By the CoNLL 2018 scorer's definitions"),
 ];
 
@@ -183,6 +173,9 @@ const UNIVERSAL: [&str; 21] = [
     "Case", "Definite", "Degree", "VerbForm", "Mood", "Tense", "Aspect", "Voice", "Evident",
     "Polarity", "Person", "Polite",
 ];
+
+/// Marks a row that counts only the sentences both sides have.
+const SAME_BOUNDARY: &str = " (same boundary)";
 
 type Key = (Group, String);
 
@@ -205,10 +198,8 @@ fn facts(document: &Document, shared: &HashSet<String>) -> Facts {
 }
 
 fn add(facts: &mut Facts, group: Group, field: &str, fact: String) {
-    facts
-        .entry((group, field.to_string()))
-        .or_default()
-        .push(fact);
+    let key = (group, field.to_string());
+    facts.entry(key).or_default().push(fact);
 }
 
 /// The place of token `id`, or `root` for the head of the root.
@@ -265,77 +256,63 @@ fn sentence_facts(s: &Sentence, shared: &HashSet<String>, facts: &mut Facts) {
 
     say("span", here.clone());
     for n in &s.negations {
-        let cue = at(n.cue_id);
-        say(
-            "negations",
-            format!("{cue} {} {}", n.cue_lemma, at(n.head_id)),
-        );
+        let (cue, head) = (at(n.cue_id), at(n.head_id));
+        say("negations", format!("{cue} {} {head}", n.cue_lemma));
         say("negations (cue only)", cue);
     }
     for m in &s.modals {
-        let aux = at(m.aux_id);
-        say("modals", format!("{aux} {} {}", m.aux_lemma, at(m.head_id)));
+        let (aux, head) = (at(m.aux_id), at(m.head_id));
+        say("modals", format!("{aux} {} {head}", m.aux_lemma));
         say("modals (auxiliary only)", aux);
     }
     for c in &s.clausal_complements {
         let arc = format!("{} {} {}", at(c.verb_id), c.verb_lemma, at(c.ccomp_id));
         let subject = c.subject_id.map(at);
         let record = format!("{arc} {subject:?} {:?}", c.subject_lemma);
-        let kind = if subject.is_some() { "with" } else { "without" };
-        say(
-            &format!("clausal_complements ({kind} subject)"),
-            record.clone(),
-        );
+        let kind = match subject {
+            Some(_) => "clausal_complements (with subject)",
+            None => "clausal_complements (without subject)",
+        };
+        say(kind, record.clone());
         say("clausal_complements", record);
         say("clausal_complements (subject ignored)", arc);
     }
     for a in &s.root_adverbials {
-        say(
-            "root_adverbials",
-            format!("{} {}", at(a.adv_id), a.adv_lemma),
-        );
+        let adverb = at(a.adv_id);
+        say("root_adverbials", format!("{adverb} {}", a.adv_lemma));
     }
     for h in &s.hearst_pairs {
-        let heads = format!(
-            "{:?} {} {}",
-            h.pattern,
-            at(h.hypernym.head_id),
-            at(h.hyponym.head_id)
-        );
-        let whole =
-            |x: &HearstSpan| format!("{} {} {}", at(x.first_id), at(x.last_id), x.head_lemma);
-        say(
-            "hearst_pairs",
-            format!("{heads} {} {}", whole(&h.hypernym), whole(&h.hyponym)),
-        );
+        let [general, specific] = [&h.hypernym, &h.hyponym]
+            .map(|x| (at(x.head_id), at(x.first_id), at(x.last_id), &x.head_lemma));
+        let heads = format!("{:?} {} {}", h.pattern, general.0, specific.0);
         say("hearst_pairs (pattern and heads)", heads);
+        let whole = format!("{:?} {general:?} {specific:?}", h.pattern);
+        say("hearst_pairs", whole);
     }
     if let Some(m) = &s.root_mood {
         say("root_mood", format!("{} {}", at(m.root_id), m.mood));
     }
     // Facts about the sentence itself: only an equal boundary can match.
-    let depth = format!("{here} {:?}", s.tree_depth);
-    let words = format!("{here} {}", s.word_count);
-    if shared.contains(&here) {
-        say("tree_depth (same boundary)", depth.clone());
-        say("word_count (same boundary)", words.clone());
-        if s.passive {
-            say("passive (same boundary)", here.clone());
+    for (field, value) in [
+        ("tree_depth", Some(format!("{:?}", s.tree_depth))),
+        ("word_count", Some(s.word_count.to_string())),
+        ("passive", s.passive.then(String::new)),
+    ] {
+        let Some(value) = value else { continue };
+        let fact = format!("{here} {value}");
+        if shared.contains(&here) {
+            say(&format!("{field}{SAME_BOUNDARY}"), fact.clone());
         }
-    }
-    say("tree_depth", depth);
-    say("word_count", words);
-    if s.passive {
-        say("passive", here.clone());
+        say(field, fact);
     }
     add(facts, Group::Scorer, "Sentences", here);
 }
 
 /// The numbers matra reports that no single place in the text carries.
-fn numbers(document: &Document) -> Vec<(&'static str, Option<f64>)> {
+fn numbers(document: &Document) -> [(&'static str, Option<f64>); 10] {
     let m = &document.metrics;
     let p = document.paragraphs().next().map(|p| &p.metrics);
-    vec![
+    [
         ("total_words", Some(m.total_words as f64)),
         ("total_sentences", Some(m.total_sentences as f64)),
         ("mean_sentence_length", m.mean_sentence_length),
@@ -343,30 +320,17 @@ fn numbers(document: &Document) -> Vec<(&'static str, Option<f64>)> {
         ("vocabulary_ttr", m.vocabulary_ttr),
         ("nominalization_ratio", m.nominalization_ratio),
         ("passive_ratio", m.passive_ratio),
-        (
-            "paragraph readability_grade",
-            p.and_then(|p| p.readability_grade),
-        ),
-        (
-            "paragraph lexical_density",
-            p.and_then(|p| p.lexical_density),
-        ),
-        (
-            "paragraph compression_ratio",
-            p.and_then(|p| p.compression_ratio),
-        ),
+        ("readability_grade", p.and_then(|p| p.readability_grade)),
+        ("lexical_density", p.and_then(|p| p.lexical_density)),
+        ("compression_ratio", p.and_then(|p| p.compression_ratio)),
     ]
 }
 
 // --- Counting ------------------------------------------------------------
 
-/// Facts in the human annotation, in the predicted one, and in both.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-struct Counts {
-    gold: usize,
-    predicted: usize,
-    matched: usize,
-}
+/// How many facts the human annotation states, the prediction states, and
+/// both state.
+type Counts = [usize; 3];
 
 fn count(gold: &[String], predicted: &[String]) -> Counts {
     let mut unmatched: HashMap<&str, usize> = HashMap::new();
@@ -380,18 +344,14 @@ fn count(gold: &[String], predicted: &[String]) -> Counts {
             matched += 1;
         }
     }
-    Counts {
-        gold: gold.len(),
-        predicted: predicted.len(),
-        matched,
-    }
+    [gold.len(), predicted.len(), matched]
 }
 
 /// One document's number: the human value and the predicted one.
 type Pair = (Option<f64>, Option<f64>);
 
-/// The comparison, every count kept per document so documents can be
-/// resampled.
+/// One parse against the human one, every count kept per document so
+/// documents can be resampled.
 struct Audit {
     documents: usize,
     fields: BTreeMap<Key, Vec<Counts>>,
@@ -402,52 +362,42 @@ struct Audit {
 impl Audit {
     fn new(gold: &[Document], predicted: &[Document]) -> Self {
         assert_eq!(gold.len(), predicted.len(), "both sides read the same text");
+        let documents = gold.len();
         let mut fields: BTreeMap<Key, Vec<Counts>> = BTreeMap::new();
-        let mut all_numbers: Vec<(&str, Vec<Pair>)> = Vec::new();
         for (i, (g, p)) in gold.iter().zip(predicted).enumerate() {
             let places =
-                |d: &Document| d.sentences().map(|s| place(s.span)).collect::<HashSet<_>>();
+                |d: &Document| -> HashSet<_> { d.sentences().map(|s| place(s.span)).collect() };
             let shared = &places(g) & &places(p);
             let (mut g_facts, mut p_facts) = (facts(g, &shared), facts(p, &shared));
 
+            // The rule check: the tag MD stands as the human side, and the
+            // modals matra finds, on either parse, as the predicted one.
             let tagged = g.tokens().filter(|t| t.xpos == "MD").map(|t| place(t.span));
             let tagged: Vec<String> = tagged.collect();
             let found = (Group::Sentence, "modals (auxiliary only)".to_string());
-            for (name, side) in [
-                ("on the human parse", &g_facts),
-                ("on the predicted parse", &p_facts),
-            ] {
-                let modals = side.get(&found).cloned().unwrap_or_default();
-                let key = (Group::Rule, format!("modals {name}"));
-                fields
-                    .entry(key)
-                    .or_insert_with(|| vec![Counts::default(); gold.len()])[i] =
-                    count(&tagged, &modals);
+            let modals = [&g_facts, &p_facts].map(|f| f.get(&found).cloned().unwrap_or_default());
+            for (parse, modals) in ["human", "predicted"].into_iter().zip(modals) {
+                let key = (Group::Rule, format!("modals on the {parse} parse"));
+                g_facts.insert(key.clone(), tagged.clone());
+                p_facts.insert(key, modals);
             }
 
-            for key in g_facts
-                .keys()
-                .chain(p_facts.keys())
-                .cloned()
-                .collect::<BTreeSet<_>>()
-            {
-                let (a, b) = (g_facts.remove(&key), p_facts.remove(&key));
-                fields
-                    .entry(key)
-                    .or_insert_with(|| vec![Counts::default(); gold.len()])[i] =
-                    count(&a.unwrap_or_default(), &b.unwrap_or_default());
-            }
-            for (n, ((name, a), (_, b))) in numbers(g).into_iter().zip(numbers(p)).enumerate() {
-                if i == 0 {
-                    all_numbers.push((name, Vec::new()));
-                }
-                all_numbers[n].1.push((a, b));
+            let keys: BTreeSet<_> = g_facts.keys().chain(p_facts.keys()).collect();
+            for key in keys {
+                let of = |facts: &Facts| facts.get(key).cloned().unwrap_or_default();
+                let new = || vec![[0; 3]; documents];
+                fields.entry(key.clone()).or_insert_with(new)[i] =
+                    count(&of(&g_facts), &of(&p_facts));
             }
         }
+        let [g, p] = [gold, predicted].map(|side| side.iter().map(numbers).collect::<Vec<_>>());
+        let pairs = |n: usize| g.iter().zip(&p).map(|(g, p)| (g[n].1, p[n].1)).collect();
+        let numbers = g.first().into_iter().flatten().enumerate();
+        let numbers = numbers.map(|(n, &(name, _))| (name, pairs(n))).collect();
         Self {
-            documents: gold.len(),
+            documents,
             fields,
-            numbers: all_numbers,
+            numbers,
         }
     }
 
@@ -460,89 +410,133 @@ impl Audit {
                 "field", "gold", "predicted", "matched", "P", "R", "F1"
             );
             for ((_, field), counts) in self.fields.iter().filter(|(key, _)| key.0 == group) {
-                let total = |of: fn(&Counts) -> usize| counts.iter().map(of).sum::<usize>();
-                let (g, p, m) = (
-                    total(|c| c.gold),
-                    total(|c| c.predicted),
-                    total(|c| c.matched),
-                );
-                let interval = interval(&draws, |draw| {
-                    let sum = |of: fn(&Counts) -> usize| draw.iter().map(|&d| of(&counts[d])).sum();
-                    percent(sum(|c| 2 * c.matched), sum(|c| c.gold + c.predicted))
-                });
+                let [g, p, m] = sum(counts, &all(counts.len()));
                 out += &format!(
                     "{field:<40} {g:>6} {p:>9} {m:>7} {:>6} {:>6} {:>6}  {}{}\n",
-                    show(percent(m, p)),
-                    show(percent(m, g)),
-                    show(percent(2 * m, g + p)),
-                    interval.map_or("-".to_string(), |(a, b)| format!("{a:.2} to {b:.2}")),
+                    show(percent(m, p), 2),
+                    show(percent(m, g), 2),
+                    show(percent(2 * m, g + p), 2),
+                    range(interval(&draws, |draw| f1(counts, draw)), 2),
                     if g < FEW { "  few" } else { "" }
                 );
             }
         }
         out += &format!(
-            "\n## Document numbers, the predicted value less the human one\n\n{:<28} {:>9} {:>8} {:>10} {:>9} {:>9} {:>9} {:>9}  95% interval of the mean size\n",
-            "field",
-            "documents",
-            "one side",
-            "human mean",
-            "equal %",
-            "mean",
-            "mean size",
-            "90% under"
+            "\n## Document numbers, the predicted value less the human one\n\n{:<22} {:>9} {:>8} {:>10} {:>8} {:>9}  95% interval of the mean size\n",
+            "field", "documents", "one side", "human mean", "mean", "mean size"
         );
         for (name, pairs) in &self.numbers {
-            let error = |&(a, b): &Pair| Some(b? - a?);
-            let errors: Vec<f64> = pairs.iter().filter_map(error).collect();
-            let mut sizes: Vec<f64> = errors.iter().map(|e| e.abs()).collect();
-            sizes.sort_by(f64::total_cmp);
-            let one_side = pairs
-                .iter()
-                .filter(|(a, b)| a.is_some() != b.is_some())
-                .count();
-            let human: Vec<f64> = pairs
-                .iter()
-                .filter(|x| error(x).is_some())
-                .filter_map(|x| x.0)
-                .collect();
-            let interval = interval(&draws, |draw| {
-                mean(
-                    &draw
-                        .iter()
-                        .filter_map(|&d| error(&pairs[d]))
-                        .map(f64::abs)
-                        .collect::<Vec<_>>(),
-                )
-            });
-            let number = |x: Option<f64>| x.map_or("-".to_string(), |x| format!("{x:.4}"));
+            let both: Vec<(f64, f64)> = pairs.iter().filter_map(|&(a, b)| a.zip(b)).collect();
+            let one_side = pairs.iter().filter(|(a, b)| a.is_some() != b.is_some());
             out += &format!(
-                "{name:<28} {:>9} {one_side:>8} {:>10} {:>9} {:>9} {:>9} {:>9}  {}\n",
-                errors.len(),
-                number(mean(&human)),
-                show(percent(
-                    sizes.iter().filter(|e| **e < 1e-9).count(),
-                    sizes.len()
-                )),
-                number(mean(&errors)),
-                number(mean(&sizes)),
-                number(sizes.get(sizes.len() * 9 / 10).copied()),
-                interval.map_or("-".to_string(), |(a, b)| format!("{a:.4} to {b:.4}")),
+                "{name:<22} {:>9} {:>8} {:>10} {:>8} {:>9}  {}\n",
+                both.len(),
+                one_side.count(),
+                show(mean(both.iter().map(|x| x.0)), 4),
+                show(mean(both.iter().map(|(a, b)| b - a)), 4),
+                show(size(pairs, &all(pairs.len())), 4),
+                range(interval(&draws, |draw| size(pairs, draw)), 4),
             );
         }
         out
     }
+
+    /// How this parse differs from `baseline`, both judged on the same
+    /// documents: each draw scores the two on one set of documents and keeps
+    /// the difference, so what the documents do to both cancels.
+    ///
+    /// Left out: the same-boundary rows, since each parse has its own
+    /// sentences there, and the last two groups, which are checks.
+    fn against(&self, baseline: &Audit) -> String {
+        let draws = draws(self.documents);
+        let mut out = format!("documents: {}\n", self.documents);
+        for (group, title) in &GROUPS[..5] {
+            out += &format!("\n## {title}, F1\n\n{COMPARED}");
+            let keys: BTreeSet<_> = self.fields.keys().chain(baseline.fields.keys()).collect();
+            let kept = |key: &&Key| key.0 == *group && !key.1.ends_with(SAME_BOUNDARY);
+            for key in keys.into_iter().filter(kept) {
+                let none = vec![[0; 3]; self.documents];
+                let [old, new] = [baseline, self].map(|a| a.fields.get(key).unwrap_or(&none));
+                let row = compared(&draws, |d| f1(old, d), |d| f1(new, d), 2, 1.0);
+                let few = new.iter().map(|c| c[0]).sum::<usize>() < FEW;
+                out += &format!("{:<40} {row}{}\n", key.1, if few { "  few" } else { "" });
+            }
+        }
+        out += &format!("\n## Document numbers, mean size of the error\n\n{COMPARED}");
+        for ((name, old), (_, new)) in baseline.numbers.iter().zip(&self.numbers) {
+            let row = compared(&draws, |d| size(old, d), |d| size(new, d), 4, -1.0);
+            out += &format!("{name:<40} {row}\n");
+        }
+        out
+    }
+}
+
+const COMPARED: &str = "field                                    baseline candidate   change  verdict         95% interval of the change\n";
+
+/// Two scores and their change. `good` is the sign of a change for the better.
+fn compared(
+    draws: &[Vec<usize>],
+    old: impl Fn(&[usize]) -> Option<f64>,
+    new: impl Fn(&[usize]) -> Option<f64>,
+    digits: usize,
+    good: f64,
+) -> String {
+    let change = |draw: &[usize]| Some(new(draw)? - old(draw)?);
+    let whole = all(draws[0].len());
+    let interval = interval(draws, change);
+    let [old, new, change] = [old(&whole), new(&whole), change(&whole)].map(|x| show(x, digits));
+    let (verdict, interval) = (verdict(interval, good), range(interval, digits));
+    format!("{old:>8} {new:>9} {change:>8}  {verdict:<14}  {interval}")
+}
+
+fn verdict(interval: Option<(f64, f64)>, good: f64) -> &'static str {
+    match interval {
+        Some((low, high)) if low * good > 0.0 && high * good > 0.0 => "better",
+        Some((low, high)) if low * good < 0.0 && high * good < 0.0 => "worse",
+        _ => "not told apart",
+    }
+}
+
+// --- Statistics over a draw, a list of documents that may repeat ----------
+
+/// The draw that is every document once.
+fn all(documents: usize) -> Vec<usize> {
+    (0..documents).collect()
+}
+
+fn sum(counts: &[Counts], draw: &[usize]) -> Counts {
+    [0, 1, 2].map(|k| draw.iter().map(|&d| counts[d][k]).sum())
+}
+
+fn f1(counts: &[Counts], draw: &[usize]) -> Option<f64> {
+    let [gold, predicted, matched] = sum(counts, draw);
+    percent(2 * matched, gold + predicted)
+}
+
+/// The mean size of the error, where both sides have the number.
+fn size(pairs: &[Pair], draw: &[usize]) -> Option<f64> {
+    let error = |&d: &usize| Some((pairs[d].1? - pairs[d].0?).abs());
+    mean(draw.iter().filter_map(error))
 }
 
 fn percent(part: usize, whole: usize) -> Option<f64> {
     (whole > 0).then(|| 100.0 * part as f64 / whole as f64)
 }
 
-fn show(x: Option<f64>) -> String {
-    x.map_or("-".to_string(), |x| format!("{x:.2}"))
+fn mean(values: impl Iterator<Item = f64>) -> Option<f64> {
+    let (sum, n) = values.fold((0.0, 0), |(sum, n), x| (sum + x, n + 1));
+    (n > 0).then(|| sum / f64::from(n))
 }
 
-fn mean(values: &[f64]) -> Option<f64> {
-    (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
+fn show(x: Option<f64>, digits: usize) -> String {
+    x.map_or("-".to_string(), |x| format!("{x:.digits$}"))
+}
+
+fn range(interval: Option<(f64, f64)>, digits: usize) -> String {
+    let Some((low, high)) = interval else {
+        return "-".into();
+    };
+    format!("{low:.digits$} to {high:.digits$}")
 }
 
 /// `RESAMPLES` draws of `n` documents out of `n`, with replacement. The
@@ -604,14 +598,9 @@ mod tests {
     /// Gold, predicted and matched over all documents; zeros when neither
     /// side states the field.
     fn counts(audit: &Audit, group: Group, field: &str) -> (usize, usize, usize) {
-        let of = audit
-            .fields
-            .get(&(group, field.to_string()))
-            .cloned()
-            .unwrap_or_default();
-        of.iter().fold((0, 0, 0), |(g, p, m), c| {
-            (g + c.gold, p + c.predicted, m + c.matched)
-        })
+        let of = audit.fields.get(&(group, field.to_string()));
+        let [g, p, m] = of.map_or([0; 3], |counts| sum(counts, &all(counts.len())));
+        (g, p, m)
     }
 
     const CANNOT: &str = "I I PRON 4 nsubj
@@ -623,8 +612,8 @@ mod tests {
     fn a_parse_against_itself_is_right_everywhere() {
         let audit = audit("I cannot go", CANNOT, CANNOT);
         for ((_, field), per_document) in &audit.fields {
-            for c in per_document {
-                assert_eq!((c.gold, c.gold), (c.predicted, c.matched), "{field}");
+            for [gold, predicted, matched] in per_document {
+                assert_eq!((gold, gold), (predicted, matched), "{field}");
             }
         }
         assert_eq!(counts(&audit, Group::Sentence, "negations"), (1, 1, 1));
@@ -736,12 +725,7 @@ mod tests {
     #[test]
     fn a_repeated_fact_matches_once_per_copy() {
         let facts = |s: &str| s.split(' ').map(String::from).collect::<Vec<_>>();
-        let expected = Counts {
-            gold: 3,
-            predicted: 4,
-            matched: 2,
-        };
-        assert_eq!(count(&facts("a a b"), &facts("a b b c")), expected);
+        assert_eq!(count(&facts("a a b"), &facts("a b b c")), [3, 4, 2]);
     }
 
     /// The documents are what is resampled: with one right and one wrong,
@@ -755,6 +739,97 @@ mod tests {
         assert_eq!(interval(&draws, share), Some((0.0, 100.0)));
         assert_eq!(interval(&draws, |_| Some(7.0)), Some((7.0, 7.0)));
         assert_eq!(interval(&draws, |_| None), None);
+    }
+
+    /// Two documents of one word. The baseline has the first word's lemma
+    /// right, the candidate both. A draw of the first document alone gives
+    /// no change, of the second alone 100, of both 50.
+    #[test]
+    fn two_parsers_are_compared_on_the_same_documents() {
+        let text = "Go\n\nStop";
+        let gold = "Go go VERB 0 root\n\nStop stop VERB 0 root";
+        let baseline = audit(text, gold, &gold.replace("stop", "halt"));
+        let candidate = audit(text, gold, gold);
+        let row = |report: String, field: &str| {
+            let row = report
+                .lines()
+                .find(|l| l.starts_with(field))
+                .unwrap()
+                .to_string();
+            row.split_whitespace().skip(1).collect::<Vec<_>>().join(" ")
+        };
+        let better = row(candidate.against(&baseline), "lemma ");
+        assert_eq!(
+            better,
+            "50.00 100.00 50.00 not told apart 0.00 to 100.00 few"
+        );
+        let worse = row(baseline.against(&candidate), "lemma ");
+        assert_eq!(
+            worse,
+            "100.00 50.00 -50.00 not told apart -100.00 to 0.00 few"
+        );
+    }
+
+    /// Paired, a parser that is worse by the same amount in every document is
+    /// shown worse however much the documents differ. Resampled apart, the
+    /// two would overlap: the scores run from 0 to 100.
+    #[test]
+    fn what_the_documents_do_to_both_parsers_cancels() {
+        let fields = |right: [usize; 2]| Audit {
+            documents: 2,
+            fields: [(
+                (Group::Token, "pos".into()),
+                right.map(|m| [100, 100, m]).to_vec(),
+            )]
+            .into(),
+            numbers: vec![(
+                "total_words",
+                right.map(|m| (Some(100.0), Some(m as f64))).to_vec(),
+            )],
+        };
+        let (old, new) = (fields([100, 2]), fields([99, 1]));
+        let report = new.against(&old);
+        assert!(
+            report.contains("51.00     50.00    -1.00  worse           -1.00 to -1.00"),
+            "{report}"
+        );
+        // The error of the number grows by one in every document.
+        assert!(
+            report.contains("49.0000   50.0000   1.0000  worse           1.0000 to 1.0000"),
+            "{report}"
+        );
+        assert_eq!(old.against(&new).matches("better  ").count(), 2);
+    }
+
+    #[test]
+    fn a_parser_against_itself_changes_by_exactly_zero() {
+        let parse = || {
+            audit(
+                "I cannot go",
+                CANNOT,
+                &CANNOT.replace("4 advmod", "2 advmod"),
+            )
+        };
+        let report = parse().against(&parse());
+        let rows: Vec<&str> = report.lines().filter(|l| l.contains(" to ")).collect();
+        assert!(rows.len() > 20, "{report}");
+        for row in rows {
+            assert!(
+                row.contains("  0.00 to 0.00") || row.contains("  0.0000 to 0.0000"),
+                "{row}"
+            );
+            assert!(!row.contains("better") && !row.contains("worse"), "{row}");
+        }
+    }
+
+    #[test]
+    fn a_verdict_needs_the_whole_interval_on_one_side() {
+        assert_eq!(verdict(Some((0.1, 2.0)), 1.0), "better");
+        assert_eq!(verdict(Some((-2.0, -0.1)), 1.0), "worse");
+        assert_eq!(verdict(Some((0.1, 2.0)), -1.0), "worse");
+        for apart in [Some((-0.1, 2.0)), Some((0.0, 2.0)), Some((0.0, 0.0)), None] {
+            assert_eq!(verdict(apart, 1.0), "not told apart");
+        }
     }
 
     /// Documents end at a blank line, and the file is read across them.
