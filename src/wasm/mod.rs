@@ -110,14 +110,18 @@ fn read(document: &Text) -> domain::Result<Document> {
     })
 }
 
-/// `n` as a count: a JavaScript number may be negative, a fraction or NaN.
+/// `n` as a count: a JavaScript number may be negative, a fraction, NaN, or
+/// past the core's 32 bits, where a cast would record an `n` nobody asked for.
 fn count(n: f64) -> domain::Result<usize> {
-    if n >= 0.0 && n.fract() == 0.0 {
+    if (0.0..=usize::MAX as f64).contains(&n) && n.fract() == 0.0 {
         Ok(n as usize)
     } else {
         Err(Error::InvalidInput {
             reason: "count_invalid",
-            message: format!("`n` must be a whole number, zero or more, got {n}"),
+            message: format!(
+                "`n` must be a whole number from 0 to {}, got {n}",
+                usize::MAX
+            ),
         })
     }
 }
