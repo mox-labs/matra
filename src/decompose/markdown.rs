@@ -272,7 +272,24 @@ impl<'a> Reader<'a> {
     /// before the paragraph's own range, so a start can move back too.
     /// The backslash of an escape belongs to no event, so a tight item's
     /// text that opens with an escaped character starts at the backslash.
+    ///
+    /// A link reference definition is no event either. One can lie between a
+    /// task list marker alone on its line and the text below it, so a tight
+    /// item's block closes there, as it does before any other block. Only a
+    /// definition leaves a `[` between two inline events.
     fn inline(&mut self, range: &Range<usize>) {
+        if let Some(Open::Paragraph {
+            end,
+            explicit: false,
+            ..
+        }) = self.open
+            && self
+                .input
+                .get(end..range.start)
+                .is_some_and(|gap| gap.contains('['))
+        {
+            self.close();
+        }
         match &mut self.open {
             None => {
                 let escaped = self.input[..range.start].ends_with('\\');
@@ -386,11 +403,12 @@ impl<'a> Reader<'a> {
             {
                 if span.byte_start > cursor {
                     let gap = &self.input[cursor..span.byte_start];
-                    if !gap
-                        .chars()
-                        .all(|c| c.is_whitespace() || is_container_markup(c))
-                    {
-                        found.extend(definitions_in(self.input, cursor, span.byte_start));
+                    // Read from its first visible text: left with its indent
+                    // or its markers, it could read as code instead.
+                    let is_markup = |c: char| c.is_whitespace() || is_container_markup(c);
+                    if let Some(first) = gap.find(|c| !is_markup(c)) {
+                        let from = cursor + first;
+                        found.extend(definitions_in(self.input, from, span.byte_start));
                     }
                 }
                 cursor = cursor.max(span.byte_end);
@@ -760,6 +778,39 @@ mod tests {
             ]
         );
         assert_eq!(slice(md, s.skipped[2].1), "[x]: https://x.test");
+    }
+
+    /// Regression: a task list marker alone on its line and the text below
+    /// it were one block, so a definition between them lay inside the block
+    /// and the document failed. The marker is an item of its own there, as
+    /// it is before a heading, and an escape is no definition.
+    #[test]
+    fn a_definition_under_a_task_marker_is_skipped_between_two_blocks() {
+        for (md, expected, definitions) in [
+            ("- [ ]\n  [a]:=\n_", &["- [ ]", "_"][..], &["[a]:="][..]),
+            (
+                "> - [x]\r\n>   [a]: u\r\n>   [a]: v\r\n>   \\*text",
+                &["> - [x]", ">   \\*text"],
+                &[">   [a]: u", ">   [a]: v"],
+            ),
+            ("- [ ]\n  \\[text", &["- [ ]\n  \\[text"], &[]),
+        ] {
+            let s = shape(md);
+            let paragraphs: Vec<&str> = s.paragraphs.iter().map(|p| slice(md, p.2)).collect();
+            assert_eq!(paragraphs, expected, "{md:?}");
+            let skipped: Vec<&str> = s.skipped.iter().map(|k| slice(md, k.1)).collect();
+            assert_eq!(skipped, definitions, "{md:?}");
+        }
+    }
+
+    /// Regression: a repeated definition indented under another was read
+    /// again on its own as indented code, and lost.
+    #[test]
+    fn an_indented_repeated_definition_is_skipped_not_dropped() {
+        let md = "[a]: u\n\t[a]: v\n> - \t  [a]: w\n\ntext";
+        let s = shape(md);
+        let skipped: Vec<&str> = s.skipped.iter().map(|k| slice(md, k.1)).collect();
+        assert_eq!(skipped, ["[a]: u", "[a]: v", "> - \t  [a]: w"]);
     }
 
     #[test]
