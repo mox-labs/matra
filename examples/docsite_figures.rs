@@ -113,7 +113,7 @@ const CLUSTER_GRID: std::ops::RangeInclusive<u8> = 10..=19;
 const STARTING_THRESHOLD: f64 = 0.85;
 
 /// The pinned UDPipe model's name, the stem of the file the adapter writes
-/// (`nlp/udpipe.rs`). If the pin moves and this does not, the read of the
+/// (`nlp/pin.rs`). If the pin moves and this does not, the read of the
 /// loaded model below fails and names the path.
 const UDPIPE_MODEL: &str = "english-ewt-ud-2.5-191206";
 

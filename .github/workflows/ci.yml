@@ -236,7 +236,7 @@ jobs:
         id: model
         run: |
           set -euo pipefail
-          udpipe=$(grep -A1 'const ENGLISH_MODEL_SHA256' src/nlp/udpipe.rs | grep -o '[0-9a-f]\{64\}' || true)
+          udpipe=$(grep -A1 'const ENGLISH_MODEL_SHA256' src/nlp/pin.rs | grep -o '[0-9a-f]\{64\}' || true)
           potion=$(grep -A1 'const POTION_BASE_8M_SHA256' src/embed/model2vec.rs | grep -o '[0-9a-f]\{64\}' || true)
           if [ -z "$udpipe" ] || [ -z "$potion" ]; then
             echo "::error::could not read ENGLISH_MODEL_SHA256 or POTION_BASE_8M_SHA256 from the source"

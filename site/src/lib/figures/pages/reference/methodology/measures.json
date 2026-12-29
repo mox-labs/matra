@@ -32,7 +32,7 @@
       "lexical_density": 0.5714,
       "readability_grade": null,
       "sentences": 1,
-      "text": "The English model is pinned in src/nlp/udpipe.rs.",
+      "text": "The English model is pinned in src/nlp/pin.rs.",
       "words": 7
     },
     {

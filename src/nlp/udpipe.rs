@@ -1,7 +1,6 @@
 //! UDPipe adapter. Implements NlpProvider using the udpipe-rs crate.
 //! This file is the ONLY place that imports udpipe_rs.
 
-use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime};
@@ -9,66 +8,13 @@ use std::time::{Duration, SystemTime};
 use udpipe_rs::Model;
 
 use crate::config::Config;
-use crate::digest::sha256_hex;
+use crate::digest::{Check, sha256_hex};
 use crate::domain::Error;
-use crate::domain::{Identity, ProvisionNotice, Span, Token};
+use crate::domain::{Identity, ProvisionNotice, Token};
 
 use super::NlpProvider;
-
-/// Expected SHA-256 of the English UD-EWT 2.5 (release 191206) UDPipe model.
-/// Refresh with `scripts/fetch-model-hash.sh` when updating the model version.
-const ENGLISH_MODEL_SHA256: &str =
-    "784bd0fa85e3d831fd02a55290d0acfd05c953159dc38cc33d52e1b28add9957";
-
-/// The pinned model's name: the release's own, which the upstream
-/// distribution uses, and what `provenance.parser.model` reports.
-const ENGLISH_MODEL_NAME: &str = "english-ewt-ud-2.5-191206";
-
-/// Expected size in bytes, checked before hashing as a fast-fail guard.
-const ENGLISH_MODEL_SIZE: u64 = 16_309_608;
-
-/// Direct download URL for the pinned model, fetched by [`fetch_capped`].
-/// LINDAT migrated the bitstream endpoint from
-/// `/repository/xmlui/bitstream/...` (now a 200 HTML preview) to
-/// `/repository/server/api/core/bitstreams/...` (the actual binary), so
-/// the URL is pinned here in its working form rather than derived from a
-/// model name.
-const ENGLISH_MODEL_URL: &str = "https://lindat.mff.cuni.cz/repository/server/api/core/bitstreams/handle/11234/1-3131/english-ewt-ud-2.5-191206.udpipe?sequence=17&isAllowed=y";
-
-/// The pinned model's license, as its LINDAT record
-/// (<https://hdl.handle.net/11234/1-3131>) states it: Creative Commons
-/// Attribution-NonCommercial-ShareAlike 4.0 International. matra's code
-/// is MIT; this file is a separate work with its own terms, and the
-/// download notice carries them so the command line can say so. Beside
-/// the URL because a new model means checking both.
-const ENGLISH_MODEL_LICENSE: &str = "CC BY-NC-SA 4.0 (non-commercial)";
-
-/// Where the full text of [`ENGLISH_MODEL_LICENSE`] is published.
-const ENGLISH_MODEL_LICENSE_URL: &str = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
-
-/// The pinned English model as one record, so the provisioning path
-/// takes the pin whole rather than six loose arguments.
-const ENGLISH_MODEL: Pin<'static> = Pin {
-    filename: ENGLISH_MODEL_FILENAME,
-    size: ENGLISH_MODEL_SIZE,
-    sha256: ENGLISH_MODEL_SHA256,
-    url: ENGLISH_MODEL_URL,
-    license: ENGLISH_MODEL_LICENSE,
-    license_url: ENGLISH_MODEL_LICENSE_URL,
-};
-
-/// A pinned artifact: what it is called on disk, what it must measure,
-/// where it comes from, and the terms it is published under. A test pins
-/// a fixture of its own through the same shape.
-#[derive(Debug, Clone, Copy)]
-struct Pin<'a> {
-    filename: &'a str,
-    size: u64,
-    sha256: &'a str,
-    url: &'a str,
-    license: &'a str,
-    license_url: &'a str,
-}
+use super::pin::{ENGLISH_MODEL, ENGLISH_MODEL_FILENAME, ENGLISH_MODEL_NAME, Pin};
+use super::words::{Word, sentences_of};
 
 /// Ceiling on the downloaded model, past which [`Error::InputTooLarge`]
 /// has `what` set to `"parser_model_download"`:
@@ -175,7 +121,7 @@ impl Udpipe {
     /// instead.
     ///
     /// To refresh the pinned hash when the model version changes, run
-    /// `scripts/fetch-model-hash.sh` and paste the output into this file.
+    /// `scripts/fetch-model-hash.sh` and paste the output into `src/nlp/pin.rs`.
     ///
     /// # Errors
     ///
@@ -241,11 +187,6 @@ impl Udpipe {
         Self::english_with_notice(cfg.model_dir(), notice)
     }
 }
-
-/// Filename the pinned model is cached under inside the model directory.
-/// It is the release's own name, the one the upstream distribution uses,
-/// so a hand-placed download lands under it without renaming.
-const ENGLISH_MODEL_FILENAME: &str = "english-ewt-ud-2.5-191206.udpipe";
 
 /// Obtain the pinned artifact's verified bytes, downloading it if the
 /// model directory does not already hold it.
@@ -538,13 +479,11 @@ fn create_model_dir(dir: &Path) -> crate::domain::Result<()> {
     std::fs::create_dir_all(dir).map_err(|e| io_at("create the model directory", dir, &e))
 }
 
-/// Whether these bytes are the pinned artifact: the size first, as a
-/// fast-fail, then the digest.
+/// Whether these bytes are the pinned artifact.
 fn verified(bytes: &[u8], expected_size: u64, expected_hash: &str) -> bool {
-    if bytes.len() as u64 != expected_size {
-        return false;
-    }
-    sha256_hex(bytes).eq_ignore_ascii_case(expected_hash)
+    let mut check = Check::new(expected_size, expected_hash);
+    check.update(bytes);
+    check.passes()
 }
 
 /// Run a closure with a temporary subdirectory inside `parent`, removing
@@ -722,31 +661,7 @@ impl NlpProvider for Udpipe {
             })
         })?;
 
-        let mut by_sentence: HashMap<i32, Vec<&udpipe_rs::Word>> = HashMap::new();
-        for word in &words {
-            by_sentence.entry(word.sentence_id).or_default().push(word);
-        }
-
-        let mut ids: Vec<i32> = by_sentence.keys().copied().collect();
-        ids.sort();
-
-        // The tokens follow the text in order across sentences, so one
-        // cursor walks the text once to give every token its span.
-        let mut cursor = 0;
-        ids.into_iter()
-            .map(|id| {
-                let mut tokens = by_sentence[&id]
-                    .iter()
-                    .map(|w| token_of(w))
-                    .collect::<crate::domain::Result<Vec<Token>>>()?;
-                for token in &mut tokens {
-                    token.span = Span::of_form(text, cursor, &token.text)
-                        .ok_or_else(|| unplaced(token, id + 1, cursor))?;
-                    cursor = token.span.byte_end;
-                }
-                Ok(tokens)
-            })
-            .collect()
+        sentences_of(text, words.into_iter().map(columns))
     }
 
     fn identity(&self) -> Identity {
@@ -754,51 +669,19 @@ impl NlpProvider for Udpipe {
     }
 }
 
-/// The token UDPipe emitted as `word`, its span not yet placed. A
-/// negative id or head, which `udpipe_rs` types as `i32`, is a failure
-/// rather than a wrapped number.
-fn token_of(word: &udpipe_rs::Word) -> crate::domain::Result<Token> {
-    let id = usize::try_from(word.id).map_err(|_| Error::ParseFailed {
-        reason: None,
-        cause: format!(
-            "invalid token id {} in sentence {}",
-            word.id, word.sentence_id
-        ),
-    })?;
-    let head = usize::try_from(word.head).map_err(|_| Error::ParseFailed {
-        reason: None,
-        cause: format!(
-            "invalid head {} for token {} in sentence {}",
-            word.head, word.id, word.sentence_id
-        ),
-    })?;
-    Ok(Token {
-        id,
-        span: Span::default(),
-        text: word.form.clone(),
-        lemma: word.lemma.clone(),
-        pos: word.upostag.clone(),
-        xpos: word.xpostag.clone(),
-        features: crate::domain::features_from_conllu(&word.feats),
-        dep: word.deprel.clone(),
-        head,
-        deps: String::from("_"),
-        misc: word.misc.clone(),
-        is_punct: word.is_punct(),
-    })
-}
-
-/// The failure for a token whose form is not in the text at or after
-/// `cursor`: reported rather than given a guessed span. UDPipe's tokenizer
-/// copies forms from the text it was given, so this is a form it rewrote,
-/// which the English model is not known to do.
-fn unplaced(token: &Token, sentence: i32, cursor: usize) -> Error {
-    Error::ParseFailed {
-        reason: None,
-        cause: format!(
-            "token {} ({:?}) of sentence {sentence} is not in the parsed text at or after byte {cursor}, so it has no span",
-            token.id, token.text
-        ),
+/// A word's columns, without the binding's type.
+fn columns(word: udpipe_rs::Word) -> Word {
+    Word {
+        sentence: word.sentence_id,
+        id: word.id,
+        form: word.form,
+        lemma: word.lemma,
+        upos: word.upostag,
+        xpos: word.xpostag,
+        feats: word.feats,
+        head: word.head,
+        deprel: word.deprel,
+        misc: word.misc,
     }
 }
 
@@ -806,6 +689,7 @@ fn unplaced(token: &Token, sentence: i32, cursor: usize) -> Error {
 mod tests {
     use super::*;
     use crate::domain::DetailValue;
+    use crate::nlp::pin::ENGLISH_MODEL_URL;
 
     /// A model matra does not pin is named by its digest alone: the
     /// name and licence of the pinned model must not be claimed for it.

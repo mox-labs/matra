@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetches the UDPipe English model and prints its SHA-256.
 #
-# Used to populate the pinned hash constants in src/nlp/udpipe.rs.
+# Used to populate the pinned hash constants in src/nlp/pin.rs.
 # Run when updating to a new model version; paste the output into code.
 #
 # Usage: scripts/fetch-model-hash.sh [model-name]
@@ -28,6 +28,6 @@ echo "Model:  ${MODEL}-ud-2.5-191206.udpipe"
 echo "Size:   ${SIZE} bytes"
 echo "SHA256: ${HASH}"
 echo
-echo "Paste into src/nlp/udpipe.rs:"
+echo "Paste into src/nlp/pin.rs:"
 echo "    const ENGLISH_MODEL_SHA256: &str = \"${HASH}\";"
 echo "    const ENGLISH_MODEL_SIZE: u64 = ${SIZE};"
