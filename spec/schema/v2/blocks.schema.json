@@ -7,10 +7,11 @@
   "items": { "$ref": "#/$defs/Block" },
   "$defs": {
     "Block": {
-      "oneOf": [{ "$ref": "#/$defs/Heading" }, { "$ref": "#/$defs/Paragraph" }]
+      "description": "One block of the `blocks` input format, a heading or a paragraph. A `kind` or a key matra does not know is refused by name (`invalid_input`). The analysed text is the blocks' texts joined by a blank line, in order, and every span in the result points into it.",
+      "oneOf": [{ "$ref": "#/$defs/HeadingBlock" }, { "$ref": "#/$defs/ParagraphBlock" }]
     },
-    "Heading": {
-      "description": "A heading, which opens a section at its level.",
+    "HeadingBlock": {
+      "description": "A heading a caller supplies, which opens a section at its level.",
       "type": "object",
       "required": ["kind", "level", "text"],
       "additionalProperties": false,
@@ -25,8 +26,8 @@
         "text": { "type": "string" }
       }
     },
-    "Paragraph": {
-      "description": "A paragraph of prose, parsed into sentences.",
+    "ParagraphBlock": {
+      "description": "A paragraph of prose a caller supplies, parsed into sentences.",
       "type": "object",
       "required": ["kind", "text"],
       "additionalProperties": false,

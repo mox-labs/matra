@@ -36,6 +36,8 @@ check pyproject.toml \
     "$(grep -m1 '^version = ' pyproject.toml | sed 's/.*"\(.*\)".*/\1/')"
 check .claude-plugin/plugin.json \
     "$(grep -m1 '"version"' .claude-plugin/plugin.json | sed 's/.*"\([0-9][^"]*\)".*/\1/')"
+check typescript/package.json \
+    "$(grep -m1 '"version"' typescript/package.json | sed 's/.*"\([0-9][^"]*\)".*/\1/')"
 check CITATION.cff \
     "$(grep -m1 '^version: ' CITATION.cff | sed 's/^version: *//')"
 check skills/matra/SKILL.md \
@@ -44,7 +46,7 @@ check skills/matra/SKILL.md \
 # uv.lock carries the version too, and `uv run` rewrites it silently: a
 # release that never ran a uv command ships a lockfile naming the previous
 # version. It is not a hand-edited file, so the fix is `uv lock` rather than
-# an edit, but it still has to move with the other five. The version line is
+# an edit, but it still has to move with the others. The version line is
 # read under the `matra` package entry rather than with a bare grep, because
 # the first `version = ` line in the file belongs to some other package.
 check uv.lock \

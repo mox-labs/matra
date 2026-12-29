@@ -120,8 +120,8 @@ re-implement) cross as serde-visible fields with one Rust
 implementation. Views (accessors over data already on the wire) stay
 Rust-only methods. A new method-only aggregate on a crossing type is a
 finding; so is a new field that merely restates wire data. If a field
-crosses: `python/matra/types.py`, `_core.pyi`, and a `spec/tests/`
-fixture must move in the same PR.
+crosses: the schema in `spec/schema/v2/`, the types `just types` generates
+from it, `_core.pyi`, and a `spec/tests/` fixture must move in the same PR.
 
 ## Gate 4: structure-over-interpretation discipline
 

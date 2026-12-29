@@ -73,3 +73,16 @@ fn the_error_schema_sits_beside_the_document_schema() {
         serde_json::json!(["kind", "message", "details"])
     );
 }
+
+/// The kinds the error schema lists are the whole vocabulary, in order. The
+/// generated types take them from here; `tests/corpus_conformance.rs` holds
+/// the corpus fixture's list to `Error::kind`.
+#[test]
+fn the_error_schema_lists_every_kind() {
+    let items: serde_json::Value =
+        serde_json::from_str(include_str!("../spec/tests/corpus/items.json")).expect("parse");
+    assert_eq!(
+        schema("error")["$defs"]["ErrorKind"]["anyOf"][0]["enum"],
+        items["error_kinds"]
+    );
+}

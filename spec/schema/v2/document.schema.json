@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mox-labs.github.io/matra/schema/v2/document.schema.json",
   "title": "matra Document, schema 2.x",
-  "description": "One analysed document as matra emits it: the `result` of `matra analyze --json`, what Python's `Document.to_dict()` returns, and the serde form of `matra::domain::Document`. Schema 2.x: `provenance.schema` is \"2.minor\". A minor adds optional fields only, so a reader ignores fields it does not recognize and rejects a major it does not know. Every string set a reader receives is open (`format`, `kind`, `pos`, `dep`, `mood`, `pattern`, feature names): treat an unknown value as data, not as an error. Every key listed here is always present, except the two a provenance carries only on a derived result (`method`, `parameters`), and the three `matra analyze --json --depth` removes below the level it is asked for: `sections` at `document`, each paragraph's `sentences` at `paragraph`, each sentence's `tokens` at `sentence`. Every library call, and Python, returns all three, and Rust's `Document` reads a cut document back with the removed keys as empty; an outcome function refuses one that lacks what it reads (`invalid_input`, reason `document_cut`), and reading a `provenance.schema` that is not `2.minor` fails. A value that does not apply is null rather than absent. Every `span` counts UTF-8 bytes of the analysed text: for markdown and plain text the input itself, for block input the blocks' texts joined by a blank line. The text fields are normalized; a span is the authority on where a value came from.",
+  "description": "One analysed document as matra emits it: the `result` of `matra analyze --json`, what Python's `Document.to_dict()` returns, and the serde form of `matra::domain::Document`. Schema 2.x: `provenance.schema` is \"2.minor\". A minor adds optional fields only, so a reader ignores fields it does not recognize and rejects a major it does not know. Every string set a reader receives is open (`format`, `kind`, `pos`, `dep`, `mood`, `pattern`, feature names): treat an unknown value as data, not as an error. Every key listed here is always present, except the two a provenance carries only on a derived result (`method`, `parameters`), and the three `matra analyze --json --depth` removes below the level it is asked for: `sections` at `document`, each paragraph's `sentences` at `paragraph`, each sentence's `tokens` at `sentence`. Every library call, and Python, returns all three, and Rust's `Document` reads a cut document back with the removed keys as empty; an outcome function refuses one that lacks what it reads (`invalid_input`, reason `document_cut`), and reading a `provenance.schema` that is not `2.minor` fails. A value that does not apply is null rather than absent. Every `span` counts UTF-8 bytes of the analysed text: for markdown and plain text the input itself, for block input the blocks' texts joined by a blank line. The text fields are normalized; a span is the authority on where a value came from. The aggregates arrive computed, in `metrics`: a method does not cross into another language, a field does. Schema 2.x reserves two names, so a reader can tell a document from a failed item: no minor adds a top-level `kind` to a document or a `provenance` to a failed item.",
   "type": "object",
   "required": ["provenance", "metrics", "skipped"],
   "properties": {
@@ -17,7 +17,7 @@
   },
   "$defs": {
     "Span": {
-      "description": "A stretch of the analysed text in UTF-8 bytes, `byte_start` inclusive and `byte_end` exclusive. Bytes, not characters: a language that indexes strings by character converts before slicing.",
+      "description": "A stretch of the analysed text in UTF-8 bytes, `byte_start` inclusive and `byte_end` exclusive. Bytes, not characters: a language that indexes strings by character converts before slicing. In Python the stretch is `matra.span_text(text, span)`, or `text.encode()[span[\"byte_start\"]:span[\"byte_end\"]].decode()`. Slicing the string itself by these numbers is right on ASCII and silently wrong after the first character outside it.",
       "type": "object",
       "required": ["byte_start", "byte_end"],
       "properties": {
@@ -54,7 +54,7 @@
       "properties": {
         "matra": { "description": "The matra version that produced the result.", "type": "string" },
         "schema": {
-          "description": "The schema version, \"major.minor\". The one place a schema version appears.",
+          "description": "The schema version, \"major.minor\". The one place a schema version appears; reject a major you do not know.",
           "type": "string",
           "pattern": "^2\\.[0-9]+$"
         },
@@ -108,7 +108,7 @@
       "required": ["path", "bytes", "sha256"],
       "properties": {
         "path": {
-          "description": "The path the input was read from, null for in-memory text. Bytes of a path that are not UTF-8 arrive as U+FFFD.",
+          "description": "The path the input was read from, null for in-memory text. Bytes of a path that are not UTF-8 are U+FFFD in JSON, and in Python what `os.fsdecode` makes of them, so `os.fsencode` gives the path back.",
           "type": ["string", "null"]
         },
         "bytes": { "$ref": "#/$defs/count" },
@@ -116,7 +116,7 @@
       }
     },
     "DocumentMetrics": {
-      "description": "The document's aggregates. The counts are always present; each ratio is null when its condition was not met.",
+      "description": "The document's aggregates. The counts are always present; each ratio is null when its condition was not met: a mean and the passive ratio need a sentence, the sample deviation two, the type-token and nominalization ratios a word.",
       "type": "object",
       "required": [
         "total_words",
@@ -134,12 +134,16 @@
         "paragraph_count": { "$ref": "#/$defs/count" },
         "mean_sentence_length": { "$ref": "#/$defs/ratio" },
         "sentence_length_std": { "$ref": "#/$defs/ratio" },
-        "vocabulary_ttr": { "$ref": "#/$defs/ratio" },
+        "vocabulary_ttr": {
+          "description": "The type-token ratio, with no length correction: documents of different lengths are not comparable on it.",
+          "$ref": "#/$defs/ratio"
+        },
         "nominalization_ratio": { "$ref": "#/$defs/ratio" },
         "passive_ratio": { "$ref": "#/$defs/ratio" }
       }
     },
     "Section": {
+      "description": "One section: a heading and the paragraphs under it.",
       "type": "object",
       "required": ["heading", "level", "span", "paragraphs"],
       "properties": {
@@ -153,11 +157,12 @@
       }
     },
     "Paragraph": {
+      "description": "One paragraph.",
       "type": "object",
       "required": ["span", "text", "kind", "metrics"],
       "properties": {
-        "span": { "$ref": "#/$defs/Span" },
-        "text": { "type": "string" },
+        "span": { "description": "Where the paragraph lies in the analysed text.", "$ref": "#/$defs/Span" },
+        "text": { "description": "The paragraph's text, normalized: a markdown paragraph's inline markup is removed.", "type": "string" },
         "kind": {
           "description": "The block the paragraph was read from: `paragraph`, `quote` (never parsed or measured) or `list_item` today. An open set.",
           "type": "string"
@@ -177,6 +182,7 @@
       }
     },
     "Sentence": {
+      "description": "One parsed sentence.",
       "type": "object",
       "required": [
         "span",
@@ -192,8 +198,8 @@
         "root_mood"
       ],
       "properties": {
-        "span": { "$ref": "#/$defs/Span" },
-        "text": { "type": "string" },
+        "span": { "description": "Where the sentence lies in the analysed text.", "$ref": "#/$defs/Span" },
+        "text": { "description": "The sentence's text, normalized.", "type": "string" },
         "tokens": { "description": "Always present, except under `matra analyze --depth` above `token`.", "type": "array", "items": { "$ref": "#/$defs/Token" } },
         "word_count": { "$ref": "#/$defs/count" },
         "tree_depth": {
@@ -234,13 +240,13 @@
       ],
       "properties": {
         "id": { "type": "integer", "minimum": 1 },
-        "span": { "$ref": "#/$defs/Span" },
+        "span": { "description": "Where the token's form lies in the analysed text.", "$ref": "#/$defs/Span" },
         "text": { "type": "string" },
         "lemma": { "type": "string" },
         "pos": { "type": "string" },
         "xpos": { "type": "string" },
         "features": {
-          "description": "CoNLL-U column 6 as a map from feature name to value; a multi-valued feature keeps its value unsplit (\"Nom,Acc\").",
+          "description": "CoNLL-U column 6 as a map from feature name to value, {\"Mood\": \"Ind\"}; a multi-valued feature keeps its value unsplit (\"Nom,Acc\").",
           "type": "object",
           "additionalProperties": { "type": "string" }
         },
@@ -252,6 +258,7 @@
       }
     },
     "Negation": {
+      "description": "One negation cue, referenced by token id. Reports structure only: which token carries the cue, its lemma, and the head it attaches to. What the negation means is the consumer's reading.",
       "type": "object",
       "required": ["cue_id", "cue_lemma", "head_id"],
       "properties": {
@@ -261,6 +268,7 @@
       }
     },
     "Modal": {
+      "description": "One modal auxiliary, referenced by token id. Reports structure only: which token carries the modal, its lemma (closed class: can, could, may, might, must, ought, shall, should, will, would), and the head it attaches to. The epistemic, deontic or dynamic reading is the consumer's, not matra's.",
       "type": "object",
       "required": ["aux_id", "aux_lemma", "head_id"],
       "properties": {
@@ -270,7 +278,7 @@
       }
     },
     "ClausalComplement": {
-      "description": "A verb governing a clausal complement (`ccomp`), with its subject when the parse has one.",
+      "description": "One clausal complement. Reports structure only: a verb governing a clausal complement (`ccomp`), with its subject when the parse has one in the same sentence. Fires for every verb that fills the construction; which verb lemmas count as reporting or evidential is the consumer's lexicon, and whether the source is credible is the consumer's reading. The subject is null when upstream sentence segmentation strands the attribution in a previous sentence (\"Smith et al. reported ...\" splits at the period in \"et al.\").",
       "type": "object",
       "required": ["verb_id", "verb_lemma", "ccomp_id", "subject_id", "subject_lemma"],
       "properties": {
@@ -282,6 +290,7 @@
       }
     },
     "RootAdverbial": {
+      "description": "One root-attached adverbial. Reports structure only: the `advmod` arc into the root, where sentence-scope adverbs land. The parse does not distinguish sentence scope from manner, so every root-attached adverbial is reported and the consumer's lexicon selects the evidential ones.",
       "type": "object",
       "required": ["adv_id", "adv_lemma"],
       "properties": {
@@ -290,7 +299,7 @@
       }
     },
     "RootMood": {
-      "description": "The root clause's `Mood` feature (an open set: `Ind`, `Imp`, ...) and the root's token id.",
+      "description": "The root clause's mood and the root's token id. `mood` is the `Mood` feature read off the root, or off its first `cop`, `aux` or `aux:pass` child when the root carries none. An open set: `Ind`, `Imp`, ...",
       "type": "object",
       "required": ["root_id", "mood"],
       "properties": {
@@ -299,6 +308,7 @@
       }
     },
     "HearstSpan": {
+      "description": "One noun phrase in a Hearst pair. `head_id` is the syntactic head noun; `first_id..last_id` is the contiguous token range of that noun plus its adjacent nominal modifiers, with the pattern's own marker words (`such`, `other`) excluded. Ids are sentence-scoped token ids.",
       "type": "object",
       "required": ["head_id", "head_lemma", "first_id", "last_id"],
       "properties": {
@@ -308,14 +318,19 @@
         "last_id": { "$ref": "#/$defs/count" }
       }
     },
+    "HearstPattern": {
+      "description": "Which Hearst (1992) construction matched. An open set; the values listed are the ones known today. Each tag names a surface construction, not a semantic verdict; whether the hypernymy relation actually holds is the consumer's reading.",
+      "anyOf": [
+        { "enum": ["such_as", "such_np_as", "including", "especially", "and_other", "or_other"] },
+        { "type": "string" }
+      ]
+    },
     "HearstPair": {
+      "description": "One candidate hypernymy pair: the two spans and the construction that connected them. It is a candidate by design: matra does not build a taxonomy or assert the relation is true, it reports that the sentence used a construction which conventionally signals one.",
       "type": "object",
       "required": ["pattern", "hypernym", "hyponym"],
       "properties": {
-        "pattern": {
-          "description": "The construction that matched: `such_as`, `such_np_as`, `including`, `especially`, `and_other`, `or_other` today. An open set.",
-          "type": "string"
-        },
+        "pattern": { "$ref": "#/$defs/HearstPattern" },
         "hypernym": { "$ref": "#/$defs/HearstSpan" },
         "hyponym": { "$ref": "#/$defs/HearstSpan" }
       }

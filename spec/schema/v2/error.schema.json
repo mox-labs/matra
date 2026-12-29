@@ -2,26 +2,48 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mox-labs.github.io/matra/schema/v2/error.schema.json",
   "title": "matra error, schema 2.x",
-  "description": "One failure as matra reports it: the serde form of `matra::domain::Error` (`kind`, `message`, `details`), and of `matra::domain::DocumentError`, which adds `path`. Python's `Engine.analyze_all` yields the second for a document that failed, and every Python exception matra raises carries the first as `kind`, `str(exc)` and `details`. Read by the same rules as the document schema: ignore fields you do not recognize, treat every string set as open (`kind` and `io_kind` among them), and reject a major you do not know. Branch on `kind`, read values from `details`, and never parse `message`, which is for a person and may change. A detail that does not apply is absent; a key a kind carries keeps appearing in later versions.",
+  "description": "One failure as matra reports it: the serde form of `matra::domain::Error` (`kind`, `message`, `details`), and of `matra::domain::DocumentError`, which adds `path`. Python's `Engine.analyze_all` yields the second for a document that failed, and every Python exception matra raises carries the first as `kind`, `str(exc)` and `details`. Read by the same rules as the document schema: ignore fields you do not recognize, treat every string set as open (`kind` and `io_kind` among them), and reject a major you do not know. Branch on `kind`, read values from `details`, and never parse `message`, which is for a person and may change. A detail that does not apply is absent; a key a kind carries keeps appearing in later versions. Schema 2.x reserves two names, so a reader can tell a document from a failed item: no minor adds a top-level `kind` to a document or a `provenance` to a failed item.",
   "type": "object",
   "required": ["kind", "message", "details"],
   "properties": {
-    "kind": {
-      "description": "The stable name of the failure: `model_not_found`, `model_invalid`, `parse_failed`, `input_too_large`, `unsupported_format`, `invalid_input` or `io`. An open set.",
-      "type": "string"
-    },
+    "kind": { "$ref": "#/$defs/ErrorKind" },
     "message": {
       "description": "The error's text, for a person. Every dynamic value in it is also in `details`, except on `invalid_input`, whose `details.reason` names the check that failed and whose message adds, for a person, the values that failed it.",
       "type": "string"
     },
-    "details": {
-      "description": "The values a caller acts on, by name: every dynamic value in `message`, except on `invalid_input` (see `message`). The keys depend on `kind`; each value is a string, a whole number or a boolean. One word, one meaning: `reason` is always the stable name of a check that failed, to branch on, and `cause` is always free text for a person.",
-      "type": "object",
-      "additionalProperties": { "type": ["string", "integer", "boolean"] }
-    },
+    "details": { "$ref": "#/$defs/ErrorDetails" },
     "path": {
       "description": "On a per-document failure only: the file the document came from, or null for input that never came from disk.",
       "type": ["string", "null"]
+    }
+  },
+  "$defs": {
+    "ErrorKind": {
+      "description": "The stable name of a failure, to branch on. An open set; the values listed are the ones known today.",
+      "anyOf": [
+        {
+          "enum": [
+            "model_not_found",
+            "model_invalid",
+            "parse_failed",
+            "input_too_large",
+            "unsupported_format",
+            "invalid_input",
+            "io"
+          ]
+        },
+        { "type": "string" }
+      ]
+    },
+    "ErrorDetails": {
+      "description": "The values a caller acts on, by name: every dynamic value in `message`, except on `invalid_input` (see `message`). The keys depend on `kind`; each value is a string, a whole number or a boolean. `path` for `model_not_found`; `cause` for `model_invalid`; `cause` for `parse_failed`, with `reason` when the engine's checks on what the parser or a reader returned failed; `reason` for `invalid_input`; `what`, `limit` and `actual` for `input_too_large`; `format` (when one was recognised) and `feature` (when one would read it) for `unsupported_format`; and for `io`, `io_kind` and `cause`, with `path` when the failure concerns a path matra named, and `url` and `retryable` when a download did not arrive. One word, one meaning: `reason` is always the stable snake_case name of a check that failed, to branch on (`threshold_not_finite`, `head_out_of_range`, ...; the errors reference lists them, an open set), and `cause` is always free text for a person. A key that does not apply is absent, and new keys may be added, so read the ones you know and ignore the rest.",
+      "type": "object",
+      "additionalProperties": { "type": ["string", "integer", "boolean"] }
+    },
+    "DocumentError": {
+      "description": "One document that failed: the error's own keys plus `path`. A failure reading or parsing one input does not end a walk over many (`analyze_all`): it arrives as one of these, in the position the document would have held. In Python, tell the two apart with `isinstance(item, matra.Document)`.",
+      "allOf": [{ "$ref": "#" }],
+      "required": ["path"]
     }
   },
   "allOf": [

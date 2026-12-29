@@ -1,0 +1,15 @@
+{
+  "format_version": 2,
+  "command": "analyze",
+  "input": "/nonexistent/path/to/file.md",
+  "result": null,
+  "error": {
+    "kind": "io",
+    "message": "io error: cannot read /nonexistent/path/to/file.md: No such file or directory (os error 2)",
+    "details": {
+      "io_kind": "not_found",
+      "path": "/nonexistent/path/to/file.md",
+      "cause": "cannot read /nonexistent/path/to/file.md: No such file or directory (os error 2)"
+    }
+  }
+}

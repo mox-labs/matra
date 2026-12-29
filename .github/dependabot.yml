@@ -79,3 +79,16 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       include: scope
+
+  # The TypeScript types' toolchain (typescript/package.json, bun.lock).
+  - package-ecosystem: bun
+    directory: "/typescript"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    labels:
+      - "type:chore"
+    commit-message:
+      prefix: "chore(deps)"
+      include: scope

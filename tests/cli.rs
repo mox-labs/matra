@@ -273,6 +273,12 @@ fn a_failure_under_json_is_an_envelope_on_stdout() {
     let (code, out, err) = run(&["analyze", missing, "--json"]);
     assert_eq!(code, 2);
     assert!(err.starts_with("matra: "), "{err}");
+    // The committed copy is what other languages' readers are tested on.
+    assert_eq!(
+        out,
+        include_str!("../spec/tests/cli/missing-file.json"),
+        "spec/tests/cli/missing-file.json is not what the command writes"
+    );
     let envelope = failure_envelope(&out);
     assert_eq!(envelope["command"], "analyze");
     assert_eq!(envelope["input"], missing);
