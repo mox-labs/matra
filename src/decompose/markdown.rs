@@ -57,6 +57,7 @@ fn options() -> Options {
 }
 
 fn read(input: &str) -> Read {
+    let input = &bare_returns_as_newlines(input);
     let mut events = Parser::new_ext(input, options()).into_offset_iter();
     let mut reader = Reader::new(input);
     for (event, range) in events.by_ref() {
@@ -67,6 +68,17 @@ fn read(input: &str) -> Read {
     }
     reader.recover_duplicate_definitions();
     reader.finish()
+}
+
+/// `input` with each `\r` that no `\n` follows as `\n`, byte for byte, so
+/// every offset holds. CommonMark ends a line at either, but pulldown-cmark
+/// ends a line of code only at `\n`, and drops text after a bare `\r`.
+fn bare_returns_as_newlines(input: &str) -> String {
+    let lines: Vec<String> = input
+        .split("\r\n")
+        .map(|part| part.replace('\r', "\n"))
+        .collect();
+    lines.join("\r\n")
 }
 
 /// The link reference definitions in `input[from..to]`, read on their
@@ -682,6 +694,18 @@ mod tests {
         assert_eq!(slice(md, s.paragraphs[0].2), "One line\r\nand the next.");
         assert_eq!(s.paragraphs[0].1, "One line\nand the next.");
         assert_eq!(slice(md, s.paragraphs[1].2), "Second.");
+    }
+
+    /// Regression: a line that opened with a bare `\r` after an indented
+    /// code block was in no paragraph and no skipped span.
+    #[test]
+    fn a_bare_carriage_return_ends_a_line() {
+        let md = "\tw\n\rx y";
+        let s = shape(md);
+        assert_eq!(s.skipped, [(SkippedKind::Code, Span::new(1, 2))]);
+        assert_eq!(s.paragraphs.len(), 1);
+        assert_eq!(s.paragraphs[0].1, "x y");
+        assert_eq!(slice(md, s.paragraphs[0].2), "x y");
     }
 
     /// Regression: blockquote text lost its `>` markers by string
