@@ -45,7 +45,7 @@ use crate::domain;
 ///   the form may stand for any run of whitespace in the text. Spans
 ///   follow token order across the whole paragraph and do not overlap.
 ///   The engine maps them into the analysed text.
-/// - `text` is the surface form. Set `is_punct` for punctuation (UPOS
+/// - `text` is the surface form, never empty. Set `is_punct` for punctuation (UPOS
 ///   `PUNCT`), since word counts skip it, and `misc` to `SpaceAfter=No`
 ///   where no space follows, since the sentence's text is rebuilt from
 ///   the forms. The other columns hold what the parser emitted, `_` or

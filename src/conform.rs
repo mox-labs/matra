@@ -144,7 +144,7 @@ pub(crate) fn read(text: &str, read: &Read) -> Result<()> {
 /// | `head_cycle` | following heads from a token never reaches the root |
 /// | `token_span_invalid` | a span is reversed, runs past the paragraph, or splits a character |
 /// | `token_span_order` | a span starts before the previous token's span ends |
-/// | `token_form_mismatch` | the paragraph text at a span is not the token's form |
+/// | `token_form_mismatch` | the paragraph text at a span is not the token's form, or the form is empty |
 pub(crate) fn parse(paragraph: usize, text: &str, sentences: &[Vec<Token>]) -> Result<()> {
     let mut cursor = 0;
     for (index, tokens) in sentences.iter().enumerate() {

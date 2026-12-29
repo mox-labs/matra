@@ -91,6 +91,7 @@ enum Broken {
     SpanPastTheText,
     SpansOutOfOrder,
     FormElsewhere,
+    EmptyForm,
 }
 
 impl NlpProvider for Broken {
@@ -112,6 +113,10 @@ impl NlpProvider for Broken {
                 tokens[1].span = tokens[0].span;
             }
             Broken::FormElsewhere => tokens[2].text = "fell.".to_string(),
+            Broken::EmptyForm => {
+                tokens[2].text = String::new();
+                tokens[2].span.byte_end = tokens[2].span.byte_start;
+            }
         }
         Ok(sentences)
     }
@@ -182,6 +187,7 @@ fn every_broken_rule_is_caught_and_named() {
         (Broken::SpanPastTheText, "token_span_invalid"),
         (Broken::SpansOutOfOrder, "token_span_order"),
         (Broken::FormElsewhere, "token_form_mismatch"),
+        (Broken::EmptyForm, "token_form_mismatch"),
     ] {
         let err = Engine::with_parser(parser)
             .analyze(Input::text("The river rose.", Format::PlainText))
@@ -465,7 +471,7 @@ fn every_broken_piece_rule_is_caught_and_named() {
     let the = || TextPiece::verbatim("The ", Span::new(3, 7));
     let river = || TextPiece::verbatim("river", Span::new(10, 15));
     let not_a_span = "not a span of the analysed text";
-    let not_within = "is not within";
+    let not_within = "not within";
     let cases = [
         // `from` is a span of the analysed text.
         (
@@ -497,16 +503,16 @@ fn every_broken_piece_rule_is_caught_and_named() {
         // A verbatim piece is the analysed text it names.
         (
             vec![the(), TextPiece::verbatim("River", Span::new(10, 15))],
-            "not the piece's text",
+            "not that text",
         ),
         (
             vec![the(), TextPiece::verbatim("", Span::new(10, 15))],
-            "not the piece's text",
+            "not that text",
         ),
         // Text stands for at least one byte.
         (
             vec![the(), TextPiece::whole("x", Span::new(8, 8))],
-            "is empty",
+            "empty, and that text is not",
         ),
         // A piece with no text is held to the rules too.
         (
@@ -518,7 +524,10 @@ fn every_broken_piece_rule_is_caught_and_named() {
         let err = read_html(pieces.clone()).expect_err("a broken read fails the document");
         let (reason, cause) = check_of(&err);
         assert_eq!(reason.as_deref(), Some("paragraph_text_mismatch"), "{err}");
-        assert!(cause.contains("block 1, a paragraph: piece 2"), "{cause}");
+        assert!(
+            cause.contains("block 1, a paragraph: it takes text from "),
+            "{cause}"
+        );
         assert!(cause.contains(wrong), "{pieces:?}: {cause}");
     }
 }
