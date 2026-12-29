@@ -128,20 +128,20 @@
     {
       "compression_ratio": null,
       "kind": "list_item",
-      "lexical_density": 0.5789,
-      "readability_grade": 5.5045,
-      "sentences": 2,
-      "text": "deps is always the string _, the CoNLL-U empty marker. The underlying udpipe-rs binding does not surface column 9.",
-      "words": 21
+      "lexical_density": 0.5135,
+      "readability_grade": 6.4416,
+      "sentences": 3,
+      "text": "deps is always empty. The underlying udpipe-rs binding does not surface column 9. A column with nothing in it is empty, not the CoNLL-U placeholder _, so code that writes a CoNLL-U file writes the _ itself.",
+      "words": 39
     },
     {
       "compression_ratio": null,
       "kind": "list_item",
-      "lexical_density": 0.6053,
-      "readability_grade": 12.0042,
+      "lexical_density": 0.6389,
+      "readability_grade": 12.4078,
       "sentences": 3,
-      "text": "xpos and misc carry whatever the model emits, and can be _ or empty. features is converted from the column: Mood=Ind|Tense=Pres becomes two entries, a multi-valued feature (Case=Nom,Acc) keeps its value unsplit, and _ becomes an empty map.",
-      "words": 45
+      "text": "xpos and misc carry whatever the model emits, and can be empty. features is converted from the column: Mood=Ind|Tense=Pres becomes two entries, a multi-valued feature (Case=Nom,Acc) keeps its value unsplit, and _ becomes an empty map.",
+      "words": 43
     },
     {
       "compression_ratio": null,
@@ -486,13 +486,13 @@
       "words": 81
     },
     {
-      "compression_ratio": 0.4905,
+      "compression_ratio": 0.4893,
       "kind": "paragraph",
-      "lexical_density": 0.5,
-      "readability_grade": 6.7557,
+      "lexical_density": 0.504,
+      "readability_grade": 6.9378,
       "sentences": 8,
-      "text": "A stretch of the analysed text in UTF-8 bytes, so &text[span.byte_start..span.byte_end] is the stretch. Bytes rather than characters: a caller in a language that indexes strings by character converts. The unit is in the field names because a byte span used to slice a character-indexed string, a Python str, is right on ASCII and wrong, with no error, after the first character outside it. Span::new(byte_start, byte_end) is the constructor. Span::of_form(text, from, form) -> Option<Span> is where a token's form lies in text, from the first character at or after byte from that is not whitespace, a run of whitespace in the form matching any run in the text; None when it is not there. The engine checks a parser's spans by the same rule.",
-      "words": 135
+      "text": "A stretch of the analysed text in UTF-8 bytes, so &text[span.byte_start..span.byte_end] is the stretch. Bytes rather than characters: a caller in a language that indexes strings by character converts. The unit is in the field names because a byte span used to slice a character-indexed string, a Python str, is right on ASCII and wrong, with no error, after the first character outside it. Span::new(byte_start, byte_end) is the constructor. Span::of_form(text, from, form) -> Option<Span> is where a token's form lies in text, from the first character at or after byte from that is not whitespace, a run of whitespace in the form matching any non-empty run in the text; None when it is not there. The engine checks a parser's spans by the same rule.",
+      "words": 136
     },
     {
       "compression_ratio": 0.6083,

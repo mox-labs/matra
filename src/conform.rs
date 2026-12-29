@@ -384,8 +384,8 @@ mod tests {
         );
     }
 
-    /// Whitespace inside a form matches any run of whitespace, the rule
-    /// the UDPipe adapter places spans by; a span splitting a character
+    /// Whitespace inside a form matches any non-empty run of whitespace, the
+    /// rule the UDPipe adapter places spans by; a span splitting a character
     /// is refused rather than sliced.
     #[test]
     fn spans_follow_the_form_rule() {

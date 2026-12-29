@@ -18,7 +18,7 @@
 //!
 //! Every column is written as matra holds it. Two things are not in matra's
 //! tokens and so are not in the output: multiword token ranges (the UDPipe
-//! binding returns words only) and the enhanced graph (always `_`). A run
+//! binding returns words only) and the enhanced graph (written `_`). A run
 //! of whitespace inside a form or a lemma would break a CoNLL-U line, so it
 //! is written as one space, and the count of such rewrites is printed.
 //!
