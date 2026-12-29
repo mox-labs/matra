@@ -270,3 +270,6 @@ figures/pages/guides/typescript/measures.json
 reference/typescript.html
 reference/typescript.md
 figures/pages/reference/typescript/measures.json
+guides/migrate-to-0-4.html
+guides/migrate-to-0-4.md
+figures/pages/guides/migrate-to-0-4/measures.json

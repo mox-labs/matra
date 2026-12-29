@@ -1,0 +1,255 @@
+{
+  "generator": {
+    "matra": "0.3.0",
+    "udpipe_model": {
+      "name": "english-ewt-ud-2.5-191206",
+      "sha256": "784bd0fa85e3d831fd02a55290d0acfd05c953159dc38cc33d52e1b28add9957"
+    }
+  },
+  "page": "guides/migrate-to-0-4.md",
+  "paragraphs": [
+    {
+      "compression_ratio": 0.5728,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": 5.3236,
+      "sentences": 2,
+      "text": "Most code moves from 0.3 to 0.4 by changing the version number, but a few answers change with no warning. If you call matra on files or ordinary text, let it choose the format or name one it reads, and never read a token's deps or compare the schema version, you have nothing to change but the version.",
+      "words": 59
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.4444,
+      "readability_grade": 0.5941,
+      "sentences": 3,
+      "text": "To find out, run this at the root of your code. No match means you have no code to change. Each match names the section to read.",
+      "words": 27
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.6154,
+      "readability_grade": 6.7262,
+      "sentences": 1,
+      "text": "Nothing warns you about these: the code runs and gives a different answer.",
+      "words": 13
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5641,
+      "readability_grade": 4.1912,
+      "sentences": 4,
+      "text": "Affects Rust, Python and the command line. matra's parser has no enhanced dependency graph to report. 0.3 wrote _ in every token's deps; 0.4 leaves it empty, as misc already was. A comparison with _ is now always false.",
+      "words": 41
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.4848,
+      "readability_grade": 2.6455,
+      "sentences": 2,
+      "text": "Code that writes a CoNLL-U file now writes the _ itself, or column 9 comes out empty. Documents you saved with 0.3 still hold _, so code that reads both tests for both.",
+      "words": 34
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5135,
+      "readability_grade": 4.6745,
+      "sentences": 3,
+      "text": "Affects code that compares provenance.schema with \"2.0\", or refuses a key it does not know. The schema is \"2.1\", and provenance gains reader, which names what read the input. Compare the major only, and ignore unknown keys.",
+      "words": 37
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5263,
+      "readability_grade": 4.2624,
+      "sentences": 3,
+      "text": "There is nothing to edit. Markdown with a lone carriage return after an indented code block lost the paragraph that followed, and 0.4 reads it. Counts and scores for such a file change, so refresh any you saved.",
+      "words": 38
+    },
+    {
+      "compression_ratio": 0.6222,
+      "kind": "paragraph",
+      "lexical_density": 0.5439,
+      "readability_grade": 8.5769,
+      "sentences": 5,
+      "text": "Affects Rust's Input::text and Python's analyze(text) and analyze_all(texts=...). Text that starts with %PDF, or with a DOCX file's signature, is now refused as that format, as the same bytes always were. 0.3 analysed it as prose. You see Error::UnsupportedFormat or matra.UnsupportedFormatError, kind unsupported_format, with format pdf or docx in details. From analyze_all it is one failed item.",
+      "words": 64
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.4545,
+      "readability_grade": 1.5727,
+      "sentences": 1,
+      "text": "If the text really is prose, pass it as a block:",
+      "words": 11
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": 6.5078,
+      "sentences": 1,
+      "text": "A block is one paragraph, so split the text at its blank lines first if it has several.",
+      "words": 18
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.6154,
+      "readability_grade": 8.2131,
+      "sentences": 2,
+      "text": "Affects Python and the command line, where code handles the failure. A format name matra cannot read is now unsupported_format everywhere, with the name in details.format.",
+      "words": 27
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.6111,
+      "readability_grade": 7.7278,
+      "sentences": 3,
+      "text": "An except matra.InvalidInputError no longer catches it. except ValueError still does, and the command line still exits 2.",
+      "words": 18
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.65,
+      "readability_grade": 4.71,
+      "sentences": 4,
+      "text": "Affects Rust code that deserializes a document. Documents saved by 0.3 still read. Two that used to pass now fail:",
+      "words": 20
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.6429,
+      "readability_grade": 7.6098,
+      "sentences": 2,
+      "text": "A document cut by matra analyze --json --depth still reads, but summarize, keyphrases and clusters refuse it when the cut removed what they need, with kind invalid_input and reason document_cut. 0.3 returned an empty result. Save the whole document: leave --depth out.",
+      "words": 42
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.5417,
+      "readability_grade": 8.18,
+      "sentences": 1,
+      "text": "A document, summary, keyphrases or clusters whose provenance.schema is not 2. and a number fails to deserialize, with a serde error naming the version.",
+      "words": 24
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.4872,
+      "readability_grade": 4.9108,
+      "sentences": 3,
+      "text": "Affects markdown close to 8 MiB made mostly of character references. The text read from it is now held to the same cap as the input, so it can fail with kind input_too_large and what input. Split the file.",
+      "words": 40
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5357,
+      "readability_grade": 6.9471,
+      "sentences": 3,
+      "text": "Config::summary_method() and Config::keyphrases_method() return the method, not its name. The error is error[E0308], mismatched types. Drop your own match on the name, or call .name() for the string.",
+      "words": 31
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5625,
+      "readability_grade": 7.0738,
+      "sentences": 3,
+      "text": "A reader needs a new method, identity, or you see error[E0046], missing identity. It is recorded in provenance.reader. Put a version in the name, and change it when the reader's output changes.",
+      "words": 34
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5385,
+      "readability_grade": 5.8185,
+      "sentences": 1,
+      "text": "Two outputs that 0.3 let through now fail the document with kind parse_failed:",
+      "words": 13
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.5862,
+      "readability_grade": 9.1891,
+      "sentences": 2,
+      "text": "reason paragraph_text_mismatch: a reader's ReadBlock::paragraph holds only the start of the text its span covers. End the span where the text ends, or use ReadBlock::assembled if you drop markup.",
+      "words": 32
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.6,
+      "readability_grade": 7.7883,
+      "sentences": 2,
+      "text": "reason token_form_mismatch: a parser returned a token with an empty form. Leave that token out.",
+      "words": 15
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.381,
+      "readability_grade": 2.5526,
+      "sentences": 2,
+      "text": "A parser of your own should also leave a column empty where it has no value, not _. Nothing checks this.",
+      "words": 20
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.7143,
+      "readability_grade": 11.5829,
+      "sentences": 2,
+      "text": "Provenance::new takes the reader's identity second. The error is error[E0061], wrong number of arguments.",
+      "words": 17
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.6,
+      "readability_grade": 3.855,
+      "sentences": 2,
+      "text": "These change nothing at run time. A type checker or a code generator reports them.",
+      "words": 15
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.5238,
+      "readability_grade": 5.924,
+      "sentences": 2,
+      "text": "HearstPair[\"pattern\"] is HearstPattern | str. Code that passes it on as a HearstPattern needs a check first, or a str annotation.",
+      "words": 22
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.5333,
+      "readability_grade": 3.0683,
+      "sentences": 2,
+      "text": "FormatName gains pdf and docx. An exhaustive match over it needs a case for them.",
+      "words": 15
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.6111,
+      "readability_grade": 10.2089,
+      "sentences": 2,
+      "text": "In matra --schema blocks, the definitions Heading and Paragraph are HeadingBlock and ParagraphBlock. Update a $ref to #/$defs/Heading.",
+      "words": 21
+    }
+  ]
+}
