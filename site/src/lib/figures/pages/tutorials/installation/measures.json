@@ -86,7 +86,7 @@
       "lexical_density": 0.5091,
       "readability_grade": 7.1507,
       "sentences": 2,
-      "text": "This installs the library and the matra command together; the command is the same program as the CLI binary above, so uvx 'matra>=0.3' analyze essay.md and the installed binary do the same thing. Keep the version floor in the line: why the install lines name a version says what an unpinned one can give you.",
+      "text": "This installs the library and the matra command together; the command is the same program as the CLI binary above, so uvx 'matra>=0.4' analyze essay.md and the installed binary do the same thing. Keep the version floor in the line: why the install lines name a version says what an unpinned one can give you.",
       "words": 56
     },
     {
@@ -203,7 +203,7 @@
       "lexical_density": 0.5238,
       "readability_grade": 4.559,
       "sentences": 1,
-      "text": "matra installed as a Rust crate, a CLI binary, a Python package, or some combination, all from the same 0.3.x core.",
+      "text": "matra installed as a Rust crate, a CLI binary, a Python package, or some combination, all from the same 0.4.x core.",
       "words": 22
     },
     {

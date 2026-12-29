@@ -8,9 +8,9 @@ The `matra` command the Python package installs is not a Python program. From 0.
 
 ## Why every install line names a version
 
-An unpinned install line takes whatever the registry hands out. Today that is 0.3.x on crates.io and PyPI, and it will not stay that way. 0.1.0 is also still published, and its `matra` is the separate Python implementation above. So is 0.2, whose surface 0.3.0 renamed throughout. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.
+An unpinned install line takes whatever the registry hands out. Today that is 0.4.x on crates.io and PyPI, and it will not stay that way. 0.1.0 is also still published, and its `matra` is the separate Python implementation above. So are 0.2, whose surface 0.3.0 renamed throughout, and 0.3, some of whose answers 0.4.0 changed. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.
 
-The Python lines take a floor, `'matra>=0.3'`, because what they claim holds for 0.3.0 and every release after it, and an exact pin would still name 0.3.0 after a later release ships. The cargo lines take a caret requirement, `matra@0.3` and `--version '^0.3'`, which is how cargo states a version. Cargo reads a change in the first non-zero component as breaking, so the caret accepts 0.3.0 and later 0.3 releases and stops short of 0.4.0, which a floor would not.
+The Python lines take a floor, `'matra>=0.4'`, because what they claim holds for 0.4.0 and every release after it, and an exact pin would still name 0.4.0 after a later release ships. The cargo lines take a caret requirement, `matra@0.4` and `--version '^0.4'`, which is how cargo states a version. Cargo reads a change in the first non-zero component as breaking, so the caret accepts 0.4.0 and later 0.4 releases and stops short of 0.5.0, which a floor would not.
 
 ## Same program, different builds
 

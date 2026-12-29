@@ -45,13 +45,13 @@
       "words": 17
     },
     {
-      "compression_ratio": 0.5955,
+      "compression_ratio": 0.5756,
       "kind": "paragraph",
-      "lexical_density": 0.4528,
-      "readability_grade": 4.518,
-      "sentences": 3,
-      "text": "An install line with no version takes the newest release on the registry. 0.1.0 is still published, and its matra command is a separate Python implementation with its own --json shape and a model directory fixed at ~/.matra/models. 0.2 is published too, with the surface Migrate from 0.2 to 0.3 moves you off.",
-      "words": 54
+      "lexical_density": 0.4167,
+      "readability_grade": 3.0767,
+      "sentences": 2,
+      "text": "An install line with no version takes the newest release on the registry. 0.1.0 is still published, and its matra command is a separate Python implementation with its own --json shape and a model directory fixed at ~/.matra/models. 0.2 and 0.3 are published too; Migrate from 0.2 to 0.3 and Migrate from 0.3 to 0.4 list what changed after each.",
+      "words": 61
     },
     {
       "compression_ratio": null,

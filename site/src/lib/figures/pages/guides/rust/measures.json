@@ -569,11 +569,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.375,
-      "readability_grade": 1.5,
+      "lexical_density": 0.4091,
+      "readability_grade": 4.2545,
       "sentences": 2,
-      "text": "These traits are Rust only in 0.3.0. Python takes an embedder of your own, and not yet a parser, a reader or a source.",
-      "words": 24
+      "text": "These traits are Rust only. Python takes an embedder of your own, and not yet a parser, a reader or a source.",
+      "words": 22
     }
   ]
 }

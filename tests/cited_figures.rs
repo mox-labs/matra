@@ -9,7 +9,7 @@
 //!
 //! That is not hypothetical. Three wrong figures shipped across three review
 //! rounds of one branch, and the margin that carries the whole lesson of the
-//! semantic example is 0.0219: a near-duplicate pair scores 0.8281 against a
+//! semantic example is 0.0221: a near-duplicate pair scores 0.8279 against a
 //! cutoff of 0.85, and the example exists to show that the cutoff calls them
 //! unrelated. An ordinary edit to either guide can push that pair over the
 //! line, at which point two pages teach the opposite of what they say, in
@@ -38,19 +38,19 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
     vec![
         (
             "site/content/guides/cli.md",
-            "27200:13bed1214de431d0",
-            "the 0.8281 pair score in site/content/guides/semantic-clusters.md \
-             and skills/matra/references/semantic.md, and the 0.5800 unrelated score",
+            "27205:1dd5da463a9f58d8",
+            "the 0.8279 pair score in site/content/guides/semantic-clusters.md \
+             and skills/matra/references/semantic.md, and the 0.5822 unrelated score",
         ),
         (
             "site/content/guides/rust.md",
-            "28555:a0780f4de96e5c18",
-            "the 0.8281 pair score and the 0.6121 unrelated score, in the same two files",
+            "28546:0fdb961d3fd15824",
+            "the 0.8279 pair score and the 0.6121 unrelated score, in the same two files",
         ),
         (
             "site/content/roadmap.md",
             "34788:3ebc285ade18109c",
-            "the 0.5800 and 0.6121 unrelated scores, in the same two files",
+            "the 0.5822 and 0.6121 unrelated scores, in the same two files",
         ),
         (
             "site/content/reference/errors.md",
