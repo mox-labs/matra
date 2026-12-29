@@ -49,7 +49,7 @@ A change that's good engineering but violates ACES is not good for matra. ACES v
 
 - `#[non_exhaustive]` on every public enum and every public struct with public fields? (Unit structs like `FileSource` and builders with private fields such as `TokenBuilder` are correctly without it: the attribute would block construction that callers need.)
 - Every new public type/function/method has rustdoc with at least one example or a doc-test?
-- No method-only aggregates added to types that cross FFI (Python via pythonize, future WASM via serde-wasm-bindgen). Methods do not cross; only fields do.
+- No method-only aggregates added to types that cross FFI (Python via pythonize, TypeScript as JSON text). Methods do not cross; only fields do.
 - Names cross-language: does the new name read clearly as a Python dict key and as a TypeScript interface field?
 
 ### 3. Error tier discipline
