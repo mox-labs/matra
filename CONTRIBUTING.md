@@ -51,7 +51,8 @@ they are the reasons behind the code that exists, and `RFC-NNNN` and
 `EP-NNNN` cite them.
 
 Each milestone is one pull request: a sequence of atomic commits on a
-short-lived branch, opened against `main`, reviewed, then merged. Every
+short-lived branch, opened against `main`, or `next` when it breaks the
+public API, reviewed, then merged. Every
 commit on the branch is its own logical unit so the history reads as a
 series of small, auditable steps. After merge, the branch is deleted and
 the tracking issue ticks the milestone and links the pull request.
@@ -189,14 +190,33 @@ Branch protection is the owner's to change; no agent changes it.
 
 ---
 
+## Versions and branches
+
+Every registry carries the same version. Until 1.0, the middle number says
+whether an upgrade can break you, as
+[Cargo reads it](https://doc.rust-lang.org/cargo/reference/semver.html):
+
+| Release | What it may hold | Work goes to |
+|---|---|---|
+| 0.3.0 to 0.3.1 | Fixes and additions. Code that worked still works. | `main` |
+| 0.3 to 0.4 | Breaking changes, each marked **Breaking** in `CHANGELOG.md` and covered by a migration guide on the docsite. | `next` |
+
+A change is breaking when it can stop a caller's code from working, or change
+what it means, in Rust, Python, the command line or the JSON. So `main`,
+and the docsite built from it, stay compatible with the released version, and
+`next` goes into `main` at the release. A fix goes to `main` even when `next` has moved on; a
+maintainer carries it over. If you are not sure, open against `main` and say
+so. From 1.0 the first number takes this role.
+
+---
+
 ## How releases work
 
 **Trigger:** release when something user-visible justifies it. Architecture
 change, breaking surface change, security-relevant fix, new feature. Not
 on a calendar.
 
-**Cadence:** pre-1.0, releases typically follow a proposal's work shipping. Post-1.0,
-semver discipline binds.
+**Cadence:** pre-1.0, releases typically follow a proposal's work shipping.
 
 **Process:** Claude prepares and dispatches a release, and the owner
 decides when it publishes.
@@ -258,6 +278,23 @@ web UIs, and the 0.2.0 release is what proved each one matters:
 
 ## How to contribute
 
+### Before you start on an issue
+
+- Search the open issues and pull requests for the same thing.
+- Comment on the issue to say you are taking it. Nobody assigns it: the
+  comment is enough, and it lapses after a week without a pull request. A
+  maintainer starting a fix says so there too.
+- A small bug fix needs no issue first. A change to the public API starts with
+  a proposal ([How decisions are made](#how-decisions-are-made)).
+
+### Work done with AI
+
+Welcome, and judged like any other: most of matra is written this way. Say
+in the pull request what the tool did, as you would credit a person. You
+answer for the change, so run it, read it, and be ready to explain it. Fix
+something you found or an issue asks for, one pull request at a time; bulk
+or speculative pull requests are closed.
+
 ### File an issue
 
 - Bug: `.github/ISSUE_TEMPLATE/bug_report.md` (auto-applied).
@@ -275,15 +312,16 @@ For anything open-ended, use Discussions instead of Issues. We organize
 discussions into categories (configured in the GitHub UI):
 
 - **Announcements**: release notes, project status.
-- **Ideas**: half-formed thoughts, "what if" questions.
-- **Ideas for proposals**: design ideas you want feedback on before writing an enhancement proposal.
+- **General**: anything the others do not fit.
+- **Ideas**: half-formed thoughts, "what if" questions, and designs you want feedback on before writing a proposal.
 - **Q&A**: usage questions.
 - **Show and tell**: things you built with matra.
 
 ### Open a PR
 
 1. Fork; create a branch named after the work (e.g. `epr-0001/m2-skill-references`,
-   `fix/symlink-rejection`, `docs/clarify-tree-walk`).
+   `fix/symlink-rejection`, `docs/clarify-tree-walk`), from `main`, or from
+   `next` for a breaking change ([Versions and branches](#versions-and-branches)).
 2. Run `just install-hooks` once on a fresh clone. The hook runs the Rust
    gates (fmt, check, clippy, doc, test on both feature configurations)
    plus the boundary check. CI runs those too, and additionally the
