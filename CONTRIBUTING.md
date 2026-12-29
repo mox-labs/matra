@@ -1,23 +1,43 @@
 # Contributing to matra
 
-matra is a Claude-managed open-source project. This document explains how
-the repository is run so that anyone (human contributor, AI collaborator,
-or curious onlooker) can see how decisions are made, where plans live,
-and how to participate.
+matra is an agent-managed project, stewarded by a collective of people and
+agents. Its primary author sets the direction, Claude does most of the
+engineering, and anyone can join in, person or agent, with whatever tools
+they like.
 
-If you are an agent contributing to matra, [AGENTS.md](./AGENTS.md) is the
-short form of this document: the build and gate commands, the boundary
-rules, and the shape of a pull request.
+Nobody has to be asked before starting, and no one's spare time is the limit
+on what gets in. The repository carries what an agent needs to do the work
+well, and the checks decide what merges, not who or what wrote it.
 
-For how the project is maintained, explained for an outside reader (the
-agents and their methods, routing, the verification gate, who decides what,
-and how lessons become gates), see
+1. **Clone it and open it in your agent.** It finds the project's
+   instructions and skills by itself.
+2. **Say what you want to change.** The instructions cover the architecture,
+   the tests, the changelog and which branch to use.
+3. **Run `just check`**, or let the agent. It is the same set of checks the
+   pull request meets.
+4. **Open the pull request.** Claude merges it when the checks pass and the
+   review finds nothing that blocks.
+
+## What holds the quality
+
+| Question | What answers it |
+|---|---|
+| Does it do what it says? | Tests of behaviour, in Rust and Python, and properties run over thousands of generated documents: no part of a document is lost without a record of it |
+| Do Rust, Python and the command line agree? | One set of cases in `spec/tests/`, run through each |
+| How accurate is the parsing? | Scored on a public test set beside the publisher's figures, in [`lab/parser-accuracy/`](lab/parser-accuracy/README.md) |
+| Does it survive bad input? | Size limits where input enters, a guard around the C++ parser, and tests with hostile documents |
+| Are the dependencies sound? | An audit of advisories and licences on every pull request |
+| Does an upgrade break me? | A check of the public Rust API against the last release, on every pull request into `main` |
+| Is the design still intact? | The layer rules, checked by machine |
+| Are the docs true? | The examples are run, and the links, figures and names checked |
+| Is the release what the source says? | A signed record of where each file was built, which you can verify ([`SECURITY.md`](SECURITY.md)) |
+
+A model also reads each pull request for what a check cannot see. It is a
+second reading and not a guarantee: the checks are the verification.
+
+The rest of this page is reference, for you or your agent.
 [How matra is maintained](site/content/explanation/how-matra-is-maintained.md)
-on the docsite.
-
-The working values are **transparency** (decisions are visible),
-**auditability** (every change has a trail), and **reversibility** (every
-change can be backed out cleanly).
+explains the arrangement.
 
 ---
 
@@ -204,9 +224,8 @@ whether an upgrade can break you, as
 A change is breaking when it can stop a caller's code from working, or change
 what it means, in Rust, Python, the command line or the JSON. So `main`,
 and the docsite built from it, stay compatible with the released version, and
-`next` goes into `main` at the release. A fix goes to `main` even when `next` has moved on; a
-maintainer carries it over. If you are not sure, open against `main` and say
-so. From 1.0 the first number takes this role.
+`next` goes into `main` at the release. A fix goes to `main` even when
+`next` has moved on, and is carried over. If you are not sure, use `main`. From 1.0 the first number takes this role.
 
 ---
 
@@ -277,23 +296,6 @@ web UIs, and the 0.2.0 release is what proved each one matters:
 ---
 
 ## How to contribute
-
-### Before you start on an issue
-
-- Search the open issues and pull requests for the same thing.
-- Comment on the issue to say you are taking it. Nobody assigns it: the
-  comment is enough, and it lapses after a week without a pull request. A
-  maintainer starting a fix says so there too.
-- A small bug fix needs no issue first. A change to the public API starts with
-  a proposal ([How decisions are made](#how-decisions-are-made)).
-
-### Work done with AI
-
-Welcome, and judged like any other: most of matra is written this way. Say
-in the pull request what the tool did, as you would credit a person. You
-answer for the change, so run it, read it, and be ready to explain it. Fix
-something you found or an issue asks for, one pull request at a time; bulk
-or speculative pull requests are closed.
 
 ### File an issue
 
