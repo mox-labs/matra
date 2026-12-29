@@ -536,6 +536,11 @@ jobs:
           toolchain: stable
           targets: wasm32-unknown-unknown
       - uses: ./.github/actions/typescript-tools
+      # The build starts two cargo commands at once. The first cargo run here
+      # installs what rust-toolchain.toml adds, and two installing it together
+      # break each other, which failed the first 0.4.0 run.
+      - name: Install the toolchain's components before the build
+        run: cargo --version
       - name: Build the npm package
         run: bash scripts/build-npm.sh
       - name: Install it and start it
