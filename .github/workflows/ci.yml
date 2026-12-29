@@ -206,6 +206,18 @@ jobs:
             "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip" \
             "$BUN_SHA256"
           unzip -q -j "$RUNNER_TEMP/bun.zip" bun-linux-x64/bun -d "$bin"
+      # The committed types are what spec/schema/v2/ generates, and a
+      # type-checked program reads what the command line writes. A step here
+      # rather than a job of its own, because this job has bun and the set of
+      # required check names does not change.
+      - name: Types from the schema, and the TypeScript program that reads them
+        run: |
+          set -euo pipefail
+          bun scripts/gen-types.ts --check
+          cd typescript
+          bun install --frozen-lockfile
+          bun run check
+          bun run test
       # Gate 8 regenerates the figure data with the released pipeline, so the
       # job builds matra (with model2vec) and needs both models.
       - name: Install Rust toolchain

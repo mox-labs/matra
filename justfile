@@ -12,13 +12,13 @@ default:
 # ---------------------------------------------------------------------------
 
 # Run the local gate suite: the Rust gates, the boundary check, the docsite
-# floor, the blueprint citation check and the .claude/ citation check, which
-# CI also runs, plus the Python
+# floor, the blueprint citation check, the .claude/ citation check and the
+# generated types, which CI also runs, plus the Python
 # lint, the end-to-end sandbox test and the version sync, which CI does not run
 # on a pull request.
 # CI additionally runs cargo-deny, cargo-semver-checks, the wheel build and
 # mypy.
-check: fmt-check check-rust check-rust-no-default check-wasm clippy clippy-no-default doc test test-cli test-no-default lint-py boundary test-sandbox docs-floor blueprint-refs claude-citations version-sync
+check: fmt-check check-rust check-rust-no-default check-wasm clippy clippy-no-default doc test test-cli test-no-default lint-py boundary test-sandbox docs-floor blueprint-refs claude-citations typescript version-sync
     @echo ""
     @echo "all gates pass"
 
@@ -108,6 +108,19 @@ blueprint-refs:
 claude-citations:
     bash scripts/test-claude-citations.sh
     bash scripts/check-claude-citations.sh
+
+# Run after any change to spec/schema/v2/ and commit what it writes:
+# typescript/src/types.ts and python/matra/types.py.
+# Generate the TypeScript and Python types from the JSON Schemas.
+types:
+    bun scripts/gen-types.ts
+
+# Both generated files are what the schemas generate, and a type-checked
+# program in typescript/test/ reads what the command line writes.
+# Check the generated types and the TypeScript sources.
+typescript:
+    bun scripts/gen-types.ts --check
+    cd typescript && bun install --frozen-lockfile && bun run check && bun run test
 
 # The end-to-end sandbox script cannot report a clean result for a tree it did
 # not examine without saying so. Needs an unprivileged user for the unreadable and unwritable

@@ -34,6 +34,13 @@ those by hand.
 ### Added
 
 - `examples/parse_to_conllu.rs` writes matra's parse of a text file as CoNLL-U, and `lab/parser-accuracy/run.sh` scores the parsing model matra ships on the UD English EWT 2.5 test set with it, by the official CoNLL 2018 script. The Lab is left out of the crate package, as the blueprints are.
+- `typescript/`, in the repository and not published: TypeScript types for a document, a summary, keyphrases, clusters, a failure and block input, and `MatraError` (`kind`, `message`, `details`), built from the `error` of the `--json` envelope. CI type-checks a program that reads what `matra analyze --json` writes (EPR-0007, milestone 1).
+- `matra.types.ErrorKind`, the failure kinds as a `Literal`, and `HearstPattern`, `HearstSpan` and `HearstPair` in `matra.types.__all__`.
+
+### Changed
+
+- `python/matra/types.py` is generated from `spec/schema/v2/`, by the step that writes the TypeScript types (`just types`), and `just check` and CI fail when either differs from what the schemas generate. Its prose moved into the schemas' `description`s, so `matra --schema` prints it too. Every name keeps its import and its runtime shape. One annotation widens: `HearstPair["pattern"]` is `HearstPattern | str`, because the schema calls the patterns an open set.
+- The schemas gained the names the types need: `ErrorKind`, `ErrorDetails` and `DocumentError` in the error schema, `HearstPattern` in the document schema, and `HeadingBlock` and `ParagraphBlock` where the blocks schema said `Heading` and `Paragraph`. They accept and refuse what they did before. The document and error schemas now reserve two names: no 2.x minor adds a top-level `kind` to a document or a `provenance` to a failed item.
 
 ### Fixed
 

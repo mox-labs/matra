@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mox-labs.github.io/matra/schema/v2/clusters.schema.json",
   "title": "matra Clusters, schema 2.x",
-  "description": "A document's sentences grouped by the similarity of their embeddings: the serde form of `matra::domain::Clusters`, from `matra::clusters`. Model opinion, not structure: the scores belong to the embedder `provenance.parameters.embedder` names. A cluster is a connected component of the graph of sentence pairs whose cosine similarity is at least the threshold, so co-membership is transitive and never pairwise similarity; a sentence in no cluster had no edge. Schema 2.x, read by the same rules as the document schema: ignore fields you do not recognize, treat every string set as open (`method` among them), and reject a major you do not know. Every key listed here is always present. Each method scores on its own scale, so a score compares only with another score from the same method.",
+  "description": "A document's sentences grouped by the similarity of their embeddings: the serde form of `matra::domain::Clusters`, from `matra::clusters`. Model opinion, not structure, so it stands alone and is never attached to a document (RFC-0010): the scores belong to the embedder `provenance.parameters.embedder` names. A cluster is a connected component of the graph of sentence pairs whose cosine similarity is at least the threshold, so co-membership is transitive and never pairwise similarity; a sentence in no cluster had no edge. Schema 2.x, read by the same rules as the document schema: ignore fields you do not recognize, treat every string set as open (`method` among them), and reject a major you do not know. Every key listed here is always present. Each method scores on its own scale, so a score compares only with another score from the same method.",
   "type": "object",
   "required": ["provenance", "clusters", "edges"],
   "properties": {
@@ -32,7 +32,7 @@
   },
   "$defs": {
     "Cluster": {
-      "description": "One connected component.",
+      "description": "One connected component of the above-threshold similarity graph. Co-membership is transitive: two members can share a cluster without sharing an edge, and must never be read as pairwise similar.",
       "type": "object",
       "required": ["members"],
       "properties": {

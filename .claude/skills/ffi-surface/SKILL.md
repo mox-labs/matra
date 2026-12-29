@@ -94,7 +94,7 @@ When adding a `domain::Error` variant:
    - Bad input (caller's fault) → `ValueError`
    - I/O failure → `OSError`
    - Internal error → `RuntimeError`
-4. Declare the class in `python/matra/_core.pyi`, export it from `python/matra/__init__.py`, and list its details in `spec/schema/v2/error.schema.json`. `mypy.stubtest`, `python/tests/test_errors.py` and `tests/error_tables.rs` hold the stub, the module and the documented tables to it.
+4. Declare the class in `python/matra/_core.pyi`, export it from `python/matra/__init__.py`, list its kind and details in `spec/schema/v2/error.schema.json`, and run `just types`; the kind also goes in `ERROR_KINDS` (`python/matra/_types.py`). `mypy.stubtest`, `python/tests/test_errors.py` and `tests/error_tables.rs` hold the stub, the module and the documented tables to it.
 
 ## maturin dual-manifest contract
 

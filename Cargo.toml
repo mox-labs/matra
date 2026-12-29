@@ -17,6 +17,7 @@ categories = ["text-processing", "science"]
 # is `lab/`, the evals and experiments. `skills/matra/**` must
 # keep shipping: it is the agent-facing skill, and the crate is where it is
 # distributed from. Adding it here would remove public surface, not weight.
+# `typescript/` is the npm side, with its own manifest.
 # `site/` is the docsite, its pages under `site/content/`.
 # `tests/cited_figures.rs` and `tests/error_tables.rs` read `site/content/`,
 # which does not ship, so either would fail every `cargo test` run from the
@@ -29,6 +30,7 @@ exclude = [
     ".claude/*",
     "target/*",
     "site/*",
+    "typescript/*",
     "blueprints/*",
     "lab/*",
     "*.udpipe",

@@ -92,6 +92,14 @@ The optional `expect.sections` (each heading's `heading`, `level` and `span`), `
 
 `schema/v2/blocks.schema.json` is the schema of an input, not an output: the JSON array of headings and paragraphs the `blocks` format reads. It is closed, since matra refuses a `kind` or a field it does not know; the crate's schema lane in `src/lib.rs` holds the reader and the schema to the same refusals.
 
+## The types generated from the schema
+
+The schemas are the one place a field and its prose are written for a language other than Rust. `scripts/gen-types.ts` reads `schema/v2/` and writes two committed files: `python/matra/types.py`, the `TypedDict`s Python exports, and `typescript/src/types.ts`. Neither is edited by hand. To change a type or its documentation, change the schema (a `description` becomes the docstring) and run `just types`, which needs bun. `just check` and CI generate both again and fail when a committed file differs.
+
+What the schemas do not describe is written by hand: in Python the `Embedder` protocol, `ERROR_KINDS` and the names a `format=` or `method=` takes, in `python/matra/_types.py`, which `matra.types` exports; in TypeScript the `MatraError` class, in `typescript/src/error.ts`. The three keys only `--depth` removes are typed as present in both languages, because everything else matra returns carries them: a program that reads a document cut by `--depth` checks for them itself.
+
+`typescript/` is private and not published. `typescript/test/reads-cli-output.ts` is a program that reads two committed outputs of the command line through the types: the envelope in `site/examples/first-analysis/cli.json`, and the failure in `tests/cli/missing-file.json`. `just typescript` type-checks it, which compares the JSON itself with the types, and runs it.
+
 ## The outcome lane
 
 `tests/outcomes/outcomes.json` carries a whole `Document`, produced once by the pinned parser from the fixture's `input`, and cases for `summarize`, `keyphrases` and `clusters` over it: a summary's sentences by index, span and score, keyphrases by phrase, score and every occurrence, clusters by members and edges. `clusters` takes the fixture's own vectors, one per sentence, through an embedder that returns them, so the case pins the clustering rather than a model. The outcome functions need no parser, so `tests/outcome_conformance.rs` runs in a build without one (`cargo test --no-default-features`), and validates every result against its schema. Its one ignored test checks the committed document against the pinned parser, and with `MATRA_REGENERATE_OUTCOMES=1` rewrites the document and every expectation from the implementation; read what changed before committing it. The Python runner, `python/tests/test_outcome_conformance.py`, parses the fixture's `input`, checks it gets the committed document, and runs every case over it, so it needs the model.
@@ -109,6 +117,10 @@ launchers: the Rust binary and the Python entry point. They cannot drift in
 behaviour, because there is only one implementation. What they can drift on is
 the handoff: an exit code lost on the way back, output written to the wrong
 stream, a launcher that mangles its arguments.
+
+`tests/cli/missing-file.json` is what `matra analyze` writes under `--json` for
+a file that does not exist, byte for byte; `tests/cli.rs` holds it to the
+command, and the TypeScript test reads it.
 
 `tests/cli/envelope.json` pins the `--json` envelope for a fixed input. Each
 runner writes the fixture's `input` to a file named by `filename`, runs the

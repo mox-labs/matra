@@ -79,6 +79,7 @@ below).
 | `blueprints/legacy/` | The RFCs and EPs written before 2026-10-04, unchanged: the reasons behind the code that exists. |
 | `CHANGELOG.md` | What shipped per release, with prose Highlights for load-bearing changes. |
 | `CLAUDE.md` | Working rules for AI collaborators: pipeline shape, boundary rules, conventions. |
+| `spec/schema/v2/` | The JSON Schemas: the source `python/matra/types.py` and `typescript/src/types.ts` are generated from with `just types`. |
 | `scripts/` | Versioned tooling: pre-commit hook, boundary check, changelog rollover, etc. |
 | `justfile` | Single source of truth for repeatable workflows. |
 | GitHub Issues | Bugs and features; API change proposals (label `acp`); one tracking issue per accepted proposal (label `tracking`). |
@@ -358,6 +359,7 @@ about the model being part of the contract.
 just conformance      # every crust against the shared spec
 just coverage-all     # line coverage, Rust and Python
 just lint             # clippy and ruff
+just typescript       # the generated types are current, and the TypeScript test
 ```
 
 ## Code style
