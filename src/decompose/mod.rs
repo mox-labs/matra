@@ -227,7 +227,7 @@ impl ReadBlock {
     /// Nothing is checked here. The engine checks every rule when the
     /// reader returns, and fails the document with
     /// [`domain::Error::ParseFailed`], its `reason`
-    /// `paragraph_text_mismatch` and its `cause` naming the piece.
+    /// `paragraph_text_mismatch` and its `cause` the piece's `from`.
     ///
     /// ```
     /// use matra::decompose::{ReadBlock, TextPiece};
@@ -411,30 +411,28 @@ impl TextMap {
     /// maps every token span to a span of `analysed` inside `span`.
     pub(crate) fn mismatch(&self, text: &str, analysed: &str, span: Span) -> Option<String> {
         let mut earliest = span.byte_start;
-        for (index, piece) in self.pieces.iter().enumerate() {
+        for piece in &self.pieces {
             let own = text.get(piece.text_start..piece.text_start + piece.len);
             let from = piece.source;
             let source = analysed.get(from.byte_start..from.byte_end);
             let wrong = if source.is_none() {
-                "is not a span of the analysed text".to_string()
+                "not a span of the analysed text".to_string()
             } else if from.byte_start < earliest || from.byte_end > span.byte_end {
                 format!(
-                    "is not within {earliest}..{}, what the paragraph's span leaves after the pieces before it",
+                    "not within {earliest}..{}, what the paragraph's span leaves after the text before it",
                     span.byte_end
                 )
             } else if piece.verbatim && source != own {
-                "is not the piece's text, byte for byte".to_string()
+                "not that text, byte for byte".to_string()
             } else if piece.len > 0 && source == Some("") {
-                "is empty, and the piece's text is not".to_string()
+                "empty, and that text is not".to_string()
             } else {
                 earliest = from.byte_end;
                 continue;
             };
             return Some(format!(
-                "piece {} comes from {}..{}, which {wrong}",
-                index + 1,
-                from.byte_start,
-                from.byte_end
+                "it takes text from {}..{}, which is {wrong}",
+                from.byte_start, from.byte_end
             ));
         }
         None
@@ -451,39 +449,31 @@ impl TextMap {
         Span::new(start, end)
     }
 
-    /// Where the byte at `at` of the text came from.
+    /// Where the byte at `at` of the text came from. Both lookups are
+    /// binary searches: pieces are contiguous in the text, so their starts
+    /// and their ends never decrease.
     fn map_start(&self, at: usize) -> usize {
-        for piece in &self.pieces {
-            if at < piece.text_start + piece.len {
-                if at < piece.text_start {
-                    return piece.source.byte_start;
-                }
-                return if piece.verbatim {
-                    piece.source.byte_start + (at - piece.text_start)
-                } else {
-                    piece.source.byte_start
-                };
-            }
+        let next = self.pieces.partition_point(|p| p.text_start + p.len <= at);
+        match self.pieces.get(next) {
+            Some(piece) if piece.verbatim => piece.source.byte_start + (at - piece.text_start),
+            Some(piece) => piece.source.byte_start,
+            None => self
+                .pieces
+                .last()
+                .map_or(self.origin, |p| p.source.byte_end),
         }
-        self.pieces
-            .last()
-            .map_or(self.origin, |p| p.source.byte_end)
     }
 
     /// Where the text up to `at` (exclusive) ends in the analysed text.
     fn map_end(&self, at: usize) -> usize {
-        let mut end = self.origin;
-        for piece in &self.pieces {
-            if piece.text_start >= at {
-                break;
-            }
-            end = if piece.verbatim && at < piece.text_start + piece.len {
+        let past = self.pieces.partition_point(|p| p.text_start < at);
+        match self.pieces[..past].last() {
+            Some(piece) if piece.verbatim && at < piece.text_start + piece.len => {
                 piece.source.byte_start + (at - piece.text_start)
-            } else {
-                piece.source.byte_end
-            };
+            }
+            Some(piece) => piece.source.byte_end,
+            None => self.origin,
         }
-        end
     }
 }
 

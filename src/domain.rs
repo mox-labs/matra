@@ -800,13 +800,17 @@ pub(crate) fn features_from_conllu(column: &str) -> std::collections::BTreeMap<S
 /// when it does not lie there: the one rule that says whether a token's
 /// span lines up with its form.
 ///
-/// The form must match the text exactly, except that a run of
+/// An empty form lies nowhere, since its span would cover nothing. Any
+/// other must match the text exactly, except that a run of
 /// whitespace inside the form matches any non-empty run of whitespace in
 /// the text (a token a tokenizer read across a line break).
 /// [`Span::of_form`] finds a span with it and the engine checks every
 /// parser's spans with it, so a span `of_form` returns is a span the engine
 /// accepts.
 pub(crate) fn form_end(text: &str, at: usize, form: &str) -> Option<usize> {
+    if form.is_empty() {
+        return None;
+    }
     let mut at = at;
     let mut wanted = form.chars().peekable();
     while let Some(c) = wanted.next() {
@@ -2442,7 +2446,7 @@ impl Span {
     /// The form must match the text exactly, except that a run of
     /// whitespace inside the form matches any run of whitespace in the
     /// text (a token a tokenizer read across a line break). `None` too when
-    /// `from` is past the end of `text` or inside a character. It looks in
+    /// `form` is empty, or `from` is past the end of `text` or inside a character. It looks in
     /// that one place and never searches ahead, so a parser reports `None`
     /// rather than guess a span.
     ///
@@ -2609,6 +2613,13 @@ mod tests {
         assert_eq!(Span::of_form("abc", 9, "a"), None);
         assert_eq!(Span::of_form("abc", usize::MAX, "a"), None);
         assert_eq!(Span::of_form("éa", 1, "a"), None);
+    }
+
+    /// Regression: an empty form was found at any place, as an empty span.
+    #[test]
+    fn an_empty_form_lies_nowhere() {
+        assert_eq!(Span::of_form("a  ", 1, ""), None);
+        assert_eq!(Span::of_form("", 0, ""), None);
     }
 
     /// The wire form RFC-0010 commits to: a newtype serializes as the
