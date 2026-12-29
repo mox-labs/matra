@@ -21,14 +21,21 @@ matra is the first tier, deliberately. Everything it ships is deterministic and 
 
 **Capabilities that need a specialist model are adapter work, not extensions of the parse.** Coreference is the clearest case: it sits a tier above UDPipe, the research synthesis places it above matra beside SRL and NLI, and pretending otherwise would put unverifiable output behind a surface that promises verifiability. If a specialist coreference adapter ever lands, it arrives as a new parser adapter behind its own feature flag, with its tier stated plainly.
 
-## After 0.3.0
+## After 0.4.0
 
-0.3.0 settled the public surface: one set of outcome names in Rust, Python and the command line, input through `Input`, a span and provenance on every result, schema 2.0 with a published JSON Schema, and an error kind on every channel. [Migrate from 0.2 to 0.3](https://mox-labs.github.io/matra/guides/migrate-to-0-3.html) lists every change. Four things are planned for 0.4.0, each an addition to that surface:
+0.4.0 shipped matra for TypeScript: an npm package that analyzes text in Node.js and in the browser. It also records which reader read a document, gives a reader of your own what matra's readers use, and answers an unreadable format the same way on every surface. [Migrate from 0.3 to 0.4](https://mox-labs.github.io/matra/guides/migrate-to-0-4.html) lists what a caller has to change.
 
-- **A feed for text arriving over time**, in Rust, Python and the command line at once. See [Streaming source](#streaming-source).
-- **Caller extensions**: predicates and the findings they produce, over a `Document` and its schema, in their own proposal. See [Rule evaluation over parsed structure](#rule-evaluation-over-parsed-structure).
-- **TypeScript**: types generated from the published schema, and a web component that renders a parse from matra's JSON. The spike on compiling UDPipe to WebAssembly returned a go, and EPR-0007, which is accepted, designs a package that parses in the browser and in Node.js. Its first six milestones are built, the sixth being the npm package, which analyzes text in the browser and in Node.js; the component and the playground are what is planned. See [WASM binding for TypeScript/browser](#wasm-binding-for-typescriptbrowser).
+Two things are planned for 0.5.0:
+
 - **A permissively licensed parsing model**, as a second pinned model chosen by id. See [A permissively licensed parsing model](#a-permissively-licensed-parsing-model).
+- **A score for every field**: a harness that compares each field matra reports with annotations made by people. See [Accuracy of every field](#accuracy-of-every-field).
+
+Four things are planned with no version:
+
+- **A feed for text arriving over time**, in every language and the command line at once. See [Streaming source](#streaming-source).
+- **Caller rules**: predicates and the findings they produce, over a `Document` and its schema, in their own proposal. See [Rule evaluation over parsed structure](#rule-evaluation-over-parsed-structure).
+- **A web component** that renders a parse from matra's JSON. See [WASM binding for TypeScript/browser](#wasm-binding-for-typescriptbrowser).
+- **A playground** on the docs site. See [Browser playground](#browser-playground).
 
 ## Rule evaluation over parsed structure
 
@@ -36,7 +43,7 @@ matra is the first tier, deliberately. Everything it ships is deterministic and 
 
 This is the capability that bridges the record tier (what matra exposes today) and the abstract tier: relation extraction, modality detection, speech act classification, voice signature analysis. The record tier gives you the tokens and arcs. Rule evaluation gives you the named patterns over them.
 
-**Where it lands.** Inside matra, in a new `src/rules/` module, occupying the `abstract` extension point RFC-0007 reserves between structure and purpose-fitted output. The vocabulary is locked by RFC-0006: `Rule`, `Predicate`, `Finding`, `SourceSpan`. Rule evaluation is not a separate crate; callers compose against one surface. The `Finding` type's shape (trait vs enum) is deferred to Phase 2; the name is locked. Since 0.3.0 every heading, paragraph, sentence and token carries a `Span` into the analysed text, so a finding can point at bytes without a new addressing scheme. Caller extensions are planned for 0.4.0, in their own proposal, on schema 2. Rules are deterministic predicates over structure, so their findings stay at the verifiable tier: a `Finding` names the pattern and points at the bytes, and whether the pattern matters remains the caller's judgment.
+**Where it lands.** Inside matra, in a new `src/rules/` module, occupying the `abstract` extension point RFC-0007 reserves between structure and purpose-fitted output. The vocabulary is locked by RFC-0006: `Rule`, `Predicate`, `Finding`, `SourceSpan`. Rule evaluation is not a separate crate; callers compose against one surface. The `Finding` type's shape (trait vs enum) is deferred to Phase 2; the name is locked. Since 0.3.0 every heading, paragraph, sentence and token carries a `Span` into the analysed text, so a finding can point at bytes without a new addressing scheme. Caller rules are planned, with no version, in their own proposal, on schema 2. Rules are deterministic predicates over structure, so their findings stay at the verifiable tier: a `Finding` names the pattern and points at the bytes, and whether the pattern matters remains the caller's judgment.
 
 **Trigger condition. FIRED, 2026-05-23.** The condition was at least one concrete caller pattern that direct `Document` field access and application-side logic cannot adequately serve.
 
@@ -58,17 +65,9 @@ Two mechanism facts carry over. Predicates read materialized fields, not the raw
 
 ## WASM binding for TypeScript/browser
 
-**What it is.** A `wasm-bindgen` surface that exposes the same `Document` types to TypeScript running in a browser or Node.js environment. The same names cross; the same methods-don't-cross constraint applies. This makes matra usable in frontend applications, browser-based document editors, and Node.js pipelines without requiring a Python or Rust runtime.
+**Shipped in 0.4.0.** The npm package `matra` runs the Rust core and the UDPipe parser as WebAssembly, in Node.js and in the browser, with types generated from the published JSON Schema. In the tests it gives the documents the native build gives, in Node.js and in the Chromium, Firefox and WebKit builds that Playwright ships. [Analyze text in Node.js or a web page](https://mox-labs.github.io/matra/guides/typescript.html) has the steps. The caller supplies the parsing model, because its licence, CC BY-NC-SA 4.0, keeps it out of the package.
 
-**What is blocking it.** The work, not the parser and no longer a decision. This entry used to say that C FFI cannot run in a WASM sandbox, and that a parser in the browser would need a different parser or a server. A spike run between 2026-11-14 and 2026-11-18 found otherwise. UDPipe's C++, compiled with Emscripten, gave output byte-identical to the native build over matra's twelve example texts, in Node.js and in the Chromium, Firefox and WebKit builds that Playwright ships, at about half the native speed. EPR-0007 records every measurement and what was not measured, which includes Safari itself, any phone, and a model fetched over a real network.
-
-The `NlpProvider` trait required no change. In the spike matra's core compiled for WebAssembly without the `udpipe` feature, with the compiled parser handed in through `Engine::with_parser`, and the outcome functions over a `Document` need no parser at all.
-
-The design is settled. EPR-0007 is accepted, and each of its eight decisions carries a recorded ruling: the binding lives in matra's crate behind a `wasm` feature, the package is called `matra` on npm, and the record says what a caller sees when something fails, which browsers the parser build admits, what a second reader for one format does, and that text is detected as bytes are. The question it laid out without a recommendation was answered before that: who serves the parsing model to a browser. The model is licensed CC BY-NC-SA 4.0, so the package cannot carry it, and its publisher's host refuses requests from other sites, so a page cannot fetch it from there. The owner chose that the docs site serves it to the playground, with attribution.
-
-**Planned, in steps, each usable alone.** EPR-0006 placed three in 0.4.0: TypeScript types generated from the published JSON Schema in `spec/schema/v2/` with a web component that renders a parse from matra's JSON, the pure-Rust core in WASM, and the spike, which has now returned a go. EPR-0007 orders what follows as eight milestones, in the order they are built: the types, for TypeScript and Python from the same schema; the ports and the names, so that a reader or parser written outside matra can do what matra's own do, every document names the reader that read it, and each method's name is written once; one copy in Rust of the mapping from the parser's output to tokens, the core in WebAssembly with the outcome functions, the parser, the release to npm, the component that renders a parse, and the playground that shows its result with it. The component needs only the types, so it may be built any time after them. The first six are built for 0.4.0: the generated types are in `typescript/` and `python/matra/types.py`, and the ports, the names, the one copy of the mapping, the core, the parser and the npm package gather on the `next` branch, where breaking changes wait for the next release. The parser gives the documents the native build gives, in Node.js and in the three browser engines, from a model the caller supplies. Nothing reaches npm without the principal's approval of that release.
-
-**Trigger condition. FIRED.** EPR-0007 is accepted. The condition this entry used to carry, an `NlpProvider` implementation that compiles to WASM with sufficient parse quality, is met as far as the spike measured: it is the same parser giving the same output.
+**What remains.** A web component that renders a parse from matra's JSON, with or without the parser loaded. It is milestone 7 of EPR-0007, which is accepted and records the design and its measurements. It needs only a document's JSON and the package's types, so nothing blocks it, and it has no version. Its element name and attributes are new public names, and come as their own API change proposal.
 
 ## PDF and DOCX decomposers
 
@@ -88,13 +87,13 @@ The design is settled. EPR-0007 is accepted, and each of its eight decisions car
 
 ## Streaming source
 
-**What it is.** A feed: text that arrives over time, such as a transcript or a message queue, analysed as it comes rather than handed over whole. It is planned for 0.4.0, in Rust, Python and the command line at once, so no surface gets it before the others.
+**What it is.** A feed: text that arrives over time, such as a transcript or a message queue, analysed as it comes rather than handed over whole. It is planned, with no version, in every language and the command line at once, so no surface gets it before the others.
 
 **What is in place.** `Engine::analyze_all` is already lazy: it takes any iterator of `Input`, yields one result per input in order, and `Inputs::dir` reads each file only when the stream reaches it. So a caller can already stream documents that are each complete. What the feed adds is text that is not yet complete when analysis starts. The readers and the parser are private to the crate, so the feed arrives as an addition to the public surface, not a change to a signature that ships.
 
 **What is blocking it.** The design: where a paragraph or a sentence ends when more text may still arrive, and what a partial result promises. The async reactor decision (deferred per RFC-0004) bears on the most useful form, async processing; a synchronous feed is possible without it.
 
-**Trigger condition. FIRED.** EPR-0006 places the feed in 0.4.0 (decision 2), as an addition in all three syntaxes.
+**Trigger condition. FIRED.** EPR-0006 decided the feed (decision 2), as an addition on every surface. It placed it in 0.4.0, which shipped without it, and it now has no version.
 
 ## Separate `matra-nlp-api` port crate
 
@@ -122,15 +121,23 @@ The pattern across all of these: capability waits for the caller that justifies 
 
 **Where it lands.** As a pin, like the first: a URL, a SHA-256 and a licence compiled into the adapter, and an id a caller names. Every document already records the parser and its model's digest in `provenance.parser`, so a reader sees which model produced a parse rather than discovering it as a shift in the numbers. Choosing by id is an addition; 0.3.0 removed loading a model file by path so that this would not be a break.
 
-**Trigger condition. FIRED.** EPR-0006 places it in 0.4.0. What remains is training the model and measuring it against the one that ships.
+**Trigger condition. FIRED.** EPR-0006 decided it. It is planned for 0.5.0. [A first model, trained by the publisher's recipe](https://github.com/mox-labs/matra/tree/main/lab/permissive-model), scores within one point of the one that ships on every metric. It is not shipped, and its licence is not chosen.
+
+## Accuracy of every field
+
+**What it is.** A harness that scores every field matra reports against gold annotations, which are the answers people marked by hand on the same text. Today [one measurement](https://github.com/mox-labs/matra/tree/main/lab/parser-accuracy) scores the parse on a standard test set. The fields matra derives from the parse, such as negations, modals and the passive, have tests and no accuracy score.
+
+**Where it lands.** In the Lab, beside that measurement, planned for 0.5.0. It changes no public name.
+
+**Trigger condition. FIRED.** The permissively licensed model needs it: a second model is chosen by what it does to every field a caller reads, not by its parsing score alone.
 
 ## Browser playground
 
 **What it is.** A page where text can be pasted and its structure rendered live, with no install.
 
-**What is blocking it.** It depends on the WASM binding above. Who serves the parsing model to a browser is decided. The model's licence is non-commercial and its publisher's host refuses requests from other sites, so a page needs the model at an address it may fetch. EPR-0007 lays out three options and what each costs, and the owner chose the first on 2026-11-29: the docs site serves the current model with attribution, and the permissively licensed model is trained beside this work, not ahead of the playground.
+**What is blocking it.** Only the work: it is milestone 8 of EPR-0007, has no version, and shows its result with the web component above. The npm package it loads shipped in 0.4.0. Who serves the parsing model to a browser is decided. The model's licence is non-commercial and its publisher's host refuses requests from other sites, so a page needs the model at an address it may fetch. The docs site serves the current model with attribution, and the permissively licensed model is trained beside this work, not ahead of the playground.
 
-**Trigger condition.** The WASM binding ships.
+**Trigger condition. FIRED.** The WASM binding shipped in 0.4.0.
 
 ## Voice fingerprint metrics
 
