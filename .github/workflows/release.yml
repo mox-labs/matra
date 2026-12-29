@@ -585,8 +585,10 @@ jobs:
           ls -l crate dist npm
           wheels=$(find dist -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')
           sdists=$(find dist -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')
+          packages=$(find npm -maxdepth 1 -name '*.tgz' | wc -l | tr -d ' ')
           [ "$wheels" = "4" ] || { echo "::error::expected 4 wheels, got $wheels"; exit 1; }
           [ "$sdists" = "1" ] || { echo "::error::expected 1 sdist, got $sdists"; exit 1; }
+          [ "$packages" = "1" ] || { echo "::error::expected 1 npm package, got $packages"; exit 1; }
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
         with:
           subject-path: |
