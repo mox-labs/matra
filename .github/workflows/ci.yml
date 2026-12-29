@@ -108,13 +108,6 @@ jobs:
     # target and the set of required check names does not change.
     name: wasm32 check
     runs-on: ubuntu-latest
-    env:
-      BUN_VERSION: 1.3.12
-      BUN_SHA256: 11dc3ee11bc1695e149737c6ca3d5619302cf4346e6b8a6ec7988967ef01ddc5
-      # The version Cargo.toml pins; scripts/build-wasm.sh fails when this
-      # command is another.
-      WASM_BINDGEN_VERSION: 0.2.130
-      WASM_BINDGEN_SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -131,28 +124,7 @@ jobs:
         run: cargo check --no-default-features --features model2vec --target wasm32-unknown-unknown
       - name: cargo clippy (wasm32, the TypeScript binding)
         run: cargo clippy --no-default-features --features wasm --target wasm32-unknown-unknown -- -D warnings
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version: "26"
-      - name: Install bun and wasm-bindgen
-        run: |
-          set -euo pipefail
-          bin="$HOME/.local/bin"
-          mkdir -p "$bin"
-          echo "$bin" >> "$GITHUB_PATH"
-          fetch() {
-            curl -sSLf -o "$RUNNER_TEMP/$1" "$2"
-            echo "$3  $RUNNER_TEMP/$1" | sha256sum -c -
-          }
-          fetch bun.zip \
-            "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip" \
-            "$BUN_SHA256"
-          unzip -q -j "$RUNNER_TEMP/bun.zip" bun-linux-x64/bun -d "$bin"
-          asset="wasm-bindgen-${WASM_BINDGEN_VERSION}-x86_64-unknown-linux-musl"
-          fetch wasm-bindgen.tar.gz \
-            "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WASM_BINDGEN_VERSION}/${asset}.tar.gz" \
-            "$WASM_BINDGEN_SHA256"
-          tar -xzf "$RUNNER_TEMP/wasm-bindgen.tar.gz" -C "$bin" --strip-components=1 "${asset}/wasm-bindgen"
+      - uses: ./.github/actions/typescript-tools
       # The committed types are what spec/schema/v2/ generates.
       - name: Types from the schema
         run: bun scripts/gen-types.ts --check
@@ -217,6 +189,16 @@ jobs:
           set -euo pipefail
           bun run check
           bun run test
+      # What npm would serve, installed as the TypeScript guide says, with the
+      # guide's own programs and page.
+      - name: Build the npm package, install it and use it
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+          MATRA_MODEL_DIR: ${{ runner.temp }}/matra-models
+        run: |
+          set -euo pipefail
+          bash scripts/build-npm.sh
+          node typescript/test/tarball.ts target/npm/*.tgz
 
   # The two script gates below used to run only from `just check` and the
   # opt-in pre-commit hook. Each tool is pinned: semgrep and every package it
