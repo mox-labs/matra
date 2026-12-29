@@ -400,8 +400,13 @@ about the model being part of the contract.
 just conformance      # every crust against the shared spec
 just coverage-all     # line coverage, Rust and Python
 just lint             # clippy and ruff
-just typescript       # the generated types are current, and the TypeScript test
+just typescript       # the generated types, and the core in WebAssembly, tested
 ```
+
+`just typescript`, and so `just check`, needs bun, Node.js 26 and
+`rustup target add wasm32-unknown-unknown`. Its first run installs the
+`wasm-bindgen` command at the version `Cargo.toml` pins, and the three
+browsers Playwright names.
 
 ## Code style
 

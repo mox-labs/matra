@@ -3,8 +3,8 @@
 Language-agnostic fixtures that every matra crust must satisfy identically.
 
 matra ships one Rust core behind several bindings: the Rust library, the Python
-wheel via PyO3 and pythonize, and (later) a TypeScript package via
-wasm-bindgen. They all call the same parser, so a difference between them is
+wheel via PyO3 and pythonize, and TypeScript via wasm-bindgen, which has the
+outcome functions and no parser yet. They all call the same core, so a difference between them is
 never a difference of behaviour. It is a binding defect: a renamed field, a
 dropped value, a number that lost precision on the way across, an ordering that
 was stable on one side and not the other.
@@ -39,6 +39,7 @@ the same expectations:
 |---|---|---|---|---|---|---|
 | Rust | `tests/conformance.rs` | `tests/semantic_conformance.rs` | `tests/corpus_conformance.rs` and `src/lib.rs` | `tests/outcome_conformance.rs` | `tests/cli.rs` | `tests/parity.rs`, for the library and the command line |
 | Python | `python/tests/test_conformance.py` | `python/tests/test_semantic_conformance.py` | `python/tests/test_corpus_conformance.py` | `python/tests/test_outcome_conformance.py` | `python/tests/test_cli.py` | `python/tests/test_parity.py` |
+| TypeScript | | | | `typescript/test/outcomes.ts`, in Node.js (`node.ts`) and three browser engines (`browsers.ts`) | | |
 
 Run them with `just conformance`. Both model lanes fetch on first use and
 load from disk after: the parse lane the UDPipe model, the semantic
@@ -96,13 +97,13 @@ The optional `expect.sections` (each heading's `heading`, `level` and `span`), `
 
 The schemas are the one place a field and its prose are written for a language other than Rust. `scripts/gen-types.ts` reads `schema/v2/` and writes two committed files: `python/matra/types.py`, the `TypedDict`s Python exports, and `typescript/src/types.ts`. Neither is edited by hand. To change a type or its documentation, change the schema (a `description` becomes the docstring) and run `just types`, which needs bun. `just check` and CI generate both again and fail when a committed file differs.
 
-What the schemas do not describe is written by hand: in Python the `Embedder` protocol, `ERROR_KINDS` and the names a `format=` or `method=` takes, in `python/matra/_types.py`, which `matra.types` exports; in TypeScript the `MatraError` class, in `typescript/src/error.ts`. The three keys only `--depth` removes are typed as present in both languages, because everything else matra returns carries them: a program that reads a document cut by `--depth` checks for them itself.
+What the schemas do not describe is written by hand: in Python the `Embedder` protocol, `ERROR_KINDS` and the names a `format=` or `method=` takes, in `python/matra/_types.py`, which `matra.types` exports; in TypeScript the error classes, in `typescript/src/error.ts`; the names a `method` takes there are written from the core's own lists when it is built. The three keys only `--depth` removes are typed as present in both languages, because everything else matra returns carries them: a program that reads a document cut by `--depth` checks for them itself.
 
-`typescript/` is private and not published. `typescript/test/reads-cli-output.ts` is a program that reads two committed outputs of the command line through the types: the envelope in `site/examples/first-analysis/cli.json`, and the failure in `tests/cli/missing-file.json`. `just typescript` type-checks it, which compares the JSON itself with the types, and runs it.
+`typescript/` is private and not published. `typescript/test/reads-cli-output.ts` is a program that reads two committed outputs of the command line through the types: the envelope in `site/examples/first-analysis/cli.json`, and the failure in `tests/cli/missing-file.json`. `just typescript` type-checks it, which compares the JSON itself with the types, and runs it, then the outcome lane.
 
 ## The outcome lane
 
-`tests/outcomes/outcomes.json` carries a whole `Document`, produced once by the pinned parser from the fixture's `input`, and cases for `summarize`, `keyphrases` and `clusters` over it: a summary's sentences by index, span and score, keyphrases by phrase, score and every occurrence, clusters by members and edges. `clusters` takes the fixture's own vectors, one per sentence, through an embedder that returns them, so the case pins the clustering rather than a model. The outcome functions need no parser, so `tests/outcome_conformance.rs` runs in a build without one (`cargo test --no-default-features`), and validates every result against its schema. Its one ignored test checks the committed document against the pinned parser, and with `MATRA_REGENERATE_OUTCOMES=1` rewrites the document and every expectation from the implementation; read what changed before committing it. The Python runner, `python/tests/test_outcome_conformance.py`, parses the fixture's `input`, checks it gets the committed document, and runs every case over it, so it needs the model.
+`tests/outcomes/outcomes.json` carries a whole `Document`, produced once by the pinned parser from the fixture's `input`, and cases for `summarize`, `keyphrases` and `clusters` over it: a summary's sentences by index, span and score, keyphrases by phrase, score and every occurrence, clusters by members and edges. `clusters` takes the fixture's own vectors, one per sentence, through an embedder that returns them, so the case pins the clustering rather than a model. The outcome functions need no parser, so `tests/outcome_conformance.rs` runs in a build without one (`cargo test --no-default-features`), and validates every result against its schema. Its one ignored test checks the committed document against the pinned parser, and with `MATRA_REGENERATE_OUTCOMES=1` rewrites the document and every expectation from the implementation; read what changed before committing it. The Python runner, `python/tests/test_outcome_conformance.py`, parses the fixture's `input`, checks it gets the committed document, and runs every case over it, so it needs the model. The TypeScript runner hands the committed document to the core compiled to WebAssembly (`scripts/build-wasm.sh`), so it needs none. It runs every summary and keyphrases case in Node.js and, on a page and in a worker, in Chromium, Firefox and WebKit, and beside them the errors, the bound on a document handed in, and what a caller sees when the core panics. `clusters` is not on that surface yet.
 
 ## The parity lane
 

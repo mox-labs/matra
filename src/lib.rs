@@ -907,6 +907,14 @@ const CLUSTERS_METHOD: &str = "cosine";
 #[cfg(feature = "python")]
 mod python;
 
+// ---------------------------------------------------------------------------
+// The WebAssembly binding (behind the "wasm" feature flag)
+// ---------------------------------------------------------------------------
+
+// Held to boundary rule 7 as the Python binding is.
+#[cfg(feature = "wasm")]
+mod wasm;
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,0 +1,61 @@
+# Boundary rule 7, the part a check can read, for the WebAssembly binding:
+# src/wasm/ uses the public surface (Engine, Input, Inputs, Block, the outcome
+# functions summarize, summarize_with, keyphrases, keyphrases_with and
+# clusters, and their method selectors SummaryMethod and KeyphraseMethod) and
+# domain, and never a port module, an adapter, or a crate-private module. It is
+# rule7-python.yml without config, embed and cli, which TypeScript has no use
+# for.
+#
+# The rule states one exception, which this check does not need to make: the
+# binding may call the one crate-private constructor of Engine the composition
+# root compiles for it, and a method of Engine is reached through crate::Engine.
+# A second crate-private call would pass here too, so review reads for it.
+rules:
+  - id: boundary-rule7-wasm-imports
+    languages: [regex]
+    severity: ERROR
+    paths:
+      include: ["/src/wasm/**/*.rs"]
+    message: >-
+      Boundary rule 7 (the composition root knows the whole): src/wasm/
+      reaches a crate item outside the surface it may use, which is
+      crate::Engine, crate::Input, crate::Inputs, crate::Block, the outcome
+      functions (crate::summarize, summarize_with, keyphrases, keyphrases_with,
+      clusters) and their selectors (crate::SummaryMethod, KeyphraseMethod),
+      crate::domain and its own crate::wasm. A port module (crate::nlp,
+      crate::source, crate::decompose, crate::embed), an adapter,
+      crate::config, a crate-private module (crate::extraction,
+      crate::metrics, crate::hearst), or anything else at the crate root is
+      out of bounds, by use line, brace group, `use crate as`,
+      super::super::, or an inline path in a function body.
+      Why: the binding translates and decides nothing; a binding that picked
+      its own adapter or reached past the outcome functions would be a second
+      place that knows the wiring, and TypeScript would drift from Rust. Fix:
+      go through Engine, the Input constructors and the outcome functions; if
+      TypeScript needs something new, expose it from src/lib.rs as part of the
+      public surface first. Read:
+      site/content/reference/boundary-rules.md#rule-7-the-composition-root-knows-the-whole
+    patterns:
+      - pattern-either:
+          - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K(?(DEFINE)(?<nest>\{(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*+\}))\bcrate\s*::\s*(?:\{(?:(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*?,)?(?:\s|//[^\n]*\n)*)?(?!(?:Engine|Input|Inputs|Block|summarize|summarize_with|keyphrases|keyphrases_with|clusters|SummaryMethod|KeyphraseMethod|domain|wasm)\b)(?:[A-Za-z_]\w*|\*)'
+          - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K\bcrate\s+as\b'
+          - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K\bsuper\s*::\s*super\b'
+      - pattern-not-regex: '#\[cfg\(test\)\](?:\s*#\[[^\]]*\])*\s*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+\w+\s*(\{(?:[^{}"''/r]++|r(#*)"[\s\S]*?"\2|r|"(?:[^"\\]|\\[\s\S])*+"|''(?:[^''\\]|\\[\s\S])''|''|//[^\n]*+|/|(?1))*+\})'
+
+  - id: boundary-rule7-wasm-root-super
+    languages: [regex]
+    severity: ERROR
+    paths:
+      include: ["/src/wasm/mod.rs"]
+    message: >-
+      Boundary rule 7 (the composition root knows the whole): in
+      src/wasm/mod.rs `super::` is the crate root, and it reaches an item
+      outside Engine, Input, Inputs, Block, the outcome functions and their
+      selectors, and domain. Why: the binding translates and decides nothing,
+      and one that picked its own adapter would be a second place that knows
+      the wiring. Fix: go through Engine, the Input constructors and the
+      outcome functions. Read:
+      site/content/reference/boundary-rules.md#rule-7-the-composition-root-knows-the-whole
+    patterns:
+      - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K(?(DEFINE)(?<nest>\{(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*+\}))\bsuper\s*::\s*(?:\{(?:(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*?,)?(?:\s|//[^\n]*\n)*)?(?!(?:Engine|Input|Inputs|Block|summarize|summarize_with|keyphrases|keyphrases_with|clusters|SummaryMethod|KeyphraseMethod|domain)\b)(?:[A-Za-z_]\w*|\*)'
+      - pattern-not-regex: '#\[cfg\(test\)\](?:\s*#\[[^\]]*\])*\s*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+\w+\s*(\{(?:[^{}"''/r]++|r(#*)"[\s\S]*?"\2|r|"(?:[^"\\]|\\[\s\S])*+"|''(?:[^''\\]|\\[\s\S])''|''|//[^\n]*+|/|(?1))*+\})'
