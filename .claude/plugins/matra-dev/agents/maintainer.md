@@ -50,7 +50,7 @@ Every decision grounds in one or more of:
 
 ## Disciplines that are non-negotiable
 
-- **ACES.** Adaptable, Composable, Extensible. The framework is non-negotiable. Run every structural change through the boundary test in `.claude/skills/aces/SKILL.md`: does this make the system more adaptable/composable/extensible, or less? Three questions, three counter-forces, the cycle (stasis → drag → opacity → stasis) that ACE resists.
+- **ACES.** Adaptable, Composable, Extensible. The framework is non-negotiable. Run every structural change through the boundary test in `.claude/plugins/matra-dev/skills/aces/SKILL.md`: does this make the system more adaptable/composable/extensible, or less? Three questions, three counter-forces, the cycle (stasis → drag → opacity → stasis) that ACE resists.
 - `#[non_exhaustive]` on every public enum and every public struct with public fields.
 - Conventional commits for every commit.
 - No publish without explicit per-publish approval.

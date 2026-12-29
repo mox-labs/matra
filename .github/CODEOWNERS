@@ -72,10 +72,12 @@
 /src/nlp/mod.rs          @yzavyas
 /src/embed/mod.rs        @yzavyas
 
-# The constitution. CLAUDE.md is loaded as agent context; CONTRIBUTING.md
-# is the human contributor's first stop; the maintenance page explains the
-# arrangement to an outside reader. None should drift without review.
+# The constitution. AGENTS.md and CLAUDE.md, which imports it, are loaded
+# as agent context; CONTRIBUTING.md is the human contributor's first stop;
+# the maintenance page explains the arrangement to an outside reader.
+# None should drift without review.
 /CLAUDE.md                                               @yzavyas
+/AGENTS.md                                               @yzavyas
 /CONTRIBUTING.md                                         @yzavyas
 /site/content/explanation/how-matra-is-maintained.md     @yzavyas
 /README.md                       @yzavyas

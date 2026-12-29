@@ -57,6 +57,7 @@ those by hand.
 - `ReadBlock::paragraph` is refused with `paragraph_text_mismatch` when its text is not everything its span covers. A text that was only the start of the span passed the check, against the documented contract. No reader matra ships did this.
 - The schemas gained the names the types need: `ErrorKind`, `ErrorDetails` and `DocumentError` in the error schema, `HearstPattern` in the document schema, and `HeadingBlock` and `ParagraphBlock` where the blocks schema said `Heading` and `Paragraph`. They accept and refuse what they did before. The document and error schemas now reserve two names: no 2.x minor adds a top-level `kind` to a document or a `provenance` to a failed item.
 - The mapping from UDPipe's words to matra's tokens, and the pinned model's name, size, digest and licence, moved out of the UDPipe adapter into crate-private modules that compile without the `udpipe` feature, so a second build of the parser can use the same ones (EPR-0007, milestone 3).
+- The agents, the skills and the formatter hook for working on matra are a plugin in the repository, `matra-dev` in `.claude/plugins/`, which Claude Code loads from the project's settings once the folder is trusted, and the review command is its `review` skill (`/matra-dev:review`). `AGENTS.md` holds the rules for every agent, `CLAUDE.md` imports it and keeps what only Claude Code needs, and `.agents/skills` links to the same skills for Codex.
 
 ### Fixed
 
