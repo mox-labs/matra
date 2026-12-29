@@ -5,6 +5,7 @@
  * With MATRA_TEST_CHROME set, the Chrome installed on this machine runs them too.
  */
 import { spawnSync } from 'node:child_process';
+import { freemem } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit, type BrowserType } from 'playwright-core';
 import { inputs, serveTree } from './server.ts';
@@ -67,12 +68,19 @@ if (process.env.MATRA_TEST_CHROME) runs.push({ engine: chromium, channel: 'chrom
 const answers = await Promise.all(
 	runs.map(async ({ engine, channel }) => {
 		const browser = await engine.launch(channel ? { channel } : {});
-		const page = await browser.newPage();
-		await page.goto(`${origin}/index.html`);
 		const lines = [];
-		for (const [where, lane] of Object.entries({ page: IN_PAGE, worker: IN_WORKER }))
-			for (const answer of (await page.evaluate(lane)) as string[])
-				lines.push(`${channel ?? engine.name()} ${browser.version()}, ${where}: ${answer}`);
+		for (const [where, lane] of Object.entries({ page: IN_PAGE, worker: IN_WORKER })) {
+			const at = `${channel ?? engine.name()} ${browser.version()}, ${where}`;
+			try {
+				const page = await browser.newPage();
+				await page.goto(`${origin}/index.html`);
+				for (const answer of (await page.evaluate(lane)) as string[]) lines.push(`${at}: ${answer}`);
+				await page.close();
+			} catch (error) {
+				// A tab that crashes says only that it did; the others' answers still count.
+				lines.push(`${at}: ${error} (${Math.round(freemem() / 2 ** 20)} MB of memory free)`);
+			}
+		}
 		await browser.close();
 		return lines;
 	})
