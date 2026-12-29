@@ -74,11 +74,13 @@ fn read(input: &str) -> Read {
 /// every offset holds. CommonMark ends a line at either, but pulldown-cmark
 /// ends a line of code only at `\n`, and drops text after a bare `\r`.
 fn bare_returns_as_newlines(input: &str) -> String {
-    let lines: Vec<String> = input
-        .split("\r\n")
-        .map(|part| part.replace('\r', "\n"))
-        .collect();
-    lines.join("\r\n")
+    let mut text = String::with_capacity(input.len());
+    let mut chars = input.chars().peekable();
+    while let Some(c) = chars.next() {
+        let bare = c == '\r' && chars.peek() != Some(&'\n');
+        text.push(if bare { '\n' } else { c });
+    }
+    text
 }
 
 /// The link reference definitions in `input[from..to]`, read on their
