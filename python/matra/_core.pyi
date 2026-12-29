@@ -118,8 +118,8 @@ class InputTooLargeError(MatraError, ValueError):
 
 class UnsupportedFormatError(MatraError, ValueError):
     """The input is in a format this build cannot read, or is not UTF-8
-    text. `kind` is `unsupported_format`; `details` carries `format` when
-    one was recognised and `feature` when one would read it."""
+    text. `kind` is `unsupported_format`; `details` carries `format`, the
+    one named or recognised, and `feature` when one would read it."""
 
 class InvalidInputError(MatraError, ValueError):
     """The call cannot be honored as made: change the arguments, the
@@ -232,8 +232,8 @@ class Engine:
             InputTooLargeError: the input exceeds the size cap (8 MiB).
             UnsupportedFormatError: a format no reader ships for, or
                 bytes that are not UTF-8.
-            InvalidInputError: an unknown `format`, a directory named as
-                a file, or block input that is not a block array.
+            InvalidInputError: a directory named as a file, or block
+                input that is not a block array.
             IoError: the file cannot be read (`IoNotFoundError` when it
                 does not exist).
             ParseFailedError: the parser failed.

@@ -38,6 +38,7 @@ use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use crate::domain::{self, Error, limits};
+use crate::{KeyphraseMethod, SummaryMethod};
 
 /// The defaults compiled into the crate. This is the last rung of the
 /// resolution order, and the file a user config overrides key by key.
@@ -46,14 +47,6 @@ const DEFAULT_TOML: &str = include_str!("../config/default.toml");
 /// Cap on the config file, checked against the file metadata before any
 /// read: [`limits::MAX_CONFIG_FILE_BYTES`], as a file size.
 const MAX_CONFIG_BYTES: u64 = limits::MAX_CONFIG_FILE_BYTES as u64;
-
-/// Summary methods this build knows, by the names every surface spells
-/// them with. An unknown name in the config file is rejected at resolve
-/// time, not at call time.
-const SUMMARY_METHODS: [&str; 2] = ["tfidf", "textrank"];
-
-/// Keyphrase methods this build knows.
-const KEYPHRASE_METHODS: [&str; 2] = ["rake", "yake"];
 
 /// The keys 0.3.0 renamed or removed, each with what replaced it.
 ///
@@ -122,9 +115,9 @@ pub struct Config {
     model_dir: PathBuf,
     embedding_model: String,
     summary_n: usize,
-    summary_method: String,
+    summary_method: SummaryMethod,
     keyphrases_n: usize,
-    keyphrases_method: String,
+    keyphrases_method: KeyphraseMethod,
     clusters_threshold: f64,
     sources: Vec<(&'static str, ValueSource)>,
     /// The config file this configuration's own environment names, or
@@ -302,20 +295,24 @@ impl Config {
         // Validation is at resolve time so a typo in a config file
         // surfaces once, at construction, rather than at whichever call
         // first reaches for the value.
-        check_method(
-            "summary.method",
-            &summary_method,
-            &SUMMARY_METHODS,
-            &sources,
-            &file_path,
-        )?;
-        check_method(
-            "keyphrases.method",
-            &keyphrases_method,
-            &KEYPHRASE_METHODS,
-            &sources,
-            &file_path,
-        )?;
+        let summary_method = SummaryMethod::named(&summary_method).ok_or_else(|| {
+            unknown_method(
+                "summary.method",
+                &summary_method,
+                &SummaryMethod::names(),
+                &sources,
+                &file_path,
+            )
+        })?;
+        let keyphrases_method = KeyphraseMethod::named(&keyphrases_method).ok_or_else(|| {
+            unknown_method(
+                "keyphrases.method",
+                &keyphrases_method,
+                &KeyphraseMethod::names(),
+                &sources,
+                &file_path,
+            )
+        })?;
         if !clusters_threshold.is_finite() {
             return Err(Error::InvalidInput {
                 reason: "config_threshold_not_finite",
@@ -437,10 +434,9 @@ impl Config {
         self.summary_n
     }
 
-    /// The default summary method, `[summary] method`: `"tfidf"` or
-    /// `"textrank"`, the names `--method` and Python's `method=` take.
-    pub fn summary_method(&self) -> &str {
-        &self.summary_method
+    /// The default summary method: the one `[summary] method` names.
+    pub fn summary_method(&self) -> SummaryMethod {
+        self.summary_method
     }
 
     /// The default number of keyphrases extracted: `[keyphrases] n`.
@@ -448,10 +444,9 @@ impl Config {
         self.keyphrases_n
     }
 
-    /// The default keyphrase method, `[keyphrases] method`: `"rake"` or
-    /// `"yake"`.
-    pub fn keyphrases_method(&self) -> &str {
-        &self.keyphrases_method
+    /// The default keyphrase method: the one `[keyphrases] method` names.
+    pub fn keyphrases_method(&self) -> KeyphraseMethod {
+        self.keyphrases_method
     }
 
     /// The default cosine similarity threshold for `matra clusters`:
@@ -596,24 +591,21 @@ fn origin_of(key: &str, sources: &[(&'static str, ValueSource)], file_path: &Pat
     }
 }
 
-fn check_method(
+fn unknown_method(
     key: &'static str,
     value: &str,
     known: &[&str],
     sources: &[(&'static str, ValueSource)],
     file_path: &Path,
-) -> domain::Result<()> {
-    if known.contains(&value) {
-        return Ok(());
-    }
-    Err(Error::InvalidInput {
+) -> Error {
+    Error::InvalidInput {
         reason: "config_method_unknown",
         message: format!(
             "{}: {key} is `{value}`, which is not one of {}",
             origin_of(key, sources, file_path),
             known.join(", "),
         ),
-    })
+    }
 }
 
 /// Reject a configured name that is not a single ordinary path
@@ -833,9 +825,9 @@ mod tests {
         let cfg = Config::from_sources(env_of(&[("HOME", "/home/tester")]), None).unwrap();
         assert_eq!(cfg.embedding_model(), "potion-base-8M");
         assert_eq!(cfg.summary_n(), 3);
-        assert_eq!(cfg.summary_method(), "tfidf");
+        assert_eq!(cfg.summary_method(), SummaryMethod::TfIdf);
         assert_eq!(cfg.keyphrases_n(), 10);
-        assert_eq!(cfg.keyphrases_method(), "rake");
+        assert_eq!(cfg.keyphrases_method(), KeyphraseMethod::Rake);
         assert_eq!(cfg.clusters_threshold(), 0.85);
     }
 
@@ -887,11 +879,11 @@ mod tests {
         "#;
         let cfg = Config::from_sources(env_of(&[("HOME", "/home/tester")]), Some(file)).unwrap();
         assert_eq!(cfg.keyphrases_n(), 5);
-        assert_eq!(cfg.summary_method(), "textrank");
+        assert_eq!(cfg.summary_method(), SummaryMethod::TextRank);
         assert_eq!(cfg.clusters_threshold(), 0.7);
         // Untouched keys still come from the built-in defaults.
         assert_eq!(cfg.summary_n(), 3);
-        assert_eq!(cfg.keyphrases_method(), "rake");
+        assert_eq!(cfg.keyphrases_method(), KeyphraseMethod::Rake);
     }
 
     #[test]
@@ -1170,7 +1162,7 @@ algorithm = "rake"
             Path::new("/home/tester/.local/share/matra")
         );
         assert_eq!(after.keyphrases_n(), 5);
-        assert_eq!(after.summary_method(), "tfidf");
+        assert_eq!(after.summary_method(), SummaryMethod::TfIdf);
 
         // Only the model_dir key changed rung.
         let after_sources: Vec<(&'static str, ValueSource)> = after.sources().collect();

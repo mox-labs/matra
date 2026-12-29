@@ -2226,12 +2226,9 @@ mod tests {
             None,
         )
         .unwrap();
+        assert_eq!(extraction::DEFAULT_SUMMARY_METHOD, cfg.summary_method());
         assert_eq!(
-            extraction::DEFAULT_SUMMARY_METHOD.name(),
-            cfg.summary_method()
-        );
-        assert_eq!(
-            extraction::DEFAULT_KEYPHRASE_METHOD.name(),
+            extraction::DEFAULT_KEYPHRASE_METHOD,
             cfg.keyphrases_method()
         );
     }

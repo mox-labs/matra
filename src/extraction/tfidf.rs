@@ -25,7 +25,7 @@ pub(super) fn rank(sentences: &[&Sentence], n: usize) -> Result<Vec<(usize, f64)
         return Err(Error::InputTooLarge {
             limit: MAX_SENTENCES,
             actual: sentences.len(),
-            what: "tfidf",
+            what: super::SummaryMethod::TfIdf.name(),
         });
     }
 
