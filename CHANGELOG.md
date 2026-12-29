@@ -33,6 +33,16 @@ those by hand.
 
 ## [0.4.0] - 2026-12-29
 
+### Highlights
+
+**Use matra from TypeScript.** `npm install matra` gives you the same analysis in Node.js and in a web page, with types, nothing to compile and no server. You supply the parsing model, a separate 16 MB file whose licence does not permit commercial use. [Analyze text in Node.js or a web page](https://mox-labs.github.io/matra/guides/typescript.html) starts from an empty directory.
+
+**Plug in a reader for your own format, and see which one ran.** In Rust, a reader you write can drop a format's markup and still point every sentence and word at its place in the original file. Every document now names the reader that made it, in `provenance.reader`, so two results made by different readers can be told apart.
+
+**A format matra cannot read fails the same way everywhere.** Rust, Python, TypeScript and the command line all answer `unsupported_format`, with the format when there is one to name, whether you handed over a file, bytes or text.
+
+**Before you upgrade:** most code needs only the new version number, but a few answers change with no warning. [Migrate from 0.3 to 0.4](https://mox-labs.github.io/matra/guides/migrate-to-0-4.html) has one search that finds the code to look at.
+
 ### Added
 
 - `examples/parse_to_conllu.rs` writes matra's parse of a text file as CoNLL-U, and `lab/parser-accuracy/run.sh` scores the parsing model matra ships on the UD English EWT 2.5 test set with it, by the official CoNLL 2018 script. The Lab is left out of the crate package, as the blueprints are.
@@ -77,6 +87,10 @@ those by hand.
 - The documentation of `MIN_READABILITY_WORDS` and `MIN_COMPRESSION_WORDS` said the words are counted by whitespace. Both gates read `word_count`, the parse's tokens that are not punctuation, as the methodology reference says. `MAX_INPUT_BYTES` gave its reason as about 1 GiB resident at the cap, a figure with no recorded measurement; it now states the one measurement taken, about 2.7 GB through the command line on one machine. No value or behaviour changes.
 - The figures measured from the errors page, the command line and Rust guides, and the domain types and methodology references were measured again after those pages changed, by the recipe that first reproduced every old value from the old pages. On the errors page RAKE now lists 594 phrases where it listed 589, the first at 12.125 (was 12.135) and `error` at 1.458 (was 1.468) and 309th where it was 306th, with 231 at the floor (was 229), and YAKE's first phrase, `move copy`, scores 2385.206 (was 2257.447 in 0.3.0). The three pair scores in the semantic clusters guide (0.8281, 0.5800, 0.6121), its 141-word floor and its 54-word window are unchanged, and so is the RAKE length example from the methodology page (5.667 over 5.200).
 - The documentation of `Span::of_form`, the `NlpProvider` contract, and the domain types and errors references said whitespace inside a form matches any run of whitespace in the text. It matches any non-empty run, as the engine has always checked: a form with a space does not match a text with none.
+
+### Security
+
+- The wheels, the npm package and `cargo install --locked` build with `serde_json` 1.0.157, past three advisories (RUSTSEC-2026-0649, -0650, -0659). One is a stack overflow on hostile JSON, which a hostile embedding model directory might have reached; that was not established. A crate that depends on matra takes its own lockfile's version: run `cargo update -p serde_json`.
 
 ## [0.3.0] - 2026-11-06
 
