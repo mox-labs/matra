@@ -11,8 +11,11 @@ import { chromium, firefox, webkit, type BrowserType } from 'playwright-core';
 import { inputs, serveTree } from './server.ts';
 
 const cli = fileURLToPath(new URL('../node_modules/playwright-core/cli.js', import.meta.url));
-const browsers = ['chromium-headless-shell', 'firefox', 'webkit'];
-const install = [cli, 'install', '--no-remove', ...browsers];
+// The whole Chromium, not Playwright's default headless shell: on Linux that
+// shell crashes on any out-of-bounds access in WebAssembly, which the browser
+// itself reports as the trap it is (seen with 160.0.8195.19).
+const browsers = ['chromium', 'firefox', 'webkit'];
+const install = [cli, 'install', '--no-remove', '--no-shell', ...browsers];
 if (spawnSync(process.execPath, install, { stdio: 'inherit' }).status !== 0)
 	throw new Error('could not install the browsers');
 
@@ -63,7 +66,11 @@ const IN_WORKER = `new Promise((resolve, reject) => {
 	worker.onmessage = ({ data }) => resolve(data);
 	worker.onerror = (event) => reject(new Error(event.message));
 })`;
-const runs: { engine: BrowserType; channel?: string }[] = [chromium, firefox, webkit].map((engine) => ({ engine }));
+const runs: { engine: BrowserType; channel?: string }[] = [
+	{ engine: chromium, channel: 'chromium' },
+	{ engine: firefox },
+	{ engine: webkit }
+];
 if (process.env.MATRA_TEST_CHROME) runs.push({ engine: chromium, channel: 'chrome' });
 const answers = await Promise.all(
 	runs.map(async ({ engine, channel }) => {
