@@ -1473,7 +1473,9 @@ mod tests {
         "> > nested quote",
     ];
 
-    const SEPARATORS: &[&str] = &["\n\n", "\n", "\r\n\r\n", "\n\n\n", "\n \n"];
+    const SEPARATORS: &[&str] = &[
+        "\n\n", "\n", "\r\n\r\n", "\n\n\n", "\n \n", "\r", "\r\r", "\n\r",
+    ];
 
     fn generated_markdown(rng: &mut Rng) -> String {
         let mut doc = String::new();
@@ -1499,7 +1501,7 @@ mod tests {
         "#", "# ", "## ", ">", "> ", "-", "- ", "*", "* ", "+", "1.", "1)", "|", " | ", "`", "```",
         "~~~", "[", "]", "(", ")", "![", "<", "</", "&", "&amp;", "\\", "_", "__", "=", "===",
         "---", "+++", "***", ":", "\"", "[x]: ", "word", "text", "é", " ", "  ", "    ", "\t",
-        "\n", "\n", "\n\n", "\r\n",
+        "\n", "\n", "\n\n", "\r\n", "\r", "\n\r",
     ];
 
     fn generated_soup(rng: &mut Rng) -> String {
