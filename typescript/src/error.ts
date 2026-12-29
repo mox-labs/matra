@@ -18,3 +18,35 @@ export class MatraError extends Error {
 		this.details = details;
 	}
 }
+
+/**
+ * A defect in matra, to report: its own code panicked. Not a `MatraError`,
+ * since nothing the caller passed is at fault.
+ *
+ * `location` is the file, line and column in matra's source, and empty when
+ * the runtime stopped matra without a panic, as when memory runs out. `cause`
+ * is what the runtime threw.
+ */
+export class MatraPanicError extends Error {
+	override readonly name = 'MatraPanicError';
+	readonly location: string;
+	declare readonly cause: unknown;
+
+	constructor(message: string, location: string, cause: unknown) {
+		super(message, { cause });
+		this.location = location;
+	}
+}
+
+/**
+ * A call on a closed engine. Not a `MatraError`. `cause` is what closed the
+ * engine, and undefined when the caller did.
+ */
+export class MatraClosedError extends Error {
+	override readonly name = 'MatraClosedError';
+	declare readonly cause: MatraError | MatraPanicError | undefined;
+
+	constructor(cause?: MatraError | MatraPanicError) {
+		super('the engine is closed', { cause });
+	}
+}
