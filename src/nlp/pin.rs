@@ -3,6 +3,8 @@
 //! `udpipe` feature, because a build that brings its own copy of UDPipe
 //! must check the same digest, with [`Check`](crate::digest::Check).
 
+use crate::domain::Identity;
+
 /// Expected SHA-256 of the English UD-EWT 2.5 (release 191206) UDPipe model.
 /// Refresh with `scripts/fetch-model-hash.sh` when updating the model version.
 const ENGLISH_MODEL_SHA256: &str =
@@ -11,6 +13,19 @@ const ENGLISH_MODEL_SHA256: &str =
 /// The pinned model's name: the release's own, which the upstream
 /// distribution uses, and what `provenance.parser.model` reports.
 pub(super) const ENGLISH_MODEL_NAME: &str = "english-ewt-ud-2.5-191206";
+
+/// The name every UDPipe-backed parse reports in its identity.
+pub(super) const PARSER_NAME: &str = "udpipe";
+
+/// UDPipe with the pinned model, as a document's provenance names it.
+pub(super) fn identity() -> Identity {
+    Identity::new(
+        PARSER_NAME,
+        Some(ENGLISH_MODEL_NAME.to_string()),
+        Some(ENGLISH_MODEL_SHA256.to_string()),
+        Some(ENGLISH_MODEL_LICENSE.to_string()),
+    )
+}
 
 /// Filename the pinned model is cached under inside the model directory.
 /// It is the release's own name, the one the upstream distribution uses,

@@ -2,7 +2,7 @@
 	"name": "matra",
 	"version": "0.3.0",
 	"private": true,
-	"description": "matra's core in WebAssembly, and types for what matra writes. Not published.",
+	"description": "matra in WebAssembly, and types for what it writes. Not published.",
 	"license": "MIT",
 	"type": "module",
 	"exports": {

@@ -3,8 +3,8 @@
 Language-agnostic fixtures that every matra crust must satisfy identically.
 
 matra ships one Rust core behind several bindings: the Rust library, the Python
-wheel via PyO3 and pythonize, and TypeScript via wasm-bindgen, which has the
-outcome functions and no parser yet. They all call the same core, so a difference between them is
+wheel via PyO3 and pythonize, and TypeScript via wasm-bindgen and UDPipe
+compiled to WebAssembly. They all call the same core, so a difference between them is
 never a difference of behaviour. It is a binding defect: a renamed field, a
 dropped value, a number that lost precision on the way across, an ordering that
 was stable on one side and not the other.
@@ -26,7 +26,8 @@ spec/
   tests/corpus/      the corpus item shapes and the error kind vocabulary
   tests/cli/         the command line's JSON envelope
   tests/parity/      the cross-surface lane: the same files through Rust,
-                     Python and the command line, one expectation
+                     Python, the command line and TypeScript, one
+                     expectation
   schema/v2/         the JSON Schemas for schema 2.x documents, the
                      three outcomes (summary, keyphrases, clusters) and
                      errors, and the schema of the `blocks` input format
@@ -39,7 +40,7 @@ the same expectations:
 |---|---|---|---|---|---|---|
 | Rust | `tests/conformance.rs` | `tests/semantic_conformance.rs` | `tests/corpus_conformance.rs` and `src/lib.rs` | `tests/outcome_conformance.rs` | `tests/cli.rs` | `tests/parity.rs`, for the library and the command line |
 | Python | `python/tests/test_conformance.py` | `python/tests/test_semantic_conformance.py` | `python/tests/test_corpus_conformance.py` | `python/tests/test_outcome_conformance.py` | `python/tests/test_cli.py` | `python/tests/test_parity.py` |
-| TypeScript | | | | `typescript/test/outcomes.ts`, in Node.js (`node.ts`) and three browser engines (`browsers.ts`) | | |
+| TypeScript, in Node.js (`node.ts`) and three browser engines (`browsers.ts`) | `typescript/test/engine.ts` | | | `typescript/test/outcomes.ts` | | `typescript/test/engine.ts` |
 
 Run them with `just conformance`. Both model lanes fetch on first use and
 load from disk after: the parse lane the UDPipe model, the semantic
@@ -97,9 +98,9 @@ The optional `expect.sections` (each heading's `heading`, `level` and `span`), `
 
 The schemas are the one place a field and its prose are written for a language other than Rust. `scripts/gen-types.ts` reads `schema/v2/` and writes two committed files: `python/matra/types.py`, the `TypedDict`s Python exports, and `typescript/src/types.ts`. Neither is edited by hand. To change a type or its documentation, change the schema (a `description` becomes the docstring) and run `just types`, which needs bun. `just check` and CI generate both again and fail when a committed file differs.
 
-What the schemas do not describe is written by hand: in Python the `Embedder` protocol, `ERROR_KINDS` and the names a `format=` or `method=` takes, in `python/matra/_types.py`, which `matra.types` exports; in TypeScript the error classes, in `typescript/src/error.ts`; the names a `method` takes there are written from the core's own lists when it is built. The three keys only `--depth` removes are typed as present in both languages, because everything else matra returns carries them: a program that reads a document cut by `--depth` checks for them itself.
+What the schemas do not describe is written by hand: in Python the `Embedder` protocol, `ERROR_KINDS` and the names a `format=` or `method=` takes, in `python/matra/_types.py`, which `matra.types` exports; in TypeScript the error classes, in `typescript/src/error.ts`; the names a `format` or a `method` takes there are written from the core's own lists when it is built. The three keys only `--depth` removes are typed as present in both languages, because everything else matra returns carries them: a program that reads a document cut by `--depth` checks for them itself.
 
-`typescript/` is private and not published. `typescript/test/reads-cli-output.ts` is a program that reads two committed outputs of the command line through the types: the envelope in `site/examples/first-analysis/cli.json`, and the failure in `tests/cli/missing-file.json`. `just typescript` type-checks it, which compares the JSON itself with the types, and runs it, then the outcome lane.
+`typescript/` is private and not published. `typescript/test/reads-cli-output.ts` is a program that reads two committed outputs of the command line through the types: the envelope in `site/examples/first-analysis/cli.json`, and the failure in `tests/cli/missing-file.json`. `just typescript` type-checks it, which compares the JSON itself with the types, and runs it, then the outcome lane and the parser's.
 
 ## The outcome lane
 
@@ -107,9 +108,9 @@ What the schemas do not describe is written by hand: in Python the `Embedder` pr
 
 ## The parity lane
 
-`tests/parity/parity.json` holds the same files through three surfaces: the Rust library, Python, and the command line. Each runner writes a case's `input` to a file named by `file`, analyzes it through its own surface, and compares the whole `Document`, every summary and every keyphrase result to the fixture's `expect`, after setting `provenance.matra` to the fixture's and clearing `provenance.source.path` (checked first to be the path passed). A case with no `n` or `method` runs each surface's default, so the defaults are held together too: Python's keyword defaults, the library's default method, and the command line's configuration defaults, run with no configuration file. An error case pins the failure's `kind`, `message` and `details`; Python raises them, and the command line writes them as the `error` of its `--json` envelope beside a null `result`, prints `matra: FILE: MESSAGE` on stderr and exits 2.
+`tests/parity/parity.json` holds the same files through four surfaces: the Rust library, Python, the command line, and TypeScript. Each runner writes a case's `input` to a file named by `file`, analyzes it through its own surface, and compares the whole `Document`, every summary and every keyphrase result to the fixture's `expect`, after setting `provenance.matra` to the fixture's and clearing `provenance.source.path` (checked first to be the path passed). A case with no `n` or `method` runs each surface's default, so the defaults are held together too: Python's keyword defaults, the library's default method, and the command line's configuration defaults, run with no configuration file. An error case pins the failure's `kind`, `message` and `details`; Python raises them, and the command line writes them as the `error` of its `--json` envelope beside a null `result`, prints `matra: FILE: MESSAGE` on stderr and exits 2.
 
-`tests/parity.rs` runs the library and the command line binary (`cargo test --features cli --test parity -- --ignored`), and `python/tests/test_parity.py` runs Python. A surface that drifts fails its own runner. All three need the model. With `MATRA_REGENERATE_PARITY=1` the Rust library test rewrites every expectation; read what changed before committing it.
+`tests/parity.rs` runs the library and the command line binary (`cargo test --features cli --test parity -- --ignored`), and `python/tests/test_parity.py` runs Python. `typescript/test/engine.ts` hands over bytes and text rather than a file, so there an oversized input fails the gate on inputs and not the one on reading a file. A surface that drifts fails its own runner. All need the model. With `MATRA_REGENERATE_PARITY=1` the Rust library test rewrites every expectation; read what changed before committing it.
 
 ## The CLI lane
 

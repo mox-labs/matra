@@ -102,8 +102,8 @@ jobs:
   wasm32:
     # The WASM constraint made mechanical (RFC-0010): the core and the
     # model2vec adapter must keep compiling for wasm32-unknown-unknown
-    # with no C FFI in the closure. And the core as TypeScript gets it
-    # (EPR-0007): built, then tested in Node.js and three browser engines.
+    # with no C FFI in the closure. And matra as TypeScript gets it, the
+    # core and the parser (EPR-0007): built, then tested in Node.js and three browser engines.
     # Steps here rather than a job of their own, because this job has the
     # target and the set of required check names does not change.
     name: wasm32 check
@@ -156,8 +156,40 @@ jobs:
       # The committed types are what spec/schema/v2/ generates.
       - name: Types from the schema
         run: bun scripts/gen-types.ts --check
-      - name: Build the core for TypeScript
+      # The compiler the script pins by digest, and the libraries it built
+      # for itself. On a miss the script downloads and checks it.
+      - name: Cache Emscripten by its pin
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: target/tools
+          key: ${{ runner.os }}-emscripten-${{ hashFiles('scripts/build-udpipe.sh') }}
+      - name: Build the core and the parser for TypeScript
         run: bash scripts/build-wasm.sh
+      # The model is not matra's to redistribute: it is in no artifact, and
+      # the tests read it from this cache.
+      - name: Read the pinned model
+        id: model
+        run: |
+          set -euo pipefail
+          sha256=$(grep -A1 'const ENGLISH_MODEL_SHA256' src/nlp/pin.rs | grep -o '[0-9a-f]\{64\}')
+          url=$(sed -n 's/.*const ENGLISH_MODEL_URL: &str = "\(.*\)";/\1/p' src/nlp/pin.rs)
+          [ -n "$url" ] || { echo "::error::no ENGLISH_MODEL_URL in src/nlp/pin.rs"; exit 1; }
+          { echo "sha256=$sha256"; echo "url=$url"; } >> "$GITHUB_OUTPUT"
+      - name: Cache the parsing model by its digest
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/matra-models
+          key: udpipe-${{ steps.model.outputs.sha256 }}
+      - name: Fetch the parsing model on a miss, and check it
+        env:
+          URL: ${{ steps.model.outputs.url }}
+          SHA256: ${{ steps.model.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/matra-models"
+          model="$RUNNER_TEMP/matra-models/english-ewt-ud-2.5-191206.udpipe"
+          [ -f "$model" ] || curl -sSLf --retry 3 -o "$model" "$URL"
+          echo "$SHA256  $model" | sha256sum -c -
       - name: Read the pinned Playwright version
         id: playwright
         working-directory: typescript
@@ -181,6 +213,9 @@ jobs:
         working-directory: typescript
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+          MATRA_MODEL_DIR: ${{ runner.temp }}/matra-models
+          # The Chrome the runner image carries, beside Playwright's builds.
+          MATRA_TEST_CHROME: "1"
         run: |
           set -euo pipefail
           bun run check

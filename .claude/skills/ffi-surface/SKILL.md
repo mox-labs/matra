@@ -153,12 +153,14 @@ When pyo3 releases 0.30, bump both pyo3 and pythonize together. The migration ar
 
 ## The WebAssembly surface
 
-`src/wasm/mod.rs`, behind the `wasm` feature, is what `typescript/src/` calls: `summarize`, `keyphrases`, `methods` and `discard`. There is no parser behind it yet (EPR-0007, milestone 5). How it differs from the Python binding:
+`src/wasm/mod.rs`, behind the `wasm` feature, is what `typescript/src/` calls. The parser is a second module, UDPipe compiled by `scripts/build-udpipe.sh` from the source `Cargo.lock` pins; `src/nlp/wasm.rs` is its adapter and `typescript/src/udpipe.ts` the only file that calls it. How it differs from the Python binding:
 
 - **Values cross as JSON text**, both ways, through `serde_json`, the serializer of the command line's `--json`. Not `serde-wasm-bindgen`, which hands JavaScript a `Map` for a Rust map.
 - **An error is thrown as the text of its JSON**, and the wrapper (`typescript/src/core.ts`) builds the `MatraError`. There is no routing per variant, so a new variant needs nothing here.
 - **A panic aborts**: no unwinding on this target. A hook records the message and location, the wrapper calls `discard`, and wasm-bindgen starts a fresh instance on the next call. The caller gets a `MatraPanicError`.
-- **`method` names come from the core's lists**: `scripts/build-wasm.sh` writes the TypeScript unions from `methods()`.
+- **An `Engine` is a worker** (`engine.ts` on the caller's side, `serve.ts` on the worker's), closed by a panic or a parser trap and never reopened. EPR-0007, Engine lifecycle, has the rules, and `typescript/test/engine.ts` tests each.
+- **The core checks the model** before the parser module loads it: its size, then its SHA-256, over the parser's own copy.
+- **Names and limits come from the core**: `scripts/build-wasm.sh` writes `typescript/wasm/generated.ts` from `names()` and `caps()`.
 - **`wasm-bindgen` is pinned exactly**, and the build script holds `Cargo.lock` and the command to the pin.
 
 `just typescript` builds it and runs `typescript/test/` in Node.js and three browser engines.

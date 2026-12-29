@@ -11,13 +11,15 @@
 //! [`Token`]: domain::Token
 //! [`Identity`]: domain::Identity
 
-// What every build of UDPipe shares, so compiled without `udpipe`, which
-// is the only build that uses it today.
+// What the native build of UDPipe and the WebAssembly one share. Only the
+// native one downloads the model, so only it reads the whole pin.
 #[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
 mod pin;
 #[cfg(feature = "udpipe")]
 pub(crate) mod udpipe;
-#[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
+#[cfg(feature = "wasm")]
+pub(crate) mod wasm;
+#[cfg_attr(not(any(feature = "udpipe", feature = "wasm")), allow(dead_code))]
 mod words;
 
 use crate::domain;
