@@ -414,13 +414,13 @@
       "words": 62
     },
     {
-      "compression_ratio": 0.5021,
+      "compression_ratio": 0.5018,
       "kind": "paragraph",
-      "lexical_density": 0.5517,
-      "readability_grade": 12.0914,
+      "lexical_density": 0.5659,
+      "readability_grade": 13.102,
       "sentences": 6,
-      "text": "Every port is open to outside implementers, and each is one or two methods over domain types. NlpProvider has two, parse and identity: a paragraph in, sentences of tokens out, and who parsed them, which the engine records in every document's provenance. Decomposer has one, decompose: a format's bytes in, blocks and skipped constructs out, built with Read::new and ReadBlock::heading and ReadBlock::paragraph. Source has one, read: a path in, bytes out. Embedder is the same shape one tier over: clusters takes it as &dyn Embedder, and its identity travels into every result's provenance so the scores stay attributable to the model that produced them. That is what makes UDPipe an implementation detail rather than the library.",
-      "words": 123
+      "text": "Every port is open to outside implementers, and each is one or two methods over domain types. NlpProvider has two, parse and identity: a paragraph in, sentences of tokens out, and who parsed them, which the engine records in every document's provenance. Decomposer has one, decompose: a format's bytes in, blocks and skipped constructs out, built with Read::new and ReadBlock::heading, ReadBlock::paragraph and ReadBlock::assembled, the last for a paragraph whose text drops markup or decodes entities. Source has one, read: a path in, bytes out. Embedder is the same shape one tier over: clusters takes it as &dyn Embedder, and its identity travels into every result's provenance so the scores stay attributable to the model that produced them. That is what makes UDPipe an implementation detail rather than the library.",
+      "words": 137
     },
     {
       "compression_ratio": 0.4636,

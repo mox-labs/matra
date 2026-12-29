@@ -62,8 +62,7 @@ The engine trusts no parser and no reader, matra's own included. Before anything
 | `block_span_invalid` | A block's or a skipped construct's span is reversed, runs past the analysed text, or splits a character | a reader |
 | `block_span_order` | The blocks are out of document order, or two spans among the blocks and skipped constructs overlap | a reader |
 | `heading_level` | A heading is at level 0 | a reader |
-| `block_text_too_large` | The text read from the input, headings and paragraphs together, is longer than `MAX_INPUT_BYTES`: what is read is held to the same cap as the input. An input under the cap can reach it, since markdown made largely of character references that decode to more bytes than they take (`&nGt;`, 5 bytes for 6) reads as more text than it holds | a reader |
-| `paragraph_text_mismatch` | A paragraph's text is not the analysed text its span covers | a reader |
+| `paragraph_text_mismatch` | A paragraph's text is not the analysed text its span covers. For a paragraph given as pieces: a piece comes from outside the paragraph's span, splits a character, starts before the previous piece ends, claims to be verbatim and is not, or has text that stands for no bytes | a reader |
 
 A conforming parser or reader is one whose output passes these checks on every input it accepts. The checks are a pass over what they read: on the docsite's own pages they cost about 0.014% of UDPipe's parse time, about 3 microseconds a paragraph.
 
@@ -73,7 +72,7 @@ Ten gate labels produce this variant. The `what` field carries the label so a ca
 
 | `what` | Gate | Limit | Measured over |
 |---|---|---|---|
-| `"input"` | The engine's reading stage, the only route from text to the parser, for every `Input` constructor, and the CLI's stdin read, which applies the same cap first | `MAX_INPUT_BYTES`, 8 MiB (8,388,608) | Byte length of the input handed in, and of the analysed text the reader produces (for block input, the blocks joined); the CLI counts the bytes as they arrive, before decoding them |
+| `"input"` | The engine's reading stage, the only route from text to the parser, for every `Input` constructor, and the CLI's stdin read, which applies the same cap first | `MAX_INPUT_BYTES`, 8 MiB (8,388,608) | Byte length of the input handed in, of the analysed text the reader produces (for block input, the blocks joined), and of the text read, headings and paragraphs together; the CLI counts the bytes as they arrive, before decoding them |
 | `"file_read"` | Reading the file an `Input::file` names | `MAX_INPUT_BYTES`, 8,388,608 bytes | File size reported by the filesystem, checked before any read. The read stops one past the cap, so for a file that grows after the check it is the bytes read |
 | `"tfidf"` | `summarize`, and `summarize_with` with `SummaryMethod::TfIdf` | `MAX_TFIDF_SENTENCES`, 2,000 | Number of sentences in the document |
 | `"textrank"` | `summarize_with` with `SummaryMethod::TextRank` | `MAX_TEXTRANK_SENTENCES`, 2,000 | Number of sentences in the document |
@@ -91,6 +90,8 @@ The caps bound worst-case memory and time. TextRank builds a dense similarity ma
 A document from disk crosses both gates in sequence: `"file_read"` when the file is read, `"input"` before it is parsed. In practice `"file_read"` fires first, since both carry the same 8 MiB limit and the file size is checked before the read.
 
 Every route from text to a parser, a parser of your own included, runs through the engine, so no text bypasses the `"input"` gate on its way to one.
+
+An input under the cap can still fail it, with an `actual` larger than the input: markdown made largely of character references that decode to more bytes than they take (`&nGt;`, 5 bytes for 6) reads as more text than it holds. The remedy is the same, a smaller input.
 
 The label has a second producer. The CLI reads stdin through `read_capped` in `src/cli/mod.rs`, which reads at most one byte past `MAX_INPUT_BYTES` and returns `InputTooLarge` with `what` set to `"input"` before the bytes ever reach the engine. Same limit, same label, so a caller sees one gate however the text arrived. The CLI never decodes what it reads: the bytes go to the engine as `Input::bytes`, so an oversized pipe is reported as too large, and a pipe that is not UTF-8 is `UnsupportedFormat`, as a file's bytes would be.
 

@@ -50,12 +50,7 @@ mod tests {
     use crate::domain::{ParagraphKind, Span};
 
     fn paragraph(text: &str) -> ReadBlock {
-        ReadBlock::mapped(
-            ParagraphKind::Paragraph,
-            text.to_string(),
-            Span::default(),
-            TextMap::default(),
-        )
+        ReadBlock::paragraph(ParagraphKind::Paragraph, text, Span::default())
     }
 
     fn heading(level: usize, text: &str) -> ReadBlock {

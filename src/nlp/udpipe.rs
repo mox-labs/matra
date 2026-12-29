@@ -740,10 +740,9 @@ impl NlpProvider for Udpipe {
                     .map(|w| token_of(w))
                     .collect::<crate::domain::Result<Vec<Token>>>()?;
                 for token in &mut tokens {
-                    let (start, end) = locate(text, cursor, &token.text)
+                    token.span = Span::of_form(text, cursor, &token.text)
                         .ok_or_else(|| unplaced(token, id + 1, cursor))?;
-                    token.span = Span::new(start, end);
-                    cursor = end;
+                    cursor = token.span.byte_end;
                 }
                 Ok(tokens)
             })
@@ -753,23 +752,6 @@ impl NlpProvider for Udpipe {
     fn identity(&self) -> Identity {
         self.identity.clone()
     }
-}
-
-/// Where `form` lies in `text`, starting at the first character at or
-/// after `cursor` that is not whitespace, as `(start, end)` in bytes.
-///
-/// The form must match the text there exactly, except that a run of
-/// whitespace inside the form matches any run of whitespace in the text
-/// (a token the tokenizer read across a line break). `None` when it does
-/// not match: the caller reports that rather than guess a span. UDPipe's
-/// tokenizer copies forms from the text it was given, so `None` means a
-/// form the tokenizer rewrote, which the English model is not known to
-/// do.
-fn locate(text: &str, cursor: usize, form: &str) -> Option<(usize, usize)> {
-    let rest = text.get(cursor..)?;
-    let start = cursor + (rest.len() - rest.trim_start().len());
-    let end = crate::domain::form_end(text, start, form)?;
-    Some((start, end))
 }
 
 /// The token UDPipe emitted as `word`, its span not yet placed. A
@@ -807,7 +789,9 @@ fn token_of(word: &udpipe_rs::Word) -> crate::domain::Result<Token> {
 }
 
 /// The failure for a token whose form is not in the text at or after
-/// `cursor`: reported rather than given a guessed span.
+/// `cursor`: reported rather than given a guessed span. UDPipe's tokenizer
+/// copies forms from the text it was given, so this is a form it rewrote,
+/// which the English model is not known to do.
 fn unplaced(token: &Token, sentence: i32, cursor: usize) -> Error {
     Error::ParseFailed {
         reason: None,
@@ -822,27 +806,6 @@ fn unplaced(token: &Token, sentence: i32, cursor: usize) -> Error {
 mod tests {
     use super::*;
     use crate::domain::DetailValue;
-
-    #[test]
-    fn locate_skips_leading_whitespace_and_matches_exactly() {
-        let text = "  Hello, wörld.";
-        assert_eq!(locate(text, 0, "Hello"), Some((2, 7)));
-        assert_eq!(locate(text, 7, ","), Some((7, 8)));
-        assert_eq!(locate(text, 8, "wörld"), Some((9, 15)));
-        assert_eq!(locate(text, 8, "world"), None);
-    }
-
-    #[test]
-    fn locate_lets_whitespace_in_a_form_match_any_whitespace() {
-        let text = "e.\r\n g. done";
-        assert_eq!(locate(text, 0, "e. g."), Some((0, 7)));
-    }
-
-    #[test]
-    fn locate_is_none_past_the_end() {
-        assert_eq!(locate("abc", 3, "d"), None);
-        assert_eq!(locate("abc", 9, "a"), None);
-    }
 
     /// A model matra does not pin is named by its digest alone: the
     /// name and licence of the pinned model must not be claimed for it.

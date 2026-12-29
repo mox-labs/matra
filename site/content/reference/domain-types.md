@@ -375,7 +375,7 @@ The analysed text of block input is the blocks' texts joined by a blank line (`"
 | `byte_start` | `usize` | The first byte |
 | `byte_end` | `usize` | One past the last byte |
 
-A stretch of the analysed text in UTF-8 bytes, so `&text[span.byte_start..span.byte_end]` is the stretch. Bytes rather than characters: a caller in a language that indexes strings by character converts. The unit is in the field names because a byte span used to slice a character-indexed string, a Python `str`, is right on ASCII and wrong, with no error, after the first character outside it. `Span::new(byte_start, byte_end)` is the constructor.
+A stretch of the analysed text in UTF-8 bytes, so `&text[span.byte_start..span.byte_end]` is the stretch. Bytes rather than characters: a caller in a language that indexes strings by character converts. The unit is in the field names because a byte span used to slice a character-indexed string, a Python `str`, is right on ASCII and wrong, with no error, after the first character outside it. `Span::new(byte_start, byte_end)` is the constructor. `Span::of_form(text, from, form) -> Option<Span>` is where a token's form lies in `text`, from the first character at or after byte `from` that is not whitespace, a run of whitespace in the form matching any run in the text; `None` when it is not there. The engine checks a parser's spans by the same rule.
 
 ## Skipped
 
