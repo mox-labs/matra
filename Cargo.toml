@@ -88,6 +88,10 @@ serde_json = "1"
 # binary; only the pull parser is used.
 pulldown-cmark = { version = "0.13", default-features = false }
 toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+# Exact, because the `wasm-bindgen` command reads only what the same version
+# of the crate wrote. scripts/build-wasm.sh holds Cargo.lock and the command
+# it runs to this version.
+wasm-bindgen = { version = "=0.2.130", optional = true }
 
 # The pinned-download client. Both provisioning adapters fetch through it
 # directly, so both size caps, both timeout budgets and both transport
@@ -110,6 +114,8 @@ jsonschema = { version = "0.65.0", default-features = false }
 default = ["udpipe"]
 udpipe = ["dep:udpipe-rs", "dep:ureq"]
 model2vec = ["dep:safetensors", "dep:tokenizers", "dep:ureq"]
+# The core for TypeScript, built for wasm32-unknown-unknown (EPR-0007).
+wasm = ["dep:wasm-bindgen"]
 python = ["dep:pyo3", "dep:pythonize", "cli"]
 # `serde_json/preserve_order` keeps a JSON object's keys in the order they
 # were inserted (indexmap), where the default sorts them. The command line

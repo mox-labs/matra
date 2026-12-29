@@ -68,7 +68,7 @@ A conforming parser or reader is one whose output passes these checks on every i
 
 ### InputTooLarge
 
-Ten gate labels produce this variant. The `what` field carries the label so a caller can route each gate differently.
+Eleven gate labels produce this variant. The `what` field carries the label so a caller can route each gate differently.
 
 | `what` | Gate | Limit | Measured over |
 |---|---|---|---|
@@ -82,8 +82,9 @@ Ten gate labels produce this variant. The `what` field carries the label so a ca
 | `"parser_model_download"` | The UDPipe provisioner | `MAX_DOWNLOAD_BYTES`, 64 MiB (67,108,864) | Bytes read from the response, which stops one past the cap |
 | `"embedding_model_download"` | `Model2Vec::potion_base_8m`, per artifact | `MAX_DOWNLOAD_BYTES`, 64 MiB (67,108,864) | Bytes read from the response, which stops one past the cap |
 | `"config_file_read"` | `Config::resolve` and `Config::from_file`, reading a config file | `MAX_CONFIG_FILE_BYTES`, 64 KiB (65,536) | File size reported by the filesystem, checked before any read. The read stops one past the cap, so for a file that grows after the check it is the bytes read |
+| `"document"` | The WebAssembly binding's `summarize` and `keyphrases`, reading a document handed in as JSON | 64 MiB (67,108,864) | Byte length of the JSON; when its length in UTF-16 units is already past the cap, that length, and nothing is copied |
 
-`limit` carries the cap and `actual` carries the measured size (for a read that stops one past its cap, the bytes read and not the full length), so an error message can be built without hardcoding the constants. Each cap is a published constant in `domain::limits`, named in the table; the module's documentation carries the cost model behind each value. No configuration changes any of them.
+`limit` carries the cap and `actual` carries the measured size (for a read that stops one past its cap, the bytes read and not the full length), so an error message can be built without hardcoding the constants. Each cap named in the table is a published constant in `domain::limits`; the document's belongs to the binding, eight times `MAX_INPUT_BYTES`, which admits any document the ranking methods' own caps admit. The module's documentation carries the cost model behind each value. No configuration changes any of them.
 
 The caps bound worst-case memory and time. TextRank builds a dense similarity matrix that reaches roughly 32 MB of `f64` at 2,000 sentences. RAKE and YAKE build phrase-keyed maps whose size follows token count rather than sentence count, which is why their caps are stated in tokens. The two download caps are the gates whose input is not the caller's: they bound what a redirected or misbehaving server can make the process hold, and the read stops at the bound rather than continuing, so `actual` reports the bound that was breached rather than the response's full length. Both are 64 MiB per file, against the 16.3 MB parsing model and the embedding model's largest file, 30.2 MB of its 30.9 MB set, which is headroom for a later version and still finite.
 
@@ -124,7 +125,9 @@ One kind covers every such check, because they share that remedy, and `reason` s
 | `config_not_utf8` | The config file is not valid UTF-8 | `Config::resolve`, `Config::from_file` |
 | `config_default_missing` | The built-in defaults lack a key: a defect in this build, to report | `Config::resolve`, `Config::from_file` |
 | `no_data_directory` | None of `MATRA_DATA_DIR`, `XDG_DATA_HOME` or `HOME` is set | `Config::resolve`, `Engine::new` |
-| `method_unknown` | A `method` name matra does not know | Python's `summarize` and `keyphrases` |
+| `method_unknown` | A `method` name matra does not know | `summarize` and `keyphrases` in Python and in the WebAssembly binding |
+| `count_invalid` | `n` is negative, a fraction or not a number | the WebAssembly binding's `summarize` and `keyphrases` |
+| `document_unreadable` | The document does not read back as one matra wrote: a field is missing, has the wrong type, or holds an integer over 2^32 - 1 | the WebAssembly binding's `summarize` and `keyphrases` |
 | `embedder_identity_failed` | The embedder has no `identity()`, or it raised | Python's `clusters` |
 | `embedder_identity_shape` | `identity()` returned something other than an `Identity` dict | Python's `clusters` |
 | `embedder_raised` | The embedder's `embed()` raised | Python's `clusters` |

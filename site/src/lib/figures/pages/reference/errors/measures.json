@@ -192,19 +192,19 @@
       "compression_ratio": null,
       "kind": "paragraph",
       "lexical_density": 0.6,
-      "readability_grade": 5.42,
+      "readability_grade": 6.6,
       "sentences": 2,
-      "text": "Ten gate labels produce this variant. The what field carries the label so a caller can route each gate differently.",
+      "text": "Eleven gate labels produce this variant. The what field carries the label so a caller can route each gate differently.",
       "words": 20
     },
     {
-      "compression_ratio": 0.5648,
+      "compression_ratio": 0.562,
       "kind": "paragraph",
-      "lexical_density": 0.5758,
-      "readability_grade": 10.8688,
-      "sentences": 3,
-      "text": "limit carries the cap and actual carries the measured size (for a read that stops one past its cap, the bytes read and not the full length), so an error message can be built without hardcoding the constants. Each cap is a published constant in domain::limits, named in the table; the module's documentation carries the cost model behind each value. No configuration changes any of them.",
-      "words": 67
+      "lexical_density": 0.6,
+      "readability_grade": 11.2999,
+      "sentences": 4,
+      "text": "limit carries the cap and actual carries the measured size (for a read that stops one past its cap, the bytes read and not the full length), so an error message can be built without hardcoding the constants. Each cap named in the table is a published constant in domain::limits; the document's belongs to the binding, eight times MAX_INPUT_BYTES, which admits any document the ranking methods' own caps admit. The module's documentation carries the cost model behind each value. No configuration changes any of them.",
+      "words": 88
     },
     {
       "compression_ratio": 0.5212,
