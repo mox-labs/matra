@@ -93,7 +93,7 @@ doc = engine.analyze(text, format="markdown")
 doc = engine.analyze(file="notes.md")
 ```
 
-A `str` is always text, never a path: `engine.analyze("notes.md")` analyzes the eight characters `notes.md`. Name a file with `file=`. Passing no input, or two, raises `TypeError` at the call. `format` is one of `markdown`, `plain_text` and `blocks`, and it applies to `text`, `bytes` and `file`. With no `format`, a file is read by what it is: `.md` as markdown, anything else that is UTF-8 as plain text, and a PDF, a DOCX or bytes that are not text as `matra.UnsupportedFormatError`. A JSON file of blocks is `engine.analyze(file="notes.json", format="blocks")`, since no extension implies it; a PDF or DOCX signature still outranks the format you name.
+A `str` is always text, never a path: `engine.analyze("notes.md")` analyzes the eight characters `notes.md`. Name a file with `file=`. Passing no input, or two, raises `TypeError` at the call. `format` is one of `markdown`, `plain_text` and `blocks`, and it applies to `text`, `bytes` and `file`; any other name raises `matra.UnsupportedFormatError`. With no `format`, a file is read by what it is: `.md` as markdown, anything else that is UTF-8 as plain text, and a PDF, a DOCX or bytes that are not text as `matra.UnsupportedFormatError`. A JSON file of blocks is `engine.analyze(file="notes.json", format="blocks")`, since no extension implies it; a PDF or DOCX signature still outranks the format you name.
 
 A file's path travels into the result as `doc["provenance"]["source"]["path"]`. On Unix it is decoded the way Python decodes any filesystem path, so `os.fsencode` on it hands back the bytes the name came from, even when the name is not valid UTF-8. Every path argument takes a `str` or a `pathlib.Path` alike.
 

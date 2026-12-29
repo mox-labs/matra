@@ -28,6 +28,9 @@ use std::io::Write;
 use std::path::Path;
 
 use assert_cmd::Command;
+use matra::domain::{Error, Format, Identity, Token};
+use matra::nlp::NlpProvider;
+use matra::{Engine, Input, KeyphraseMethod, SummaryMethod};
 use predicates::prelude::*;
 use tempfile::NamedTempFile;
 
@@ -218,23 +221,71 @@ fn depth_needs_json() {
     assert!(err.contains("--json"), "{err}");
 }
 
-/// The format vocabulary is the one the JSON and Python use, `plain_text`
-/// included, and nothing else.
+/// The names `command --help` lists for `flag`.
+fn offered(command: &str, flag: &str) -> Vec<String> {
+    let (_, help, _) = run(&[command, "--help"]);
+    let (_, after) = help.split_once(&format!("{flag} <")).expect(flag);
+    let (_, after) = after.split_once("[possible values: ").expect("a list");
+    let (names, _) = after.split_once(']').expect("the list ends");
+    names.split(", ").map(str::to_string).collect()
+}
+
+/// `--method` offers the core's list in full, by the core's names.
 #[test]
-fn format_takes_the_shared_vocabulary() {
-    let (code, _, err) = run(&["analyze", "x", "--format", "plain-text"]);
-    assert_eq!(code, 2, "the kebab spelling is not the vocabulary");
-    assert!(
-        err.contains("plain_text"),
-        "the refusal names the word: {err}"
-    );
-    for format in ["markdown", "plain_text", "blocks"] {
-        let (code, _, err) = run(&["analyze", "/nonexistent/x", "--format", format]);
+fn help_lists_every_method() {
+    let summary: Vec<&str> = SummaryMethod::ALL.iter().map(|m| m.name()).collect();
+    assert_eq!(offered("summarize", "--method"), summary);
+    let keyphrase: Vec<&str> = KeyphraseMethod::ALL.iter().map(|m| m.name()).collect();
+    assert_eq!(offered("keyphrases", "--method"), keyphrase);
+}
+
+/// `--help` offers the formats an engine reads and no other, so a format
+/// that gains a reader fails here until it is offered.
+#[test]
+fn help_lists_the_formats_an_engine_reads() {
+    struct NoParser;
+    impl NlpProvider for NoParser {
+        fn parse(&self, _: &str) -> matra::domain::Result<Vec<Vec<Token>>> {
+            Ok(Vec::new())
+        }
+        fn identity(&self) -> Identity {
+            Identity::new("none", None, None, None)
+        }
+    }
+    let engine = Engine::with_parser(NoParser);
+    let read: Vec<String> = [
+        Format::Markdown,
+        Format::PlainText,
+        Format::Blocks,
+        Format::Pdf,
+        Format::Docx,
+    ]
+    .into_iter()
+    .filter(|format| {
+        !matches!(
+            engine.analyze(Input::text("", format.clone())),
+            Err(Error::UnsupportedFormat { .. })
+        )
+    })
+    .map(|format| format.name().to_string())
+    .collect();
+    for command in ["analyze", "summarize", "keyphrases", "clusters"] {
+        assert_eq!(offered(command, "--format"), read, "{command}");
+    }
+}
+
+/// `--format` takes any name, and the engine answers for one no reader
+/// reads, so the refusal is the library's and not a usage error.
+#[test]
+#[ignore = "requires the UDPipe model"]
+fn a_format_no_reader_reads_is_unsupported() {
+    let f = fixture(PROSE, ".txt");
+    for format in ["pdf", "html", "plain-text"] {
+        let (code, out, _) = run(&["analyze", path_of(&f), "--format", format, "--json"]);
         assert_eq!(code, 2, "{format}");
-        assert!(
-            err.contains("cannot read"),
-            "{format} parsed, then the path failed: {err}"
-        );
+        let error = &failure_envelope(&out)["error"];
+        assert_eq!(error["kind"], "unsupported_format");
+        assert_eq!(error["details"], serde_json::json!({ "format": format }));
     }
 }
 
@@ -818,7 +869,7 @@ fn summarize_honours_the_sentence_count() {
 #[ignore = "requires the UDPipe model"]
 fn both_summary_methods_run() {
     let f = fixture(PROSE, ".txt");
-    for method in ["tfidf", "textrank"] {
+    for method in SummaryMethod::ALL.iter().map(|m| m.name()) {
         let (code, _, err) = run(&["summarize", path_of(&f), "--method", method]);
         assert_eq!(code, 0, "{method}: {err}");
     }
@@ -828,7 +879,7 @@ fn both_summary_methods_run() {
 #[ignore = "requires the UDPipe model"]
 fn both_keyphrase_methods_run() {
     let f = fixture(PROSE, ".txt");
-    for method in ["rake", "yake"] {
+    for method in KeyphraseMethod::ALL.iter().map(|m| m.name()) {
         let (code, _, err) = run(&["keyphrases", path_of(&f), "--method", method]);
         assert_eq!(code, 0, "{method}: {err}");
     }

@@ -28,8 +28,11 @@ and both crusts assert against it, so a kind added on one side and not
 the other fails the corpus conformance lane.
 """
 
-type FormatName = Literal["markdown", "plain_text", "blocks"]
-"""A format matra reads, in the vocabulary every surface shares."""
+type FormatName = Literal["markdown", "plain_text", "blocks", "pdf", "docx"]
+"""A format matra has a name for, in the vocabulary every surface shares.
+``markdown``, ``plain_text`` and ``blocks`` have a reader; ``pdf`` and
+``docx`` are recognised, and analyzing one raises
+``UnsupportedFormatError``."""
 
 type SummaryMethodName = Literal["tfidf", "textrank"]
 """A summary method, as ``summarize(method=...)`` names it and
