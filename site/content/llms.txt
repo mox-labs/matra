@@ -13,6 +13,7 @@
 ## How-to guides
 
 - [Install matra](https://mox-labs.github.io/matra/tutorials/installation.html): Install matra as a Rust library, a command-line binary, a Python package or an npm package, then check that it works.
+- [Migrate from 0.3 to 0.4](https://mox-labs.github.io/matra/guides/migrate-to-0-4.html): Most code moves from 0.3 to 0.4 by changing the version number, but a few answers change with no warning.
 - [Migrate from 0.2 to 0.3](https://mox-labs.github.io/matra/guides/migrate-to-0-3.html): 0.3.0 changes Rust, Python, the command line, the JSON and the config file at once.
 - [How-to guides](https://mox-labs.github.io/matra/examples/index.html): Each guide does one task on one real text.
 - [Parse a sentence into its dependency tree](https://mox-labs.github.io/matra/examples/parse-a-sentence.html): The first sentence of Pride and Prejudice, parsed: every word with its lemma, its part of speech, the word it depends on, and the relation between them.
