@@ -90,7 +90,7 @@
       }
     },
     "Identity": {
-      "description": "A model-backed component: its name, and the model it ran with that model's digest and licence where known. A model matra does not pin has a null `model` and `license`.",
+      "description": "Who produced a result: a component's name, and the model it ran with that model's digest and licence, each null when not known. matra's own parser and embedder know the digest of any model they load, and the name and licence only of a model matra pins. A caller's parser or embedder reports its own.",
       "type": "object",
       "required": ["name", "model", "sha256", "license"],
       "properties": {
