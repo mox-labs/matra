@@ -155,6 +155,23 @@ def test_bytes_are_detected_or_read_as_named(engine: Any) -> None:
         engine.analyze(bytes=b"%PDF-1.7\n")
 
 
+@pytest.mark.model
+def test_a_signature_in_a_text_outranks_the_format_named(engine: Any) -> None:
+    decoded = "%PDF-1.7\n\nDecoded as text."
+    with pytest.raises(matra.UnsupportedFormatError) as raised:
+        engine.analyze(decoded, format="markdown")
+    assert raised.value.details == {"format": "pdf"}
+
+    failed, read = engine.analyze_all(texts=[decoded, PROSE])
+    assert failed["details"] == {"format": "pdf"}
+    assert read["provenance"]["reader"] == {
+        "name": "plain_text",
+        "model": None,
+        "sha256": None,
+        "license": None,
+    }
+
+
 class _Raising(Sequence[Any]):
     """A sequence whose items cannot be read."""
 

@@ -25,11 +25,10 @@ export interface Skipped {
 }
 
 /**
- * Where a result came from and what produced it. A document carries it without
- * `method` and `parameters`, the two keys of this schema that are not always present;
- * a result derived from a document (a summary, keyphrases, clusters) carries the
- * document's provenance with both added. No timestamp: matra's outputs are
- * deterministic.
+ * Where a result came from and what produced it. `reader` is absent only on a document
+ * written before schema 2.1. A document carries no `method` or `parameters`; a result
+ * derived from a document (a summary, keyphrases, clusters) carries the document's
+ * provenance with both added. No timestamp: matra's outputs are deterministic.
  */
 export interface Provenance {
 	/** The matra version that produced the result. */
@@ -40,6 +39,12 @@ export interface Provenance {
 	 */
 	schema: string;
 	parser: Identity;
+	/**
+	 * The reader that read the input into headings and paragraphs: `markdown`,
+	 * `plain_text` or `blocks` for the readers matra ships, or the name a caller's reader
+	 * reports. An open set. Absent on a document written before schema 2.1.
+	 */
+	reader?: Identity;
 	/**
 	 * The format the input was read as: `markdown`, `plain_text` or `blocks` from the
 	 * readers matra ships, `pdf` or `docx` from a reader a caller registered, or the name
@@ -83,7 +88,8 @@ export interface Parameters {
  * Who produced a result: a component's name, and the model it ran with that model's
  * digest and licence, each null when not known. matra's own parser and embedder know
  * the digest of any model they load, and the name and licence only of a model matra
- * pins. A caller's parser or embedder reports its own.
+ * pins. matra's own readers run no model and give a name alone. A caller's parser,
+ * reader or embedder reports its own.
  */
 export interface Identity {
 	name: string;

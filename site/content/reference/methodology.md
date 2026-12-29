@@ -37,7 +37,7 @@ The route through the library changes what gets segmented into sentences.
 
 Every pipeline route parses each paragraph that is not a quote separately. Quotes are not parsed, so they contribute nothing to any metric. Calling a provider's `parse` directly parses the whole string in one call with no decomposition, and its segmentation can differ from the pipeline's at paragraph boundaries.
 
-`Input::file` picks the format from the file's bytes and then its extension, so the same text segments differently under `.md` and under `.txt`; `Input::text` takes the format as an argument.
+`Input::file` picks the format from the file's bytes and then its extension, so the same text segments differently under `.md` and under `.txt`; `Input::text` takes the format as an argument, which only a PDF or DOCX signature outranks.
 
 Paragraph-at-a-time parsing means a sentence can never be attributed to the wrong paragraph. It also means sentence segmentation cannot run across a paragraph boundary. Report which format your numbers were produced under.
 

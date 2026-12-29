@@ -111,10 +111,10 @@
       "compression_ratio": null,
       "kind": "paragraph",
       "lexical_density": 0.5,
-      "readability_grade": 7.5833,
+      "readability_grade": 8.2921,
       "sentences": 1,
-      "text": "Input::file picks the format from the file's bytes and then its extension, so the same text segments differently under .md and under .txt; Input::text takes the format as an argument.",
-      "words": 33
+      "text": "Input::file picks the format from the file's bytes and then its extension, so the same text segments differently under .md and under .txt; Input::text takes the format as an argument, which only a PDF or DOCX signature outranks.",
+      "words": 41
     },
     {
       "compression_ratio": null,

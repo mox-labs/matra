@@ -39,6 +39,10 @@ impl Decomposer for MarkdownDecomposer {
     fn decompose(&self, input: &[u8]) -> domain::Result<Read> {
         Ok(read(super::text_of(input)?))
     }
+
+    fn identity(&self) -> domain::Identity {
+        domain::Identity::new("markdown", None, None, None)
+    }
 }
 
 /// The CommonMark extensions the reader turns on: the ones whose markup

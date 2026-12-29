@@ -20,6 +20,10 @@ impl Decomposer for BlocksDecomposer {
     fn decompose(&self, input: &[u8]) -> domain::Result<Read> {
         assemble(&parse(input)?)
     }
+
+    fn identity(&self) -> domain::Identity {
+        domain::Identity::new("blocks", None, None, None)
+    }
 }
 
 /// One block as JSON. Separate from [`Block`], which is opaque, so the

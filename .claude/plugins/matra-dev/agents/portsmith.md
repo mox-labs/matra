@@ -37,6 +37,7 @@ pub trait Source: Send {
 // src/decompose/mod.rs
 pub trait Decomposer: Send {
     fn decompose(&self, input: &[u8]) -> domain::Result<Read>;
+    fn identity(&self) -> domain::Identity;
 }
 
 // src/nlp/mod.rs

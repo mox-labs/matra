@@ -65,10 +65,11 @@ fn check_input_size(len: usize) -> domain::Result<()> {
 /// that cannot be read is one failed item of a stream, not an abort.
 ///
 /// How the format is decided, from strongest to weakest evidence: a PDF
-/// or DOCX signature in the bytes, the format the caller names, the file
-/// name's extension, and plain text. A recognised format no reader ships
-/// for fails with [`domain::Error::UnsupportedFormat`], and so do bytes
-/// that are not UTF-8 text.
+/// or DOCX signature in the bytes (a text is detected by its bytes too),
+/// the format the caller names, the file name's extension, and plain
+/// text. A recognised format no reader ships for fails with
+/// [`domain::Error::UnsupportedFormat`], and so do bytes that are not
+/// UTF-8 text.
 ///
 /// Every constructor reaches the parser through the same step, so the
 /// [`MAX_INPUT_BYTES`] cap holds for all of them.
@@ -77,10 +78,6 @@ pub struct Input(InputKind);
 
 #[derive(Debug, Clone)]
 enum InputKind {
-    Text {
-        text: String,
-        format: Format,
-    },
     Bytes {
         data: Vec<u8>,
         format: Option<Format>,
@@ -93,17 +90,23 @@ enum InputKind {
 }
 
 impl Input {
-    /// Text in a format the caller names. The text is the analysed text:
-    /// every span in the result points into it.
+    /// Text in a format the caller names, read exactly as [`Input::bytes`]
+    /// reads the text's bytes in that format: a PDF or DOCX signature
+    /// outranks the format named. Text that opens with `%PDF` is a PDF
+    /// decoded as text, and fails with
+    /// [`domain::Error::UnsupportedFormat`] naming `pdf` unless the engine
+    /// has a reader for it; a caller who holds the document's bytes passes
+    /// those.
+    ///
+    /// The text is the analysed text every span in the result points into,
+    /// unless its reader names another, as the reader of
+    /// [`Format::Blocks`] does.
     ///
     /// ```
     /// let input = matra::Input::text("# Notes\n\nThe river rose.", matra::domain::Format::Markdown);
     /// ```
     pub fn text(text: impl Into<String>, format: Format) -> Input {
-        Input(InputKind::Text {
-            text: text.into(),
-            format,
-        })
+        Input::bytes(text.into().into_bytes(), Some(format))
     }
 
     /// Bytes from anywhere: a caller that fetches its own documents hands
@@ -171,7 +174,7 @@ impl Input {
     fn path(&self) -> Option<&Path> {
         match &self.0 {
             InputKind::File { path, .. } => Some(path),
-            InputKind::Text { .. } | InputKind::Bytes { .. } | InputKind::Blocks(_) => None,
+            InputKind::Bytes { .. } | InputKind::Blocks(_) => None,
         }
     }
 }
@@ -396,7 +399,10 @@ impl Engine {
     }
 
     /// This engine, reading `format` with `reader` in place of the reader
-    /// this build ships for it, if any.
+    /// it has for it, if any: the one this build ships, or one an earlier
+    /// call registered. The last registration wins, and each document's
+    /// `provenance.reader` names the reader that read it
+    /// ([`Decomposer::identity`]).
     ///
     /// A reader for [`Format::Pdf`] or [`Format::Docx`], which matra
     /// recognises and ships no reader for, makes the engine read them;
@@ -404,7 +410,8 @@ impl Engine {
     /// which a caller names on the input (`Input::file_as(path,
     /// Format::named("html"))`). Detection is unchanged: a PDF or DOCX
     /// signature still outranks the format a caller names. [`Input::blocks`]
-    /// is already blocks and reaches no reader; block input as JSON,
+    /// is already blocks and reaches no registered reader, so its documents
+    /// record `blocks`, the reader matra ships; block input as JSON,
     /// [`Format::Blocks`], does.
     ///
     /// What the reader returns is checked before it enters a document
@@ -412,7 +419,7 @@ impl Engine {
     ///
     /// ```
     /// use matra::decompose::{Decomposer, Read, ReadBlock};
-    /// use matra::domain::{Format, ParagraphKind, Result, Span};
+    /// use matra::domain::{Format, Identity, ParagraphKind, Result, Span};
     ///
     /// /// Every non-empty line is a paragraph.
     /// struct Lines;
@@ -433,6 +440,10 @@ impl Engine {
     ///             at += line.len();
     ///         }
     ///         Ok(Read::new(blocks, Vec::new()))
+    ///     }
+    ///
+    ///     fn identity(&self) -> Identity {
+    ///         Identity::new("lines 1.0", None, None, None)
     ///     }
     /// }
     ///
@@ -546,8 +557,9 @@ impl Engine {
     /// inside the provider.
     ///
     /// The provenance is recorded here too, once: the parser's
-    /// [`NlpProvider::identity`], the format, and the input's path and
-    /// the analysed text's length and SHA-256.
+    /// [`NlpProvider::identity`], the reader's [`Decomposer::identity`],
+    /// the format, and the input's path and the analysed text's length and
+    /// SHA-256.
     ///
     /// The engine's checks run here, at the two places provider output
     /// enters: the reader's blocks against the analysed text, before the
@@ -567,12 +579,7 @@ impl Engine {
     /// and whatever the source, the reader or the parser returns.
     pub(crate) fn annotate(&self, input: Input) -> domain::Result<Document> {
         let path = input.path().map(Path::to_path_buf);
-        let (format, input_text, mut read) = match input.0 {
-            InputKind::Text { text, format } => {
-                check_input_size(text.len())?;
-                let read = self.reader(&format)?.decompose(text.as_bytes())?;
-                (format, text, read)
-            }
+        let (format, reader, input_text, mut read) = match input.0 {
             InputKind::Bytes { data, format } => self.read_bytes(data, format.as_ref(), None)?,
             InputKind::File { path, format } => {
                 let bytes = self.source.read(&path)?;
@@ -582,6 +589,7 @@ impl Engine {
                 check_input_size(decompose::blocks::joined_len(&blocks))?;
                 (
                     Format::Blocks,
+                    decompose::blocks::BlocksDecomposer.identity(),
                     String::new(),
                     decompose::blocks::assemble(&blocks)?,
                 )
@@ -594,6 +602,7 @@ impl Engine {
 
         let provenance = domain::Provenance::new(
             self.parser.identity(),
+            reader,
             format,
             domain::ProvenanceSource::new(path, text.len(), digest::sha256_hex(text.as_bytes())),
         );
@@ -620,25 +629,27 @@ impl Engine {
         Ok(doc)
     }
 
-    /// Detect the format of `bytes` and read them: the shared half of
-    /// byte and file input. The bytes are decoded as the analysed text
-    /// only when the reader names no analysed text of its own, so a
-    /// reader of a binary format is never asked for UTF-8.
+    /// Detect the format of `bytes` and read them, with the identity of the
+    /// reader that did: the shared half of byte and file input. The bytes
+    /// are decoded as the analysed text only when the reader names no
+    /// analysed text of its own, so a reader of a binary format is never
+    /// asked for UTF-8.
     fn read_bytes(
         &self,
         bytes: Vec<u8>,
         declared: Option<&Format>,
         name: Option<&Path>,
-    ) -> domain::Result<(Format, String, decompose::Read)> {
+    ) -> domain::Result<(Format, domain::Identity, String, decompose::Read)> {
         check_input_size(bytes.len())?;
         let format = detect::format_of(&bytes, declared, name);
-        let read = self.reader(&format)?.decompose(&bytes)?;
+        let reader = self.reader(&format)?;
+        let read = reader.decompose(&bytes)?;
         let text = if read.text.is_some() {
             String::new()
         } else {
             detect::decode(bytes)?
         };
-        Ok((format, text, read))
+        Ok((format, reader.identity(), text, read))
     }
 
     /// The reader for `format`, or the error naming what would read it.
@@ -1245,6 +1256,53 @@ mod tests {
         );
     }
 
+    /// L9: a text reads as its bytes do in the same format, for every
+    /// text, one carrying a signature included, whether or not the engine
+    /// has a reader for the format the signature names.
+    #[test]
+    fn law_l9_text_reads_as_its_bytes() {
+        struct TextOfPdf;
+        impl Decomposer for TextOfPdf {
+            fn decompose(&self, input: &[u8]) -> domain::Result<decompose::Read> {
+                decompose::plain::PlainTextDecomposer.decompose(input)
+            }
+            fn identity(&self) -> domain::Identity {
+                domain::Identity::new("text-of-pdf", None, None, None)
+            }
+        }
+        let texts = [
+            "",
+            "# Notes\n\nThe caf\u{e9} opened. It rained.\n\n> Quoted.",
+            r#"[{"kind": "paragraph", "text": "The river rose."}]"#,
+            "%PDF-1.7\n\nDecoded as text.",
+            "PK\u{3}\u{4} [Content_Types].xml",
+        ];
+        let formats = [
+            Format::PlainText,
+            Format::Markdown,
+            Format::Blocks,
+            Format::Pdf,
+            Format::Docx,
+            Format::named("html"),
+        ];
+        for engine in [
+            law_engine(),
+            law_engine().with_reader(Format::Pdf, TextOfPdf),
+        ] {
+            for text in texts {
+                for format in &formats {
+                    let as_text = Input::text(text, format.clone());
+                    let as_bytes = Input::bytes(text.as_bytes(), Some(format.clone()));
+                    assert_eq!(
+                        fingerprint(engine.analyze_all([as_text]).collect()),
+                        fingerprint(engine.analyze_all([as_bytes]).collect()),
+                        "{text:?} as {format:?}"
+                    );
+                }
+            }
+        }
+    }
+
     /// Regression: blocks were joined into the analysed text, each
     /// block's text copied, before the size check ran. The level 0
     /// heading comes last, so joining would copy the oversized paragraph
@@ -1334,7 +1392,7 @@ mod tests {
 
     /// L8 over every conformance fixture, in the format it names.
     #[test]
-    fn law_l9_holds_over_every_conformance_fixture() {
+    fn law_l8_holds_over_every_conformance_fixture() {
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("spec/tests");
         let engine = accounting_engine();
         let mut checked = 0;
@@ -1454,7 +1512,7 @@ mod tests {
     /// the edge cases they once got wrong, half from markup fragments in
     /// any order.
     #[test]
-    fn law_l9_holds_over_generated_documents() {
+    fn law_l8_holds_over_generated_documents() {
         let engine = accounting_engine();
         for seed in 1..=6000_u64 {
             let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
@@ -1639,6 +1697,11 @@ mod tests {
         let doc = engine.annotate(Input::file(&file)).unwrap();
         let p = &doc.provenance;
         assert_eq!(p.parser.name, "dot-split", "the parser names itself");
+        assert_eq!(
+            p.reader.as_ref().unwrap().name,
+            "markdown",
+            "so does the reader"
+        );
         assert_eq!(p.format, Format::Markdown);
         assert_eq!(p.schema, domain::SCHEMA_VERSION);
         assert_eq!(p.matra, env!("CARGO_PKG_VERSION"));
@@ -1656,6 +1719,7 @@ mod tests {
         let engine = law_engine();
         for (input, format) in [
             (Input::text("text", Format::Pdf), Format::Pdf),
+            (Input::text("%PDF-1.4 ...", Format::PlainText), Format::Pdf),
             (Input::bytes(b"%PDF-1.4 ...".to_vec(), None), Format::Pdf),
             (
                 Input::bytes(b"PK\x03\x04..[Content_Types].xml..".to_vec(), None),
@@ -2056,6 +2120,9 @@ mod tests {
                     decompose::ReadBlock::paragraph(ParagraphKind::Paragraph, "", Span::default()),
                 );
                 Ok(read)
+            }
+            fn identity(&self) -> domain::Identity {
+                domain::Identity::new("inject-empty", None, None, None)
             }
         }
 
