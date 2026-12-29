@@ -16,11 +16,10 @@ concurrency:
 
 jobs:
   claude-review:
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
+    # A pull request from a fork gets no secrets, so no review can run. Skipping
+    # the job shows it as skipped; running it showed a green check on #245 for a
+    # review that never happened.
+    if: github.event.pull_request.head.repo.full_name == github.repository
 
     runs-on: ubuntu-latest
     permissions:
@@ -71,3 +70,11 @@ jobs:
           claude_args: '--model claude-fable-5 --allowedTools "mcp__github_comment__update_claude_comment,mcp__github_inline_comment__create_inline_comment,Bash(cargo test:*),Bash(cargo check:*),Bash(cargo fmt --check),Bash(./scripts/check-boundaries.sh)"'
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
 
+      # The action exits green without reviewing when it skips itself, as it
+      # does on a pull request that changes this file. It sets a conclusion
+      # only when a review ran.
+      - name: Fail if no review ran
+        if: steps.claude-review.outputs.conclusion == ''
+        run: |
+          echo "::error::No review ran on this pull request. It needs one by hand before it merges."
+          exit 1
