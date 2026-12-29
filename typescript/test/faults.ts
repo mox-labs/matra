@@ -21,7 +21,13 @@ const NOWHERE = 0x7ffffff0;
 export const faulty = (whileLoading: string | null, options: ModuleOptions = {}): ModuleOptions =>
 	Object.assign(options, {
 		onRuntimeInitialized(this: Module) {
-			const { _udpipe_model_load_from_memory: load, _udpipe_parse: parse } = this;
+			const { _udpipe_model_load_from_memory: load, _udpipe_parse: parse, _free: free } = this;
+			/** The text of a parse that threw, until it is given back. */
+			let held = 0;
+			this._free = (at) => {
+				if (at === held) held = 0;
+				free(at);
+			};
 			const fail = (fault: string | null) => {
 				if (fault === 'trap') parse(NOWHERE, NOWHERE);
 				if (fault !== 'exception') return;
@@ -35,7 +41,9 @@ export const faulty = (whileLoading: string | null, options: ModuleOptions = {})
 				return load(at, bytes);
 			};
 			this._udpipe_parse = (model, text) => {
+				if (held) parse(NOWHERE, NOWHERE); // A text that was never given back is a leak, met as a trap.
 				const end = this.HEAPU8.indexOf(0, text);
+				held = text;
 				fail(new TextDecoder().decode(this.HEAPU8.subarray(text, end)));
 				return parse(model, text);
 			};
