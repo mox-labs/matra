@@ -81,7 +81,14 @@ export class Udpipe {
 			const input = this.#allocate(text.length + 1);
 			m.HEAPU8.set(text, input);
 			m.HEAPU8[input + text.length] = 0;
-			const result = m._udpipe_parse(this.#model, input);
+			let result: number;
+			try {
+				result = m._udpipe_parse(this.#model, input);
+			} catch (error) {
+				// The engine goes on after an exception, so the text is given back; after a trap nothing is touched.
+				if (error instanceof WebAssembly.Exception) m._free(input);
+				throw error;
+			}
 			m._free(input);
 			if (!result) return 0;
 			const word = m.stackAlloc(COLUMNS * 4);
