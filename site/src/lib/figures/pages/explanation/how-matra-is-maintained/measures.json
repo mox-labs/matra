@@ -117,12 +117,12 @@
       "words": 69
     },
     {
-      "compression_ratio": 0.5796,
+      "compression_ratio": 0.5791,
       "kind": "list_item",
       "lexical_density": 0.6531,
       "readability_grade": 10.6202,
       "sentences": 4,
-      "text": "Releases. Claude prepares a release and dispatches the workflow, which verifies, tags, builds and attests it, then stops at two deployment environments, one per registry, each requiring the owner's approval. That approval is the release decision, because a published version cannot be withdrawn. An agent never approves a deployment.",
+      "text": "Releases. Claude prepares a release and dispatches the workflow, which verifies, tags, builds and attests it, then stops at three deployment environments, one per registry, each requiring the owner's approval. That approval is the release decision, because a published version cannot be withdrawn. An agent never approves a deployment.",
       "words": 51
     },
     {
