@@ -55,9 +55,12 @@ export class Engine {
 	 * address that gives no model is an `io` failure.
 	 */
 	static async load({ model }: { model: string | URL | ArrayBuffer | Uint8Array }): Promise<Engine> {
+		const base = globalThis.document?.baseURI ?? globalThis.location?.href;
+		if (typeof model === 'string' && !URL.canParse(model, base))
+			throw new TypeError(`\`model\` is not a URL: ${model}. For a file in Node.js, pass its bytes, as readFile gives them`);
 		const copy =
 			typeof model === 'string' || model instanceof URL
-				? new URL(model, globalThis.document?.baseURI ?? globalThis.location?.href).href
+				? new URL(model, base).href
 				: new Uint8Array(bytesOf(model)); // Not `slice`, which on a Node.js Buffer copies nothing.
 		const engine = new Engine();
 		try {

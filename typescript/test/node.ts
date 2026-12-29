@@ -28,7 +28,7 @@ const { server, origin } = await serveTree();
 const model = Buffer.from(await (await fetch(`${origin}/model`)).arrayBuffer());
 (await matra.Engine.load({ model })).close();
 assert.equal(model.length, 16_309_608);
-await assert.rejects(matra.Engine.load({ model: './a/path.udpipe' }), /Invalid URL/);
+await assert.rejects(matra.Engine.load({ model: './a/path.udpipe' }), /pass its bytes/);
 
 const answer = await runEngine({
 	matra,
