@@ -34,7 +34,7 @@ use matra::domain::{
 };
 use matra::nlp::NlpProvider;
 use matra::source::Source;
-use matra::{Engine, Input};
+use matra::{Block, Engine, Input};
 
 /// A conforming parser: one sentence per paragraph, one token per
 /// whitespace-separated word, the first word the root and every other
@@ -258,6 +258,10 @@ impl Decomposer for Lines {
         }
         Ok(Read::new(blocks, Vec::new()))
     }
+
+    fn identity(&self) -> Identity {
+        Identity::new("lines 1.0", None, None, None)
+    }
 }
 
 #[test]
@@ -298,6 +302,9 @@ fn a_reader_for_a_binary_format_names_its_own_text() {
             let block = ReadBlock::paragraph(ParagraphKind::Paragraph, text, Span::new(0, 16));
             Ok(Read::new(vec![block], Vec::new()).with_text(text))
         }
+        fn identity(&self) -> Identity {
+            Identity::new("fake-pdf 1.0", None, None, None)
+        }
     }
     let bytes = b"%PDF-1.7 \xff\xfe not text".to_vec();
     let doc = Engine::with_parser(Words)
@@ -315,6 +322,10 @@ struct Fixed(Read);
 impl Decomposer for Fixed {
     fn decompose(&self, _input: &[u8]) -> Result<Read> {
         Ok(self.0.clone())
+    }
+
+    fn identity(&self) -> Identity {
+        Identity::new("fixed", None, None, None)
     }
 }
 
@@ -615,6 +626,29 @@ fn a_shipped_reader_can_be_replaced() {
         2,
         "read line by line, not as markdown"
     );
+}
+
+/// Every document names the reader that read it: the last one registered
+/// for its format, and matra's own `blocks` for `Input::blocks`, which no
+/// registered reader reads.
+#[test]
+fn a_document_names_the_reader_that_read_it() {
+    let engine = Engine::with_parser(Words)
+        .with_reader(Format::Markdown, Fixed(Read::new(vec![], vec![])))
+        .with_reader(Format::Markdown, Lines)
+        .with_reader(Format::Blocks, Lines);
+    for (input, reader) in [
+        (Input::text("Prose.", Format::Markdown), "lines 1.0"),
+        (Input::text("Prose.", Format::PlainText), "plain_text"),
+        (Input::text("[]", Format::Blocks), "lines 1.0"),
+        (Input::blocks([Block::paragraph("Prose.")]), "blocks"),
+    ] {
+        let doc = engine.analyze(input).expect("analyse");
+        let expected = Some(Identity::new(reader, None, None, None));
+        assert_eq!(doc.provenance.reader, expected);
+        let summary = matra::summarize(&doc, 1).expect("summarize");
+        assert_eq!(summary.provenance.reader, expected, "copied with the rest");
+    }
 }
 
 /// Documents held in memory, under paths.

@@ -13,7 +13,8 @@
       "sections",
       "skipped"
     ],
-    "schema": "2.0",
+    "schema": "2.1",
+    "reader": "plain_text",
     "format": "plain_text",
     "result_sections": 1,
     "result_sentences": 2

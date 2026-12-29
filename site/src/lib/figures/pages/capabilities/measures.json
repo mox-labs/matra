@@ -56,11 +56,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.5313,
-      "readability_grade": 7.9813,
+      "lexical_density": 0.5294,
+      "readability_grade": 8.3929,
       "sentences": 1,
-      "text": "provenance records the matra version, the schema version (\"2.0\"), the parser with its model, digest and licence, the format, and the input's path, and the length and SHA-256 of the analysed text.",
-      "words": 34
+      "text": "provenance records the matra version, the schema version (\"2.1\"), the parser with its model, digest and licence, the reader, the format, and the input's path, and the length and SHA-256 of the analysed text.",
+      "words": 36
     },
     {
       "compression_ratio": null,

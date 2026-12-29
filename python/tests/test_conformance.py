@@ -109,11 +109,12 @@ def test_python_crust_conforms_to_spec(engine: Any, fixture: dict[str, Any]) -> 
     # Provenance: this build's schema, the parser's own identity, and the
     # input as it was handed in.
     provenance = doc["provenance"]
-    assert provenance["schema"] == "2.0", "schema"
+    assert provenance["schema"] == "2.1", "schema"
     assert provenance["format"] == fixture["format"], "format"
     assert provenance["parser"]["name"] == "udpipe", "parser name"
     assert provenance["parser"]["model"] == "english-ewt-ud-2.5-191206", "parser model"
     assert provenance["parser"]["license"], "parser licence"
+    assert provenance["reader"]["name"] == fixture["format"], "reader"
     assert provenance["source"]["path"] is None, "in-memory input"
     assert provenance["source"]["bytes"] == len(text.encode()), "input bytes"
     assert provenance["source"]["sha256"] == hashlib.sha256(text.encode()).hexdigest()

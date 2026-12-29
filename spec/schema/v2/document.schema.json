@@ -48,7 +48,7 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "Provenance": {
-      "description": "Where a result came from and what produced it. A document carries it without `method` and `parameters`, the two keys of this schema that are not always present; a result derived from a document (a summary, keyphrases, clusters) carries the document's provenance with both added. No timestamp: matra's outputs are deterministic.",
+      "description": "Where a result came from and what produced it. `reader` is absent only on a document written before schema 2.1. A document carries no `method` or `parameters`; a result derived from a document (a summary, keyphrases, clusters) carries the document's provenance with both added. No timestamp: matra's outputs are deterministic.",
       "type": "object",
       "required": ["matra", "schema", "parser", "format", "source"],
       "properties": {
@@ -59,6 +59,10 @@
           "pattern": "^2\\.[0-9]+$"
         },
         "parser": { "$ref": "#/$defs/Identity" },
+        "reader": {
+          "description": "The reader that read the input into headings and paragraphs: `markdown`, `plain_text` or `blocks` for the readers matra ships, or the name a caller's reader reports. An open set. Absent on a document written before schema 2.1.",
+          "$ref": "#/$defs/Identity"
+        },
         "format": {
           "description": "The format the input was read as: `markdown`, `plain_text` or `blocks` from the readers matra ships, `pdf` or `docx` from a reader a caller registered, or the name of another format a caller's reader reads. An open set.",
           "type": "string"
@@ -90,7 +94,7 @@
       }
     },
     "Identity": {
-      "description": "Who produced a result: a component's name, and the model it ran with that model's digest and licence, each null when not known. matra's own parser and embedder know the digest of any model they load, and the name and licence only of a model matra pins. A caller's parser or embedder reports its own.",
+      "description": "Who produced a result: a component's name, and the model it ran with that model's digest and licence, each null when not known. matra's own parser and embedder know the digest of any model they load, and the name and licence only of a model matra pins. matra's own readers run no model and give a name alone. A caller's parser, reader or embedder reports its own.",
       "type": "object",
       "required": ["name", "model", "sha256", "license"],
       "properties": {

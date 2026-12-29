@@ -1800,7 +1800,7 @@ pub struct DocumentMetrics {
 /// deserializing a [`Provenance`] whose `schema` is not this major and a
 /// minor fails. The published JSON Schema for each major is in
 /// `spec/schema/`.
-pub const SCHEMA_VERSION: &str = "2.0";
+pub const SCHEMA_VERSION: &str = "2.1";
 
 /// [`Provenance::schema`] as read, refused unless it is this build's
 /// major and a numeric minor.
@@ -1821,13 +1821,14 @@ fn read_schema<'de, D: serde::Deserializer<'de>>(
     }
 }
 
-/// Who produced a result: a model-backed component named by what it is,
-/// which model it ran and that model's digest and licence.
+/// Who produced a result: a component named by what it is, and the model
+/// it ran with that model's digest and licence, when it runs one.
 ///
 /// The parser reports its own, so a consumer sees which model produced a
 /// parse rather than discovering a change of model as a shift in the
-/// numbers. A component loaded from a model matra does not pin knows the
-/// model's digest but not its name or licence, and leaves those `None`.
+/// numbers, and the reader and the embedder report theirs the same way.
+/// A component loaded from a model matra does not pin knows the model's
+/// digest but not its name or licence, and leaves those `None`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Identity {
@@ -1905,8 +1906,8 @@ fn serialize_path_lossy<S: serde::Serializer>(
 }
 
 /// Where a result came from: the matra build and schema version that
-/// produced it, the parser that read the document, the format it was read
-/// as, and the input itself.
+/// produced it, the parser and the reader that ran, the format the input
+/// was read as, and the input itself.
 ///
 /// A [`Document`] carries it as recorded when the document was read. A
 /// result derived from a document ([`Summary`], [`Keyphrases`],
@@ -1934,6 +1935,12 @@ pub struct Provenance {
     pub schema: String,
     /// The parser that produced the sentences and tokens.
     pub parser: Identity,
+    /// The reader that read the input into headings and paragraphs, as it
+    /// reports itself (`Decomposer::identity`): `markdown`, `plain_text`
+    /// or `blocks` for the readers matra ships. `None`, and absent from
+    /// the JSON, only on a document written before schema 2.1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reader: Option<Identity>,
     /// The format the input was read as.
     pub format: Format,
     /// The input.
@@ -1991,13 +1998,19 @@ impl Parameters {
 impl Provenance {
     /// The provenance of a result this build produces: `matra` and
     /// `schema` are this build's own, the rest is what the caller names,
-    /// unchecked. A caller building a document by hand names a parser
-    /// that did not run at its own word; see [`Provenance`].
-    pub fn new(parser: Identity, format: Format, source: ProvenanceSource) -> Self {
+    /// unchecked. A caller building a document by hand names a parser and
+    /// a reader that did not run at its own word; see [`Provenance`].
+    pub fn new(
+        parser: Identity,
+        reader: Identity,
+        format: Format,
+        source: ProvenanceSource,
+    ) -> Self {
         Self {
             matra: env!("CARGO_PKG_VERSION").to_string(),
             schema: SCHEMA_VERSION.to_string(),
             parser,
+            reader: Some(reader),
             format,
             source,
             method: None,
@@ -2016,10 +2029,11 @@ impl Provenance {
     }
 
     /// The provenance of a hand-built document in a unit test: a parser
-    /// named `test`, plain text, an empty in-memory input.
+    /// and a reader named `test`, plain text, an empty in-memory input.
     #[cfg(test)]
     pub(crate) fn for_test() -> Self {
         Self::new(
+            Identity::new("test", None, None, None),
             Identity::new("test", None, None, None),
             Format::PlainText,
             ProvenanceSource::new(None, 0, ""),

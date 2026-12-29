@@ -84,6 +84,16 @@ pub trait Decomposer: Send {
     /// Read `input` into blocks and skipped constructs, satisfying the
     /// contract above.
     fn decompose(&self, input: &[u8]) -> domain::Result<Read>;
+
+    /// Who this reader is, as the parser reports itself
+    /// ([`domain::Identity`]): its name, and the model it runs with that
+    /// model's digest and licence where it has one. The engine records it
+    /// in the `provenance.reader` of every document the reader read. Two
+    /// readers that read the same input differently must not report the
+    /// same identity, so a reader of your own with no model puts its
+    /// version in its name; matra's readers are versioned by
+    /// `provenance.matra`.
+    fn identity(&self) -> domain::Identity;
 }
 
 /// What a reader produces from one input: built with [`Read::new`], and
@@ -488,6 +498,9 @@ mod tests {
                 vec![ReadBlock::heading(1, self.0, Span::default())],
                 Vec::new(),
             ))
+        }
+        fn identity(&self) -> domain::Identity {
+            domain::Identity::new(self.0, None, None, None)
         }
     }
 

@@ -527,6 +527,25 @@ fn no_outcome_answers_a_cut_document_with_an_empty_success() {
     }
 }
 
+/// A document written before schema 2.1 names no reader. It reads back
+/// with `reader` as `None`, writes back as it was, and an outcome over it
+/// copies its provenance, claiming neither a reader nor schema 2.1.
+#[test]
+fn a_document_saved_under_schema_2_0_reads_back() {
+    let mut saved = base();
+    let provenance = saved["provenance"].as_object_mut().expect("an object");
+    provenance.insert("schema".to_string(), json!("2.0"));
+    provenance.remove("reader").expect("2.1 names a reader");
+
+    let doc: Document = serde_json::from_value(saved.clone()).expect("reads");
+    assert_eq!(doc.provenance.reader, None);
+    assert_eq!(serde_json::to_value(&doc).expect("serialize"), saved);
+
+    let summary = matra::summarize(&doc, 1).expect("summarize");
+    assert_eq!(summary.provenance.reader, None);
+    assert_eq!(summary.provenance.schema, "2.0");
+}
+
 /// Regression: the schema says a reader rejects a major it does not
 /// know, and `Document` read `"3.0"` and `"garbage"` alike. A minor this
 /// build has not seen still reads, since a minor only adds fields.
