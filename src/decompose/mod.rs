@@ -2,8 +2,9 @@
 //! with its span in the analysed text, and lists what it skipped.
 //!
 //! This module holds the [`Decomposer`] trait and what a reader returns,
-//! [`Read`] and its [`ReadBlock`]s, built through their constructors so
-//! the block vocabulary can grow without breaking a reader. The readers
+//! [`Read`] and its [`ReadBlock`]s, a paragraph's text given whole or as
+//! [`TextPiece`]s, built through their constructors so the block
+//! vocabulary can grow without breaking a reader. The readers
 //! matra ships live in submodules (markdown.rs, plain.rs, blocks.rs) and
 //! are registered by the composition root; a reader of your own reaches
 //! the pipeline through `Engine::with_reader`.
@@ -45,16 +46,18 @@ use crate::domain::{self, Format, ParagraphKind, Skipped, Span};
 ///   more bytes than they take, and the document fails as it does for
 ///   any reader.
 /// - A paragraph's text is the analysed text at its span, byte for byte
-///   ([`ReadBlock::paragraph`]). A reader that needs a paragraph's text
-///   to differ from its source (markup dropped, an entity decoded) names
-///   the extracted text as the analysed text instead.
+///   ([`ReadBlock::paragraph`]), or is put together from pieces that
+///   each say where they came from ([`ReadBlock::assembled`], which
+///   states what holds of them), for a reader that drops markup or
+///   decodes entities.
 ///
 /// The engine checks every rule above before a block reaches a
-/// [`domain::Document`], and fails the document with
-/// [`domain::Error::ParseFailed`] when one breaks, its `reason` naming
-/// the check (`block_span_invalid`, `block_span_order`,
-/// `heading_level`, `block_text_too_large` or `paragraph_text_mismatch`)
-/// and its `cause` the block. A conforming reader is one whose output passes those checks on
+/// [`domain::Document`], and fails the document when one breaks: text
+/// over the cap with [`domain::Error::InputTooLarge`], its `what`
+/// `input`, and anything else with [`domain::Error::ParseFailed`], its
+/// `reason` naming the check (`block_span_invalid`, `block_span_order`,
+/// `heading_level` or `paragraph_text_mismatch`) and its `cause` the
+/// block. A conforming reader is one whose output passes those checks on
 /// every input it accepts.
 ///
 /// # Errors
@@ -131,18 +134,29 @@ impl Read {
         self.text = Some(text.into());
         self
     }
+
+    /// The length in bytes of the blocks' texts together, headings and
+    /// paragraphs: what the engine holds to the input cap.
+    pub(crate) fn text_len(&self) -> usize {
+        self.blocks
+            .iter()
+            .map(|block| match &block.0 {
+                BlockKind::Heading { text, .. } | BlockKind::Paragraph { text, .. } => text.len(),
+            })
+            .sum()
+    }
 }
 
 /// One heading or paragraph a reader emits: built with
-/// [`ReadBlock::heading`] or [`ReadBlock::paragraph`], and opaque, so a
-/// new kind of block is an additive change.
+/// [`ReadBlock::heading`], [`ReadBlock::paragraph`] or
+/// [`ReadBlock::assembled`], and opaque, so a new kind of block is an
+/// additive change.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct ReadBlock(pub(crate) BlockKind);
 
-/// What a [`ReadBlock`] holds. Crate-private, so the vocabulary can grow
-/// and a paragraph can carry the map of a text that is not a slice of
-/// the analysed text, which only matra's own markdown reader builds.
+/// What a [`ReadBlock`] holds. Crate-private, so the vocabulary and how a
+/// paragraph's map is held can change.
 #[derive(Debug, Clone)]
 pub(crate) enum BlockKind {
     /// A heading, which opens a section.
@@ -184,24 +198,79 @@ impl ReadBlock {
     /// each token's span from it into the analysed text. A
     /// [`ParagraphKind::Quote`] is kept and not parsed.
     pub fn paragraph(kind: ParagraphKind, text: impl Into<String>, span: Span) -> ReadBlock {
-        let text = text.into();
-        let map = TextMap::verbatim(span.byte_start, text.len());
-        ReadBlock(BlockKind::Paragraph {
-            kind,
-            text,
-            span,
-            map,
-        })
+        ReadBlock::assembled(kind, span, [TextPiece::verbatim(text, span)])
     }
 
-    /// A paragraph whose text maps back to the analysed text through
-    /// `map`, for a reader that drops markup from the text it parses.
-    pub(crate) fn mapped(kind: ParagraphKind, text: String, span: Span, map: TextMap) -> ReadBlock {
+    /// A paragraph of `kind` lying at `span`, markup included, whose text
+    /// is the texts of `pieces` joined in order: for a reader whose
+    /// paragraph is not a slice of the analysed text, because it drops
+    /// markup or decodes entities. The parser reads the joined text, and
+    /// the engine maps each token's span back through the pieces, exactly
+    /// in a [`TextPiece::verbatim`] piece and to the whole of its `from`
+    /// in a [`TextPiece::whole`] one.
+    ///
+    /// Of the pieces, in order:
+    ///
+    /// - Each `from` is a span of the analysed text: in order, inside the
+    ///   text, on character boundaries.
+    /// - Each `from` lies within `span`, and starts at or after the end of
+    ///   the one before it. Pieces follow the source, so a token's span
+    ///   never runs backwards.
+    /// - A verbatim piece's text is the analysed text at `from`, byte for
+    ///   byte.
+    /// - A whole piece with text stands for at least one byte, so no token
+    ///   has a span that covers nothing.
+    /// - A piece with no text adds nothing to the paragraph, and the rules
+    ///   above hold for it all the same. No pieces, or none with text, is
+    ///   an empty paragraph.
+    ///
+    /// Nothing is checked here. The engine checks every rule when the
+    /// reader returns, and fails the document with
+    /// [`domain::Error::ParseFailed`], its `reason`
+    /// `paragraph_text_mismatch` and its `cause` naming the piece.
+    ///
+    /// ```
+    /// use matra::decompose::{ReadBlock, TextPiece};
+    /// use matra::domain::{ParagraphKind, Span};
+    /// // The analysed text is `<p>Wind &amp; <b>rain</b></p>`.
+    /// let block = ReadBlock::assembled(
+    ///     ParagraphKind::Paragraph,
+    ///     Span::new(0, 29),
+    ///     [
+    ///         TextPiece::verbatim("Wind ", Span::new(3, 8)),
+    ///         TextPiece::whole("&", Span::new(8, 13)),
+    ///         TextPiece::verbatim(" ", Span::new(13, 14)),
+    ///         TextPiece::verbatim("rain", Span::new(17, 21)),
+    ///     ],
+    /// );
+    /// ```
+    pub fn assembled(
+        kind: ParagraphKind,
+        span: Span,
+        pieces: impl IntoIterator<Item = TextPiece>,
+    ) -> ReadBlock {
+        let mut text = String::new();
+        let pieces = pieces
+            .into_iter()
+            .map(|piece| {
+                let text_start = text.len();
+                text.push_str(&piece.text);
+                Piece {
+                    text_start,
+                    len: piece.text.len(),
+                    source: piece.from,
+                    verbatim: piece.verbatim,
+                }
+            })
+            .collect();
         ReadBlock(BlockKind::Paragraph {
             kind,
             text,
             span,
-            map,
+            map: TextMap {
+                origin: span.byte_start,
+                pieces,
+            },
         })
     }
 
@@ -216,6 +285,38 @@ impl ReadBlock {
     pub(crate) fn span(&self) -> Span {
         match &self.0 {
             BlockKind::Heading { span, .. } | BlockKind::Paragraph { span, .. } => *span,
+        }
+    }
+}
+
+/// One piece of a paragraph's text and where it came from in the analysed
+/// text, for [`ReadBlock::assembled`].
+#[derive(Debug, Clone)]
+pub struct TextPiece {
+    text: String,
+    from: Span,
+    verbatim: bool,
+}
+
+impl TextPiece {
+    /// `text`, which is the analysed text at `from`, byte for byte. A
+    /// token inside it lands on its own bytes.
+    pub fn verbatim(text: impl Into<String>, from: Span) -> TextPiece {
+        TextPiece {
+            text: text.into(),
+            from,
+            verbatim: true,
+        }
+    }
+
+    /// `text`, which stands for all of `from`: the character an entity
+    /// names, a space for a line break or a tag. A token that touches it
+    /// covers the whole of `from`.
+    pub fn whole(text: impl Into<String>, from: Span) -> TextPiece {
+        TextPiece {
+            text: text.into(),
+            from,
+            verbatim: false,
         }
     }
 }
@@ -283,7 +384,7 @@ impl Decomposers {
 /// offset inside it maps to its start or its end. A span mapped through
 /// it is exact for verbatim text and widens to whole pieces otherwise,
 /// never to a position the text did not come from.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub(crate) struct TextMap {
     /// Where an empty text maps: the block's own start.
     origin: usize,
@@ -304,99 +405,37 @@ struct Piece {
 }
 
 impl TextMap {
-    /// The map of a text that is the slice of the analysed text starting
-    /// at `start`, `len` bytes long.
-    pub(crate) fn verbatim(start: usize, len: usize) -> Self {
-        let mut map = Self {
-            origin: start,
-            pieces: Vec::new(),
-        };
-        map.push(0, len, Span::new(start, start + len), true);
-        map
-    }
-
-    /// An empty map whose empty text sits at `origin`.
-    pub(crate) fn at(origin: usize) -> Self {
-        Self {
-            origin,
-            pieces: Vec::new(),
-        }
-    }
-
-    /// Append the piece of text at `text_start`, `len` bytes long, that
-    /// came from `source`. Empty pieces are not recorded.
-    pub(crate) fn push(&mut self, text_start: usize, len: usize, source: Span, verbatim: bool) {
-        if len == 0 {
-            return;
-        }
-        self.pieces.push(Piece {
-            text_start,
-            len,
-            source,
-            verbatim,
-        });
-    }
-
-    /// The map of the window `[from, to)` of the text, re-based so the
-    /// window starts at 0. Pieces outside it are dropped, and pieces cut
-    /// by it keep their verbatim offsets.
-    pub(crate) fn window(&self, from: usize, to: usize) -> Self {
-        let mut out = Self::at(self.origin);
-        for piece in &self.pieces {
-            let start = piece.text_start.max(from);
-            let end = (piece.text_start + piece.len).min(to);
-            if start >= end {
-                continue;
-            }
-            let source = if piece.verbatim {
-                let offset = piece.source.byte_start + (start - piece.text_start);
-                Span::new(offset, offset + (end - start))
-            } else {
-                piece.source
-            };
-            out.push(start - from, end - start, source, piece.verbatim);
-        }
-        if let Some(first) = out.pieces.first() {
-            out.origin = first.source.byte_start;
-        }
-        out
-    }
-
-    /// What is wrong with this map as the map of a paragraph whose text
-    /// is `text` and which lies at `span` in `analysed`, or `None` when
-    /// nothing is: every piece lies within `text` and comes from within
-    /// `span`, and a verbatim piece's text is the analysed text it came
-    /// from, byte for byte. A map that holds maps every token span inside
-    /// the paragraph's span.
+    /// The first rule of [`ReadBlock::assembled`] this map breaks, as the
+    /// map of a paragraph whose text is `text` and which lies at `span`, a
+    /// span of `analysed`; `None` when it breaks none. A map that holds
+    /// maps every token span to a span of `analysed` inside `span`.
     pub(crate) fn mismatch(&self, text: &str, analysed: &str, span: Span) -> Option<String> {
-        let inside = |s: Span| span.byte_start <= s.byte_start && s.byte_end <= span.byte_end;
-        if !inside(Span::new(self.origin, self.origin)) {
-            return Some(format!(
-                "its empty text maps to byte {}, outside its span",
-                self.origin
-            ));
-        }
-        for piece in &self.pieces {
-            let end = piece.text_start + piece.len;
-            let Some(own) = text.get(piece.text_start..end) else {
-                return Some(format!(
-                    "bytes {}..{end} of its text are not a slice of the text",
-                    piece.text_start
-                ));
+        let mut earliest = span.byte_start;
+        for (index, piece) in self.pieces.iter().enumerate() {
+            let own = text.get(piece.text_start..piece.text_start + piece.len);
+            let from = piece.source;
+            let source = analysed.get(from.byte_start..from.byte_end);
+            let wrong = if source.is_none() {
+                "is not a span of the analysed text".to_string()
+            } else if from.byte_start < earliest || from.byte_end > span.byte_end {
+                format!(
+                    "is not within {earliest}..{}, what the paragraph's span leaves after the pieces before it",
+                    span.byte_end
+                )
+            } else if piece.verbatim && source != own {
+                "is not the piece's text, byte for byte".to_string()
+            } else if piece.len > 0 && source == Some("") {
+                "is empty, and the piece's text is not".to_string()
+            } else {
+                earliest = from.byte_end;
+                continue;
             };
-            if piece.source.byte_start > piece.source.byte_end || !inside(piece.source) {
-                return Some(format!(
-                    "bytes {}..{end} of its text map to {}..{}, outside its span",
-                    piece.text_start, piece.source.byte_start, piece.source.byte_end
-                ));
-            }
-            let source = analysed.get(piece.source.byte_start..piece.source.byte_end);
-            if piece.verbatim && source != Some(own) {
-                return Some(format!(
-                    "its text {own:?} at {}..{end} is not the analysed text at {}..{}",
-                    piece.text_start, piece.source.byte_start, piece.source.byte_end
-                ));
-            }
+            return Some(format!(
+                "piece {} comes from {}..{}, which {wrong}",
+                index + 1,
+                from.byte_start,
+                from.byte_end
+            ));
         }
         None
     }
@@ -494,43 +533,62 @@ mod tests {
         assert_eq!(marker_of(table.get(&Format::Markdown).unwrap()), "second");
     }
 
+    /// The text of the paragraph `pieces` make at `span`, and its map.
+    fn assembled(span: Span, pieces: Vec<TextPiece>) -> (String, TextMap) {
+        match ReadBlock::assembled(ParagraphKind::Paragraph, span, pieces).0 {
+            BlockKind::Paragraph { text, map, .. } => (text, map),
+            BlockKind::Heading { .. } => panic!("a paragraph"),
+        }
+    }
+
     #[test]
-    fn a_verbatim_map_shifts_by_its_start() {
-        let map = TextMap::verbatim(10, 5);
+    fn a_verbatim_piece_shifts_by_its_start() {
+        let span = Span::new(10, 15);
+        let (_, map) = assembled(span, vec![TextPiece::verbatim("river", span)]);
         assert_eq!(map.map(Span::new(1, 4)), Span::new(11, 14));
-        assert_eq!(map.map(Span::new(0, 5)), Span::new(10, 15));
+        assert_eq!(map.map(Span::new(0, 5)), span);
     }
 
     /// `a **b**` read as `a b`: the `a ` piece is verbatim at 0, `b` at
     /// 4. A token spanning both covers the markup between them.
     #[test]
     fn a_map_skips_markup_between_pieces() {
-        let mut map = TextMap::at(0);
-        map.push(0, 2, Span::new(0, 2), true);
-        map.push(2, 1, Span::new(4, 5), true);
+        let (text, map) = assembled(
+            Span::new(0, 7),
+            vec![
+                TextPiece::verbatim("a ", Span::new(0, 2)),
+                TextPiece::verbatim("b", Span::new(4, 5)),
+            ],
+        );
+        assert_eq!(text, "a b");
         assert_eq!(map.map(Span::new(2, 3)), Span::new(4, 5));
         assert_eq!(map.map(Span::new(0, 3)), Span::new(0, 5));
     }
 
-    /// `&amp;` read as `&`: an opaque piece maps as a whole.
+    /// `&amp;` read as `&` maps as a whole, and pieces with no text, before
+    /// it, after it and between, move no span that covers text.
     #[test]
-    fn an_opaque_piece_maps_whole() {
-        let mut map = TextMap::at(0);
-        map.push(0, 2, Span::new(0, 2), true);
-        map.push(2, 1, Span::new(2, 7), false);
-        assert_eq!(map.map(Span::new(2, 3)), Span::new(2, 7));
-        assert_eq!(map.map(Span::new(0, 1)), Span::new(0, 1));
+    fn a_whole_piece_maps_whole_and_an_empty_one_moves_nothing() {
+        let (text, map) = assembled(
+            Span::new(0, 12),
+            vec![
+                TextPiece::whole("", Span::new(0, 1)),
+                TextPiece::verbatim("a ", Span::new(1, 3)),
+                TextPiece::whole("", Span::new(3, 5)),
+                TextPiece::whole("&", Span::new(5, 10)),
+                TextPiece::whole("", Span::new(10, 12)),
+            ],
+        );
+        assert_eq!(text, "a &");
+        assert_eq!(map.map(Span::new(2, 3)), Span::new(5, 10));
+        assert_eq!(map.map(Span::new(0, 1)), Span::new(1, 2));
+        assert_eq!(map.map(Span::new(0, 3)), Span::new(1, 10));
     }
 
     #[test]
-    fn a_window_rebases_and_keeps_offsets() {
-        let map = TextMap::verbatim(100, 10).window(2, 8);
-        assert_eq!(map.map(Span::new(0, 6)), Span::new(102, 108));
-    }
-
-    #[test]
-    fn an_empty_map_maps_to_its_origin() {
-        let map = TextMap::at(42);
+    fn a_paragraph_of_no_pieces_maps_to_its_start() {
+        let (text, map) = assembled(Span::new(42, 50), Vec::new());
+        assert_eq!(text, "");
         assert_eq!(map.map(Span::new(0, 0)), Span::new(42, 42));
     }
 }

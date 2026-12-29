@@ -13,10 +13,10 @@
 //! (`token_form_mismatch`). A reader conforms when every span is a span
 //! of the analysed text (`block_span_invalid`), blocks are in document
 //! order and no two spans overlap (`block_span_order`), every heading
-//! is at level 1 or more (`heading_level`), the blocks' texts together
-//! are within the input cap (`block_text_too_large`), and every
-//! paragraph's text is the analysed text at its span
-//! (`paragraph_text_mismatch`). A
+//! is at level 1 or more (`heading_level`), every paragraph's text is the
+//! analysed text at its span, or its pieces hold the rules of
+//! `ReadBlock::assembled` (`paragraph_text_mismatch`), and the blocks'
+//! texts together are within the input cap (`input_too_large`). A
 //! source conforms by returning the bytes of the path it was given, or
 //! an error. An implementation that passes these checks over its own
 //! inputs, run through `Engine::analyze`, holds the contract.
@@ -27,7 +27,8 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use matra::decompose::{Decomposer, Read, ReadBlock};
+use matra::decompose::{Decomposer, Read, ReadBlock, TextPiece};
+use matra::domain::limits::MAX_INPUT_BYTES;
 use matra::domain::{
     DetailValue, Error, Format, Identity, ParagraphKind, Result, Skipped, SkippedKind, Span, Token,
 };
@@ -44,8 +45,8 @@ fn words(text: &str) -> Vec<Vec<Token>> {
     let mut tokens = Vec::new();
     let mut at = 0;
     for word in text.split_whitespace() {
-        let start = at + text[at..].find(word).expect("the word is in the text");
-        at = start + word.len();
+        let span = Span::of_form(text, at, word).expect("the word is next in the text");
+        at = span.byte_end;
         let id = tokens.len() + 1;
         let head = usize::from(id > 1);
         tokens.push(
@@ -57,7 +58,7 @@ fn words(text: &str) -> Vec<Vec<Token>> {
                 head,
                 "dep".to_string(),
             )
-            .span(Span::new(start, at))
+            .span(span)
             .build(),
         );
     }
@@ -343,18 +344,30 @@ fn every_broken_reader_rule_is_caught_and_named() {
             ),
             "heading_level",
         ),
-        // A heading's text is the reader's own, so only this check holds
-        // it to the cap the input was held to.
+        // At the far end of the address range, where adding a length to
+        // the span's start would overflow.
         (
             Read::new(
-                vec![ReadBlock::heading(
-                    1,
-                    "x".repeat(matra::domain::limits::MAX_INPUT_BYTES + 1),
-                    Span::new(0, 5),
+                vec![ReadBlock::paragraph(
+                    ParagraphKind::Paragraph,
+                    "Alpha",
+                    Span::new(usize::MAX, usize::MAX),
                 )],
                 vec![],
             ),
-            "block_text_too_large",
+            "block_span_invalid",
+        ),
+        // The text is a start of what the span covers, not all of it.
+        (
+            Read::new(
+                vec![ReadBlock::paragraph(
+                    ParagraphKind::Paragraph,
+                    "Alpha",
+                    Span::new(0, 11),
+                )],
+                vec![],
+            ),
+            "paragraph_text_mismatch",
         ),
         (
             Read::new(
@@ -375,6 +388,209 @@ fn every_broken_reader_rule_is_caught_and_named() {
             .expect_err("a broken read fails the document");
         let (got, _) = check_of(&err);
         assert_eq!(got.as_deref(), Some(reason), "{err}");
+    }
+}
+
+const HTML: &str = "<p>The <b>river</b> rose &amp; fell.</p>";
+
+/// The document `pieces` make as the one paragraph of [`HTML`].
+fn read_html(pieces: Vec<TextPiece>) -> Result<matra::domain::Document> {
+    let block = ReadBlock::assembled(ParagraphKind::Paragraph, Span::new(0, HTML.len()), pieces);
+    let html = Format::named("html");
+    Engine::with_parser(Words)
+        .with_reader(html.clone(), Fixed(Read::new(vec![block], vec![])))
+        .analyze(Input::text(HTML, html))
+}
+
+/// A reader that drops markup and decodes entities keeps the caller's
+/// bytes as the analysed text: the parser reads prose, and every span
+/// lands in the HTML.
+#[test]
+fn a_reader_of_markup_keeps_its_spans_in_the_source() {
+    let doc = read_html(vec![
+        TextPiece::verbatim("The ", Span::new(3, 7)),
+        TextPiece::verbatim("river", Span::new(10, 15)),
+        TextPiece::verbatim(" rose ", Span::new(19, 25)),
+        TextPiece::whole("&", Span::new(25, 30)),
+        TextPiece::verbatim(" fell.", Span::new(30, 36)),
+    ])
+    .expect("a conforming read");
+    let paragraph = doc.paragraphs().next().expect("a paragraph");
+    assert_eq!(paragraph.text, "The river rose & fell.");
+    let at = |span: Span| &HTML[span.byte_start..span.byte_end];
+    assert_eq!(at(paragraph.span), HTML);
+    let tokens: Vec<(&str, &str)> = doc.tokens().map(|t| (&*t.text, at(t.span))).collect();
+    assert_eq!(
+        tokens,
+        [
+            ("The", "The"),
+            ("river", "river"),
+            ("rose", "rose"),
+            ("&", "&amp;"),
+            ("fell.", "fell."),
+        ]
+    );
+    let sentence = doc.sentences().next().expect("a sentence");
+    assert_eq!(at(sentence.span), "The <b>river</b> rose &amp; fell.");
+    assert_eq!(doc.provenance.source.bytes, HTML.len());
+}
+
+/// A token across markup covers it, and a piece with no text, a tag the
+/// reader chose to list, changes neither the text nor a span.
+#[test]
+fn a_piece_with_no_text_adds_nothing() {
+    let doc = read_html(vec![
+        TextPiece::whole("", Span::new(0, 3)),
+        TextPiece::verbatim("The", Span::new(3, 6)),
+        TextPiece::whole("", Span::new(7, 10)),
+        TextPiece::verbatim("river", Span::new(10, 15)),
+        TextPiece::verbatim("", Span::new(15, 15)),
+        TextPiece::whole("", Span::new(36, 40)),
+    ])
+    .expect("a conforming read");
+    let token = doc.tokens().next().expect("a token");
+    assert_eq!(token.text, "Theriver");
+    assert_eq!(token.span, Span::new(3, 15));
+
+    for pieces in [vec![], vec![TextPiece::whole("", Span::new(0, 3))]] {
+        let doc = read_html(pieces).expect("an empty paragraph");
+        assert_eq!(doc.paragraphs().next().map(|p| p.text.as_str()), Some(""));
+    }
+}
+
+/// Each rule `ReadBlock::assembled` states, broken once from outside the
+/// crate: the document fails naming the piece, and nothing panics.
+#[test]
+fn every_broken_piece_rule_is_caught_and_named() {
+    let the = || TextPiece::verbatim("The ", Span::new(3, 7));
+    let river = || TextPiece::verbatim("river", Span::new(10, 15));
+    let not_a_span = "not a span of the analysed text";
+    let not_within = "is not within";
+    let cases = [
+        // `from` is a span of the analysed text.
+        (
+            vec![the(), TextPiece::whole("x", Span::new(9, 8))],
+            not_a_span,
+        ),
+        (
+            vec![the(), TextPiece::whole("x", Span::new(39, 41))],
+            not_a_span,
+        ),
+        (
+            vec![
+                the(),
+                TextPiece::whole("x", Span::new(usize::MAX, usize::MAX)),
+            ],
+            not_a_span,
+        ),
+        (
+            vec![the(), TextPiece::verbatim("x", Span::new(8, usize::MAX))],
+            not_a_span,
+        ),
+        // Pieces follow the source and do not overlap.
+        (vec![river(), the()], not_within),
+        (
+            vec![the(), TextPiece::whole("x", Span::new(6, 10))],
+            not_within,
+        ),
+        (vec![the(), the()], not_within),
+        // A verbatim piece is the analysed text it names.
+        (
+            vec![the(), TextPiece::verbatim("River", Span::new(10, 15))],
+            "not the piece's text",
+        ),
+        (
+            vec![the(), TextPiece::verbatim("", Span::new(10, 15))],
+            "not the piece's text",
+        ),
+        // Text stands for at least one byte.
+        (
+            vec![the(), TextPiece::whole("x", Span::new(8, 8))],
+            "is empty",
+        ),
+        // A piece with no text is held to the rules too.
+        (
+            vec![the(), TextPiece::whole("", Span::new(0, 3))],
+            not_within,
+        ),
+    ];
+    for (pieces, wrong) in cases {
+        let err = read_html(pieces.clone()).expect_err("a broken read fails the document");
+        let (reason, cause) = check_of(&err);
+        assert_eq!(reason.as_deref(), Some("paragraph_text_mismatch"), "{err}");
+        assert!(cause.contains("block 1, a paragraph: piece 2"), "{cause}");
+        assert!(cause.contains(wrong), "{pieces:?}: {cause}");
+    }
+}
+
+/// Inside the analysed text is not enough: a piece splits no character
+/// and comes from inside its own paragraph.
+#[test]
+fn a_piece_outside_its_paragraph_or_inside_a_character_is_refused() {
+    let text = "é one two";
+    for (span, piece) in [
+        (Span::new(0, 6), TextPiece::whole("e", Span::new(1, 2))),
+        (Span::new(3, 6), TextPiece::verbatim("é", Span::new(0, 2))),
+        (
+            Span::new(3, 6),
+            TextPiece::verbatim("one two", Span::new(3, 10)),
+        ),
+    ] {
+        let block = ReadBlock::assembled(ParagraphKind::Paragraph, span, [piece]);
+        let err = Engine::with_parser(Words)
+            .with_reader(Format::PlainText, Fixed(Read::new(vec![block], vec![])))
+            .analyze(Input::text(text, Format::PlainText))
+            .expect_err("a broken read fails the document");
+        assert_eq!(
+            check_of(&err).0.as_deref(),
+            Some("paragraph_text_mismatch"),
+            "{err}"
+        );
+    }
+}
+
+/// The analysed text's length does not bound a text a reader made, so the
+/// blocks' texts together are held to the input's cap, a heading's and a
+/// quote's included, before the parser is reached.
+#[test]
+fn text_a_reader_made_is_held_to_the_input_cap() {
+    struct Unreached;
+    impl NlpProvider for Unreached {
+        fn parse(&self, _text: &str) -> Result<Vec<Vec<Token>>> {
+            panic!("the parser was reached with text over the cap");
+        }
+        fn identity(&self) -> Identity {
+            Identity::new("unreached", None, None, None)
+        }
+    }
+    let half = MAX_INPUT_BYTES / 2 + 1;
+    let made = |kind, at| {
+        ReadBlock::assembled(
+            kind,
+            Span::new(at, at + 1),
+            [TextPiece::whole("x".repeat(half), Span::new(at, at + 1))],
+        )
+    };
+    let heading = ReadBlock::heading(1, "x".repeat(half), Span::new(0, 1));
+    for blocks in [
+        vec![
+            made(ParagraphKind::Paragraph, 0),
+            made(ParagraphKind::Paragraph, 1),
+        ],
+        vec![heading, made(ParagraphKind::Quote, 1)],
+    ] {
+        let err = Engine::with_parser(Unreached)
+            .with_reader(Format::PlainText, Fixed(Read::new(blocks, vec![])))
+            .analyze(Input::text("abc", Format::PlainText))
+            .expect_err("over the cap");
+        match err {
+            Error::InputTooLarge {
+                limit,
+                actual,
+                what,
+            } => assert_eq!((limit, actual, what), (MAX_INPUT_BYTES, 2 * half, "input")),
+            other => panic!("expected InputTooLarge, got {other:?}"),
+        }
     }
 }
 
@@ -439,7 +655,7 @@ fn a_source_cannot_pass_the_size_cap() {
     struct Huge;
     impl Source for Huge {
         fn read(&self, _path: &Path) -> Result<Vec<u8>> {
-            Ok(vec![b'a'; matra::domain::limits::MAX_INPUT_BYTES + 1])
+            Ok(vec![b'a'; MAX_INPUT_BYTES + 1])
         }
     }
     let err = Engine::with_parser(Words)

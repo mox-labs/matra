@@ -318,13 +318,13 @@ impl NlpProvider for Words {
         let mut tokens = Vec::new();
         let mut at = 0;
         for word in text.split_whitespace() {
-            let start = at + text[at..].find(word).unwrap_or(0);
-            at = start + word.len();
+            let span = Span::of_form(text, at, word).unwrap_or_default();
+            at = span.byte_end;
             let id = tokens.len() + 1;
             let head = if id == 1 { 0 } else { 1 };
             tokens.push(
                 Token::builder(id, word.into(), word.to_lowercase(), "X".into(), head, "dep".into())
-                    .span(Span::new(start, at))
+                    .span(span)
                     .build(),
             );
         }
@@ -339,9 +339,20 @@ impl NlpProvider for Words {
 let doc = Engine::with_parser(Words).analyze(Input::text("The river rose.", Format::PlainText))?;
 ```
 
-The contract is on the trait. In short: ids run `1..=n` in each sentence; every head is `0` or a token of the sentence, and exactly one is `0`; the heads form no cycle; and every span is where the token's form lies in the paragraph text you were handed, in UTF-8 bytes relative to that text, in token order. Set `is_punct` for punctuation and `SpaceAfter=No` in `misc` where no space follows, since the sentence text is rebuilt from the forms. `identity` names your parser and its model, and lands in every document's `provenance.parser`. `examples/custom_parser.rs` is a runnable version that splits sentences too: `cargo run --example custom_parser --no-default-features`.
+The contract is on the trait. In short: ids run `1..=n` in each sentence; every head is `0` or a token of the sentence, and exactly one is `0`; the heads form no cycle; and every span is where the token's form lies in the paragraph text you were handed, in UTF-8 bytes relative to that text, in token order. `Span::of_form(text, from, form)` finds that place by the rule the engine checks it with. Set `is_punct` for punctuation and `SpaceAfter=No` in `misc` where no space follows, since the sentence text is rebuilt from the forms. `identity` names your parser and its model, and lands in every document's `provenance.parser`. `examples/custom_parser.rs` is a runnable version that splits sentences too: `cargo run --example custom_parser --no-default-features`.
 
-A reader takes a format's bytes and returns a `Read`: its blocks, built with `ReadBlock::heading(level, text, span)` and `ReadBlock::paragraph(kind, text, span)`, and the constructs it skipped. A paragraph's text is the analysed text at its span. For a format that is not text, extract the text and name it with `Read::with_text`, and every span points into that. Register a reader for a format with `with_reader`, which composes with the standard constructors:
+A reader takes a format's bytes and returns a `Read`: its blocks, built with `ReadBlock::heading(level, text, span)` and `ReadBlock::paragraph(kind, text, span)`, and the constructs it skipped. A paragraph's text is the analysed text at its span. When it is not, because the reader drops markup or decodes entities, `ReadBlock::assembled(kind, span, pieces)` takes the text as pieces in source order: `TextPiece::verbatim(text, from)` is the analysed text at `from`, and `TextPiece::whole(text, from)` stands for all of `from`. The parser reads the pieces joined, and every token still lands on its bytes in the source. The paragraph of `<p>Wind &amp; <b>rain</b></p>`:
+
+```rust
+ReadBlock::assembled(ParagraphKind::Paragraph, Span::new(0, 29), [
+    TextPiece::verbatim("Wind ", Span::new(3, 8)),
+    TextPiece::whole("&", Span::new(8, 13)),
+    TextPiece::verbatim(" ", Span::new(13, 14)),
+    TextPiece::verbatim("rain", Span::new(17, 21)),
+])
+```
+
+For a format that is not text, extract the text and name it with `Read::with_text`, and every span points into that. Register a reader for a format with `with_reader`, which composes with the standard constructors:
 
 ```rust
 let engine = Engine::new()?

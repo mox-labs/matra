@@ -8,7 +8,7 @@ use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
 use crate::domain::{self, ParagraphKind, Skipped, SkippedKind, Span};
 
-use super::{Decomposer, Read, ReadBlock, TextMap};
+use super::{Decomposer, Read, ReadBlock, TextPiece};
 
 /// Reads markdown into headings and paragraphs with their spans, and
 /// records what it does not analyse.
@@ -129,8 +129,8 @@ struct Reader<'a> {
     /// the input is parsed) turns out to lie inside one.
     empty: Vec<(ParagraphKind, Span)>,
     open: Option<Open>,
-    text: String,
-    map: TextMap,
+    /// The open block's text so far.
+    pieces: Vec<TextPiece>,
 }
 
 impl<'a> Reader<'a> {
@@ -145,8 +145,7 @@ impl<'a> Reader<'a> {
             containers: Vec::new(),
             empty: Vec::new(),
             open: None,
-            text: String::new(),
-            map: TextMap::default(),
+            pieces: Vec::new(),
         }
     }
 
@@ -300,14 +299,12 @@ impl<'a> Reader<'a> {
     }
 
     fn push_text(&mut self, text: &str, source: &Range<usize>, verbatim: bool) {
-        let at = self.text.len();
-        self.text.push_str(text);
-        self.map.push(
-            at,
-            text.len(),
-            Span::new(source.start, source.end),
-            verbatim,
-        );
+        let from = Span::new(source.start, source.end);
+        self.pieces.push(if verbatim {
+            TextPiece::verbatim(text, from)
+        } else {
+            TextPiece::whole(text, from)
+        });
     }
 
     /// Close a tight list item's text before a block boundary. An
@@ -330,26 +327,18 @@ impl<'a> Reader<'a> {
         let Some(open) = self.open.take() else {
             return;
         };
-        let text = std::mem::take(&mut self.text);
-        let map = std::mem::take(&mut self.map);
-        let lead = text.len() - text.trim_start().len();
-        let trimmed = text.trim();
+        let pieces = trim_ends(std::mem::take(&mut self.pieces));
         match open {
             Open::Heading { level, start, end } => {
+                let text: String = pieces.iter().map(|p| p.text.as_str()).collect();
                 let span = self.trimmed(start, end);
-                self.blocks.push(ReadBlock::heading(level, trimmed, span));
+                self.blocks.push(ReadBlock::heading(level, text, span));
             }
             Open::Paragraph {
                 kind, start, end, ..
             } => {
                 let span = self.trimmed(start, end);
-                let map = if trimmed.is_empty() {
-                    TextMap::at(span.byte_start)
-                } else {
-                    map.window(lead, lead + trimmed.len())
-                };
-                self.blocks
-                    .push(ReadBlock::mapped(kind, trimmed.to_string(), span, map));
+                self.blocks.push(ReadBlock::assembled(kind, span, pieces));
             }
         }
     }
@@ -429,14 +418,36 @@ impl<'a> Reader<'a> {
             let at = self
                 .blocks
                 .partition_point(|b| block_start(b) <= span.byte_start);
-            self.blocks.insert(
-                at,
-                ReadBlock::mapped(kind, String::new(), span, TextMap::at(span.byte_start)),
-            );
+            self.blocks.insert(at, ReadBlock::assembled(kind, span, []));
         }
         absorb_container_markup(self.input, &mut self.blocks, &mut self.skipped);
         Read::new(self.blocks, self.skipped)
     }
+}
+
+/// `pieces` without the whitespace around the text they make: pieces that
+/// hold nothing else at either end are dropped, and the first and last kept
+/// are cut. A cut verbatim piece comes from what is left of it; a cut whole
+/// piece still stands for all of its source.
+fn trim_ends(mut pieces: Vec<TextPiece>) -> Vec<TextPiece> {
+    let holds_text = |p: &TextPiece| !p.text.trim().is_empty();
+    pieces.truncate(pieces.iter().rposition(holds_text).map_or(0, |i| i + 1));
+    pieces.drain(..pieces.iter().position(holds_text).unwrap_or(0));
+    if let Some(last) = pieces.last_mut() {
+        let kept = last.text.trim_end().len();
+        if last.verbatim {
+            last.from.byte_end -= last.text.len() - kept;
+        }
+        last.text.truncate(kept);
+    }
+    if let Some(first) = pieces.first_mut() {
+        let lead = first.text.len() - first.text.trim_start().len();
+        if first.verbatim {
+            first.from.byte_start += lead;
+        }
+        first.text.drain(..lead);
+    }
+    pieces
 }
 
 fn block_start(block: &ReadBlock) -> usize {

@@ -802,9 +802,9 @@ pub(crate) fn features_from_conllu(column: &str) -> std::collections::BTreeMap<S
 ///
 /// The form must match the text exactly, except that a run of
 /// whitespace inside the form matches any non-empty run of whitespace in
-/// the text (a token a tokenizer read across a line break). The UDPipe
-/// adapter finds each span with it and the engine checks every parser's
-/// spans with it, so a span the adapter can produce is a span the engine
+/// the text (a token a tokenizer read across a line break).
+/// [`Span::of_form`] finds a span with it and the engine checks every
+/// parser's spans with it, so a span `of_form` returns is a span the engine
 /// accepts.
 pub(crate) fn form_end(text: &str, at: usize, form: &str) -> Option<usize> {
     let mut at = at;
@@ -2434,6 +2434,35 @@ impl Span {
             byte_end,
         }
     }
+
+    /// Where a token's `form` lies in `text`, starting at the first
+    /// character at or after byte `from` that is not whitespace, or `None`
+    /// when it does not lie there.
+    ///
+    /// The form must match the text exactly, except that a run of
+    /// whitespace inside the form matches any run of whitespace in the
+    /// text (a token a tokenizer read across a line break). `None` too when
+    /// `from` is past the end of `text` or inside a character. It looks in
+    /// that one place and never searches ahead, so a parser reports `None`
+    /// rather than guess a span.
+    ///
+    /// The engine checks every parser's spans by the same rule, so a parser
+    /// that places its tokens in order, each `from` the `byte_end` before
+    /// it, has every span accepted.
+    ///
+    /// ```
+    /// use matra::domain::Span;
+    /// let text = "The river  rose.";
+    /// let the = Span::of_form(text, 0, "The").unwrap();
+    /// let river = Span::of_form(text, the.byte_end, "river").unwrap();
+    /// assert_eq!(river, Span::new(4, 9));
+    /// assert_eq!(Span::of_form(text, river.byte_end, "fell"), None);
+    /// ```
+    pub fn of_form(text: &str, from: usize, form: &str) -> Option<Span> {
+        let rest = text.get(from..)?;
+        let start = from + (rest.len() - rest.trim_start().len());
+        Some(Span::new(start, form_end(text, start, form)?))
+    }
 }
 
 /// What kind of construct a reader saw and did not analyse.
@@ -2557,6 +2586,30 @@ impl Serialize for DocumentError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_form_is_placed_after_whitespace_and_matches_exactly() {
+        let text = "  Hello, wörld.";
+        assert_eq!(Span::of_form(text, 0, "Hello"), Some(Span::new(2, 7)));
+        assert_eq!(Span::of_form(text, 7, ","), Some(Span::new(7, 8)));
+        assert_eq!(Span::of_form(text, 8, "wörld"), Some(Span::new(9, 15)));
+        assert_eq!(Span::of_form(text, 8, "world"), None);
+    }
+
+    #[test]
+    fn whitespace_in_a_form_matches_any_whitespace() {
+        let text = "e.\r\n g. done";
+        assert_eq!(Span::of_form(text, 0, "e. g."), Some(Span::new(0, 7)));
+    }
+
+    /// Past the end, or inside a character, is `None` and never a panic.
+    #[test]
+    fn a_form_is_not_placed_from_outside_the_text() {
+        assert_eq!(Span::of_form("abc", 3, "d"), None);
+        assert_eq!(Span::of_form("abc", 9, "a"), None);
+        assert_eq!(Span::of_form("abc", usize::MAX, "a"), None);
+        assert_eq!(Span::of_form("éa", 1, "a"), None);
+    }
 
     /// The wire form RFC-0010 commits to: a newtype serializes as the
     /// bare array, not an object wrapping one.

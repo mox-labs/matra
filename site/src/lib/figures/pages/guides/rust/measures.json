@@ -513,22 +513,31 @@
       "words": 58
     },
     {
-      "compression_ratio": 0.5199,
+      "compression_ratio": 0.5256,
       "kind": "paragraph",
-      "lexical_density": 0.5556,
-      "readability_grade": 7.5548,
-      "sentences": 5,
-      "text": "The contract is on the trait. In short: ids run 1..=n in each sentence; every head is 0 or a token of the sentence, and exactly one is 0; the heads form no cycle; and every span is where the token's form lies in the paragraph text you were handed, in UTF-8 bytes relative to that text, in token order. Set is_punct for punctuation and SpaceAfter=No in misc where no space follows, since the sentence text is rebuilt from the forms. identity names your parser and its model, and lands in every document's provenance.parser. examples/custom_parser.rs is a runnable version that splits sentences too: cargo run --example custom_parser --no-default-features.",
-      "words": 115
+      "lexical_density": 0.5492,
+      "readability_grade": 7.2549,
+      "sentences": 6,
+      "text": "The contract is on the trait. In short: ids run 1..=n in each sentence; every head is 0 or a token of the sentence, and exactly one is 0; the heads form no cycle; and every span is where the token's form lies in the paragraph text you were handed, in UTF-8 bytes relative to that text, in token order. Span::of_form(text, from, form) finds that place by the rule the engine checks it with. Set is_punct for punctuation and SpaceAfter=No in misc where no space follows, since the sentence text is rebuilt from the forms. identity names your parser and its model, and lands in every document's provenance.parser. examples/custom_parser.rs is a runnable version that splits sentences too: cargo run --example custom_parser --no-default-features.",
+      "words": 130
     },
     {
-      "compression_ratio": 0.5122,
+      "compression_ratio": 0.4977,
       "kind": "paragraph",
-      "lexical_density": 0.5211,
-      "readability_grade": 12.0879,
-      "sentences": 4,
-      "text": "A reader takes a format's bytes and returns a Read: its blocks, built with ReadBlock::heading(level, text, span) and ReadBlock::paragraph(kind, text, span), and the constructs it skipped. A paragraph's text is the analysed text at its span. For a format that is not text, extract the text and name it with Read::with_text, and every span points into that. Register a reader for a format with with_reader, which composes with the standard constructors:",
-      "words": 79
+      "lexical_density": 0.551,
+      "readability_grade": 13.1099,
+      "sentences": 6,
+      "text": "A reader takes a format's bytes and returns a Read: its blocks, built with ReadBlock::heading(level, text, span) and ReadBlock::paragraph(kind, text, span), and the constructs it skipped. A paragraph's text is the analysed text at its span. When it is not, because the reader drops markup or decodes entities, ReadBlock::assembled(kind, span, pieces) takes the text as pieces in source order: TextPiece::verbatim(text, from) is the analysed text at from, and TextPiece::whole(text, from) stands for all of from. The parser reads the pieces joined, and every token still lands on its bytes in the source. The paragraph of <p>Wind &amp; <b>rain</b></p>:",
+      "words": 114
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.4571,
+      "readability_grade": 15.9286,
+      "sentences": 2,
+      "text": "For a format that is not text, extract the text and name it with Read::with_text, and every span points into that. Register a reader for a format with with_reader, which composes with the standard constructors:",
+      "words": 36
     },
     {
       "compression_ratio": null,

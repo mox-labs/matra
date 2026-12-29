@@ -32,8 +32,9 @@ impl NlpProvider for Whitespace {
         for word in text.split_whitespace() {
             // Spans are UTF-8 byte offsets into `text`, the paragraph the
             // engine handed in; the engine maps them into the document.
-            let start = cursor + text[cursor..].find(word).unwrap_or(0);
-            cursor = start + word.len();
+            // Every word is in `text`, so each has a place.
+            let span = Span::of_form(text, cursor, word).unwrap_or_default();
+            cursor = span.byte_end;
             let id = tokens.len() + 1;
             let head = if id == 1 { 0 } else { 1 };
             let token = Token::builder(
@@ -44,7 +45,7 @@ impl NlpProvider for Whitespace {
                 head,
                 if head == 0 { "root" } else { "dep" }.to_string(),
             )
-            .span(Span::new(start, cursor))
+            .span(span)
             .build();
             tokens.push(token);
             if word.ends_with(['.', '!', '?']) {

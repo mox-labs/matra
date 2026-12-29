@@ -51,8 +51,9 @@ use crate::domain;
 ///   the forms. The other columns hold what the parser emitted, `_` or
 ///   empty where it emitted nothing.
 ///
-/// Build each token with [`domain::Token::builder`]. An empty paragraph
-/// may return no sentences.
+/// Build each token with [`domain::Token::builder`] and place it with
+/// [`domain::Span::of_form`], which finds a form by the rule the engine
+/// checks spans by. An empty paragraph may return no sentences.
 ///
 /// The engine checks every rule above before a token reaches a
 /// [`domain::Document`], and fails the document with
