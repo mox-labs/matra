@@ -18,6 +18,7 @@
   - [Extract a document's keyphrases](examples/keyphrases.md)
   - [Read a Markdown document's structure](examples/markdown-structure.md)
   - [Cluster sentences by meaning](guides/semantic-clusters.md)
+- [Analyze text in Node.js or a web page](guides/typescript.md)
 - [Hand matra to an agent](guides/agent.md)
 - [Install the model behind a TLS-intercepting proxy](guides/tls-proxy.md)
 
@@ -41,6 +42,7 @@
 - [Semantic clusters](reference/semantic-clusters.md)
 - [Rust](guides/rust.md)
 - [Python](guides/python.md)
+- [TypeScript](reference/typescript.md)
 - [CLI](guides/cli.md)
 - [Methodology](reference/methodology.md)
 - [Errors](reference/errors.md)

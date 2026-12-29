@@ -264,3 +264,9 @@ tutorials/installation.html
 tutorials/installation.md
 api/index.html
 api/matra/index.html
+guides/typescript.html
+guides/typescript.md
+figures/pages/guides/typescript/measures.json
+reference/typescript.html
+reference/typescript.md
+figures/pages/reference/typescript/measures.json

@@ -4,10 +4,12 @@ import { bytesOf, contents, type Input } from './input.ts';
 import type { Reply, Request } from './serve.ts';
 import type { Document, DocumentError } from './types.ts';
 
+/** @internal */
 interface EngineWorker {
 	postMessage(request: Request, transfer: ArrayBuffer[]): void;
 	terminate(): unknown;
 }
+/** @internal */
 type StartWorker = (reply: (reply: Reply) => void, failed: (error: unknown) => void) => EngineWorker;
 
 let startWorker: StartWorker = (reply, failed) => {
@@ -17,7 +19,10 @@ let startWorker: StartWorker = (reply, failed) => {
 	return worker;
 };
 
-/** Start workers with `start`, where they are not started as a browser starts them. */
+/**
+ * Start workers with `start`, where they are not started as a browser starts them.
+ * @internal
+ */
 export function startWorkerWith(start: StartWorker): void {
 	startWorker = start;
 }
@@ -26,7 +31,7 @@ export function startWorkerWith(start: StartWorker): void {
  * matra with its parser and a parsing model, in a worker of its own.
  *
  * Calls run one at a time, in the order they are made. Until `close`, the
- * worker holds about 160 MB of WebAssembly memory, more after a long document,
+ * worker holds about 156 MB of WebAssembly memory, more after a long document,
  * and in Node.js keeps the process alive.
  */
 export class Engine {

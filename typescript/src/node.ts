@@ -4,7 +4,8 @@ import { startWorkerWith } from './engine.ts';
 import './node-files.ts';
 
 startWorkerWith((reply, failed) => {
-	const worker = new Worker(new URL('./node-worker.ts', import.meta.url));
+	// Not the program's own flags: `--input-type`, for one, stops a worker that is a file.
+	const worker = new Worker(new URL('./node-worker.ts', import.meta.url), { execArgv: [] });
 	return worker.on('message', reply).on('error', failed);
 });
 

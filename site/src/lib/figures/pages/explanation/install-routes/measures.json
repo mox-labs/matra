@@ -9,13 +9,13 @@
   "page": "explanation/install-routes.md",
   "paragraphs": [
     {
-      "compression_ratio": 0.5725,
+      "compression_ratio": 0.5519,
       "kind": "paragraph",
-      "lexical_density": 0.5147,
-      "readability_grade": 6.8934,
+      "lexical_density": 0.4756,
+      "readability_grade": 6.7205,
       "sentences": 4,
-      "text": "matra is one Rust core published three ways: a library on crates.io, a command-line binary built from the same crate, and a Python package on PyPI. The routes differ in what they compile and what they print about themselves, and not in what an analysis returns. This page explains why the install commands look as they do. Install matra has the steps and Platforms and models the facts.",
-      "words": 69
+      "text": "matra is one Rust core published on three registries: on crates.io as a library and a command-line binary built from the same crate, on PyPI as a Python package, and on npm as a package for Node.js and the browser. The routes differ in what they compile and what they print about themselves, and not in what an analysis returns. This page explains why the install commands look as they do. Install matra has the steps and Platforms and models the facts.",
+      "words": 83
     },
     {
       "compression_ratio": 0.506,
@@ -27,13 +27,13 @@
       "words": 101
     },
     {
-      "compression_ratio": 0.5229,
+      "compression_ratio": 0.5455,
       "kind": "paragraph",
-      "lexical_density": 0.4875,
-      "readability_grade": 4.2675,
+      "lexical_density": 0.4938,
+      "readability_grade": 4.1758,
       "sentences": 5,
-      "text": "An unpinned install line takes whatever the registry hands out. Today that is 0.3.x on both registries, and it will not stay that way. 0.1.0 is also still published, and its matra is the separate Python implementation above. So is 0.2, whose surface 0.3.0 renamed throughout. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.",
-      "words": 81
+      "text": "An unpinned install line takes whatever the registry hands out. Today that is 0.3.x on crates.io and PyPI, and it will not stay that way. 0.1.0 is also still published, and its matra is the separate Python implementation above. So is 0.2, whose surface 0.3.0 renamed throughout. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.",
+      "words": 83
     },
     {
       "compression_ratio": 0.5599,
@@ -52,6 +52,15 @@
       "sentences": 5,
       "text": "The two banners differ, and both are correct. The CLI binary from cargo install is built with the features the command line needs, udpipe and cli. The wheel is built with python and model2vec on top, because the Python package also carries the library, embedding included. matra --version prints the version and then the features of the build that is running, so a report quoting it says which build produced a result. Every analysis command behaves the same in both.",
       "words": 80
+    },
+    {
+      "compression_ratio": 0.5951,
+      "kind": "paragraph",
+      "lexical_density": 0.4571,
+      "readability_grade": 9.8614,
+      "sentences": 3,
+      "text": "The npm package is a third build of the same core, and has no command. Its parser is UDPipe from the same source, compiled to WebAssembly, so a document it returns is the one the other routes return. It differs in one thing its caller sees: it never fetches the model, because a page cannot fetch it from its publisher and its license is not matra's to accept for you.",
+      "words": 73
     },
     {
       "compression_ratio": 0.5586,

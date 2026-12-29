@@ -16,7 +16,7 @@ const json = async (path: string) => JSON.parse(await readFile(new URL(path, roo
 
 const { MATRA_MODEL_DIR, MATRA_DATA_DIR, XDG_DATA_HOME } = process.env;
 const data = MATRA_DATA_DIR ?? join(XDG_DATA_HOME ?? join(homedir(), '.local/share'), 'matra');
-const model = await readFile(
+export const model = await readFile(
 	join(MATRA_MODEL_DIR ?? join(data, 'models'), 'english-ewt-ud-2.5-191206.udpipe')
 );
 

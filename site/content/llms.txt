@@ -12,7 +12,7 @@
 
 ## How-to guides
 
-- [Install matra](https://mox-labs.github.io/matra/tutorials/installation.html): Install matra as a Rust library, a command-line binary or a Python package, then check that it works.
+- [Install matra](https://mox-labs.github.io/matra/tutorials/installation.html): Install matra as a Rust library, a command-line binary, a Python package or an npm package, then check that it works.
 - [Migrate from 0.2 to 0.3](https://mox-labs.github.io/matra/guides/migrate-to-0-3.html): 0.3.0 changes Rust, Python, the command line, the JSON and the config file at once.
 - [How-to guides](https://mox-labs.github.io/matra/examples/index.html): Each guide does one task on one real text.
 - [Parse a sentence into its dependency tree](https://mox-labs.github.io/matra/examples/parse-a-sentence.html): The first sentence of Pride and Prejudice, parsed: every word with its lemma, its part of speech, the word it depends on, and the relation between them.
@@ -22,6 +22,7 @@
 - [Extract a document's keyphrases](https://mox-labs.github.io/matra/examples/keyphrases.html): The ten phrases RAKE ranks highest in the same Darwin text as the summary example.
 - [Read a Markdown document's structure](https://mox-labs.github.io/matra/examples/markdown-structure.html): A short Markdown document with two headings and a quote, read into sections and paragraphs.
 - [Cluster sentences by meaning](https://mox-labs.github.io/matra/guides/semantic-clusters.html): Group the sentences of a document that say the same thing in different words, for example to audit LLM output for restatement, which lexical overlap cannot see.
+- [Analyze text in Node.js or a web page](https://mox-labs.github.io/matra/guides/typescript.html): Install matra from npm, give it the parsing model, and analyze text in a Node.js program or in a page. matra runs as WebAssembly in a worker, so there is no server and nothing to compile.
 - [Hand matra to an agent](https://mox-labs.github.io/matra/guides/agent.html): Give an agent matra's own instructions, printed by the version it will run, rather than pointing it at these pages.
 - [Install the model behind a TLS-intercepting proxy](https://mox-labs.github.io/matra/guides/tls-proxy.html): Place the parsing model by hand when a proxy that re-signs TLS stops matra from downloading it.
 
@@ -31,7 +32,7 @@
 - [Concepts](https://mox-labs.github.io/matra/explanation/concepts.html): Analysis returns one nested value. Each level owns the level below it and carries its own data.
 - [Situation model](https://mox-labs.github.io/matra/explanation/situation-model.html): matra reports the structure of text and measurements over it.
 - [Programming model](https://mox-labs.github.io/matra/explanation/programming-model.html): `Input` is one document. `Engine` is what happens to it.
-- [One core, three install routes](https://mox-labs.github.io/matra/explanation/install-routes.html): matra is one Rust core published three ways: a library on crates.io, a command-line binary built from the same crate, and a Python package on PyPI. The routes differ in what they compile and what they print about themselves, and not in what an analysis returns.
+- [One core, three install routes](https://mox-labs.github.io/matra/explanation/install-routes.html): matra is one Rust core published on three registries: on crates.io as a library and a command-line binary built from the same crate, on PyPI as a Python package, and on npm as a package for Node.js and the browser.
 - [What the clustering threshold does](https://mox-labs.github.io/matra/explanation/semantic-clusters.html): matra can group the sentences of a document that say the same thing in different words.
 - [Pragmatics](https://mox-labs.github.io/matra/explanation/pragmatics.html): Which call to reach for, and how to read what it returns: the choices behind the summarizers, the keyphrase extractors, the document measures, the clustering threshold and the models, and why each answer is what it is.
 - [How matra runs](https://mox-labs.github.io/matra/architecture/design.html): `engine.analyze(Input::file("essay.md"))` yields a `Document` or an `Error`.
@@ -45,6 +46,7 @@
 - [Semantic clusters](https://mox-labs.github.io/matra/reference/semantic-clusters.html): The value semantic clustering returns, the model it embeds with, and its bounds.
 - [Rust](https://mox-labs.github.io/matra/guides/rust.html): You already have `matra` in your `Cargo.toml`.
 - [Python](https://mox-labs.github.io/matra/guides/python.html): You installed matra with `uv add 'matra>=0.3'` or `pip install 'matra>=0.3'`.
+- [TypeScript](https://mox-labs.github.io/matra/reference/typescript.html): The npm package `matra`: its calls, types, errors, limits and tested runtimes.
 - [CLI](https://mox-labs.github.io/matra/guides/cli.html): `matra` reads a file, a directory or stdin and writes to stdout.
 - [Methodology](https://mox-labs.github.io/matra/reference/methodology.html): What each number matra reports is computed from, how to cite the work it comes from, and what it does not license you to conclude.
 - [Errors](https://mox-labs.github.io/matra/reference/errors.html): Every fallible function in matra returns `domain::Result<T>`, which is `std::result::Result<T, domain::Error>`.

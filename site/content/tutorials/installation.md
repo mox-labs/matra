@@ -1,6 +1,6 @@
 # Install matra
 
-Install matra as a Rust library, a command-line binary or a Python package, then check that it works. Each route is one command; take the one for the language you call matra from, or more than one. [Platforms and models](../reference/platforms.md) lists what each route needs and installs, and [One core, three install routes](../explanation/install-routes.md) explains why the commands look as they do.
+Install matra as a Rust library, a command-line binary, a Python package or an npm package, then check that it works. Each route is one command; take the one for the language you call matra from, or more than one. [Platforms and models](../reference/platforms.md) lists what each route needs and installs, and [One core, three install routes](../explanation/install-routes.md) explains why the commands look as they do.
 
 To check a release file before you install it, follow [Verifying a release](https://github.com/mox-labs/matra/blob/main/SECURITY.md#verifying-a-release) in the security policy.
 
@@ -74,9 +74,19 @@ The verify step below doubles as the check: if `import matra` fails there, the p
 
 ---
 
+## The npm package
+
+```bash
+npm install matra@0.4
+```
+
+This installs the library for Node.js and for the browser, with its types, and compiles nothing. It does not install the `matra` command. You also supply the parsing model, which this package neither holds nor downloads: [Analyze text in Node.js or a web page](../guides/typescript.md) has the steps, and a program that checks the install.
+
+---
+
 ## The English model
 
-There is nothing to install. The library, the CLI and the Python package each download the English UDPipe model (about 16 MB) on first use, verify it against a pinned hash, and cache it in the model directory, by default `~/.local/share/matra/models`.
+Outside the npm package, there is nothing to install. The Rust library, the CLI and the Python package each download the English UDPipe model (about 16 MB) on first use, verify it against a pinned hash, and cache it in the model directory, by default `~/.local/share/matra/models`.
 
 To keep it somewhere else, set `MATRA_MODEL_DIR`, pass `--model-dir` to the CLI, or pass the directory through `Config::with_model_dir` in Rust. Python reads `MATRA_MODEL_DIR`. [The model directory](../reference/platforms.md#the-model-directory) gives the full resolution order, and [the model download](../reference/platforms.md#the-model-download) what happens when a download fails its check.
 
@@ -86,7 +96,7 @@ To keep it somewhere else, set `MATRA_MODEL_DIR`, pass `--model-dir` to the CLI,
 
 matra's code is MIT, and the two models it downloads are separate works with licenses of their own. The English parsing model comes from [LINDAT](https://hdl.handle.net/11234/1-3131) under CC BY-NC-SA 4.0, which does not permit commercial use; read it before you use matra commercially. The embedding model, potion-base-8M, comes from [Hugging Face](https://huggingface.co/minishlab/potion-base-8M) under MIT per its model card, and is used for semantic clusters only. [Model licenses](../reference/platforms.md#model-licenses) has both in a table, with links to the license texts.
 
-The command line, the config file, Rust and Python always use this model. No surface loads a different UDPipe model file: the model is a pin.
+The command line, the config file, Rust, Python and TypeScript always use this model. No surface loads a different UDPipe model file: the model is a pin.
 
 ---
 
@@ -125,4 +135,4 @@ If `matra.Engine()` raises `OSError` (a `matra.IoError`), either the download ne
 - The English UDPipe model cached in the resolved model directory, verified against a pinned hash.
 - A confirmed working call from `matra.Engine()` through `analyze()` to a result.
 
-Next: [Your first analysis](first-analysis.md) walks through what that result holds, or go to [Rust](../guides/rust.md), [Python](../guides/python.md) or [CLI](../guides/cli.md) for the surface you are calling from.
+Next: [Your first analysis](first-analysis.md) walks through what that result holds, or go to [Rust](../guides/rust.md), [Python](../guides/python.md), [TypeScript](../reference/typescript.md) or [CLI](../guides/cli.md) for the surface you are calling from.

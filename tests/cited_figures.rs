@@ -49,7 +49,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/roadmap.md",
-            "34787:f7da1974b29cc094",
+            "34788:3ebc285ade18109c",
             "the 0.5800 and 0.6121 unrelated scores, in the same two files",
         ),
         (
