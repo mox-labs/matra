@@ -165,3 +165,11 @@ required-features = ["udpipe"]
 [[example]]
 name = "parse_to_conllu"
 required-features = ["udpipe"]
+
+# Scores each field of matra's documents against a treebank, for the Lab's
+# field accuracy record (lab/field-accuracy/). `test` runs its own tests
+# with `cargo test`; they need no model.
+[[example]]
+name = "field_accuracy"
+required-features = ["udpipe"]
+test = true
