@@ -1,0 +1,209 @@
+# Field accuracy on UD English EWT 2.5 test
+# Written by lab/field-accuracy/run.sh; do not edit by hand.
+
+matra_commit: 1127e7b7041691e4774b9115fa3614d9620fb61e
+uncommitted_changes: 0
+matra: 0.4.0
+parser: udpipe
+model: english-ewt-ud-2.5-191206
+model_sha256: 784bd0fa85e3d831fd02a55290d0acfd05c953159dc38cc33d52e1b28add9957
+parse_sha256: e46547ddf7cdde23313a05d7dcf66d60bdd3a397695ba4e45673823f932f0811
+gold_sha256: 7ab1db2c67549a3b0e695e38a8fb48efd13c02f5a811f7694c634ec7a4dd19ff
+text_sha256: 4418af65bd91458f814eb729a962d6279ed52664a2a19c353b3eea3c765a22cc
+same counts as the CoNLL 2018 scorer: LAS Lemmas Sentences Tokens UAS UFeats UPOS XPOS 
+documents: 316
+
+## Token fields
+
+field                                      gold predicted matched      P      R     F1  95% interval
+dep                                       25096     25075   21586  86.09  86.01  86.05  84.77 to 87.03
+features                                  25096     25075   23623  94.21  94.13  94.17  93.59 to 94.63
+head                                      25096     25075   20172  80.45  80.38  80.41  78.55 to 81.87
+head and dep                              25096     25075   19325  77.07  77.00  77.04  75.22 to 78.56
+is_punct                                   3106      3101    3055  98.52  98.36  98.44  97.86 to 98.98
+lemma                                     25096     25075   23945  95.49  95.41  95.45  94.93 to 95.96
+pos                                       25096     25075   23404  93.34  93.26  93.30  92.61 to 93.89
+span                                      25096     25075   24809  98.94  98.86  98.90  98.55 to 99.19
+xpos                                      25096     25075   23272  92.81  92.73  92.77  92.08 to 93.34
+
+## Sentence fields
+
+field                                      gold predicted matched      P      R     F1  95% interval
+clausal_complements                         206       264     135  51.14  65.53  57.45  50.23 to 63.64
+clausal_complements (subject ignored)       206       264     150  56.82  72.82  63.83  56.94 to 69.46
+clausal_complements (with subject)          154       192      99  51.56  64.29  57.23  49.72 to 63.08
+clausal_complements (without subject)        52        72      36  50.00  69.23  58.06  43.24 to 70.50
+hearst_pairs                                 12         8       6  75.00  50.00  60.00  15.38 to 83.33  few
+hearst_pairs (pattern and heads)             12         8       7  87.50  58.33  70.00  33.33 to 90.91  few
+modals                                      400       399     376  94.24  94.00  94.12  91.54 to 96.57
+modals (auxiliary only)                     400       399     397  99.50  99.25  99.37  98.73 to 99.87
+negations                                   257       260     240  92.31  93.39  92.84  89.26 to 96.10
+negations (cue only)                        257       260     255  98.08  99.22  98.65  97.50 to 99.62
+passive                                     109       111      87  78.38  79.82  79.09  71.72 to 85.96
+passive (same boundary)                      97        97      87  89.69  89.69  89.69  84.62 to 93.88
+root_adverbials                             518       509     417  81.93  80.50  81.21  77.73 to 84.28
+root_mood                                  1075      1025     880  85.85  81.86  83.81  81.64 to 85.74
+span                                       2077      1816    1530  84.25  73.66  78.60  74.77 to 82.22
+tree_depth                                 2077      1816    1080  59.47  52.00  55.48  52.36 to 58.51
+tree_depth (same boundary)                 1530      1530    1080  70.59  70.59  70.59  68.05 to 72.99
+word_count                                 2077      1816    1453  80.01  69.96  74.65  71.02 to 78.22
+word_count (same boundary)                 1530      1530    1453  94.97  94.97  94.97  93.83 to 96.05
+
+## token.features, by name
+
+field                                      gold predicted matched      P      R     F1  95% interval
+Abbr                                         14        13       6  46.15  42.86  44.44  10.00 to 70.97  few
+Case                                       1422      1440    1365  94.79  95.99  95.39  94.14 to 96.43
+Definite                                   1538      1539    1534  99.68  99.74  99.71  99.48 to 99.90
+Degree                                     1754      1714    1556  90.78  88.71  89.73  88.42 to 90.99
+Foreign                                       9         3       3 100.00  33.33  50.00  50.00 to 50.00  few
+Gender                                      385       392     377  96.17  97.92  97.04  94.60 to 98.75
+Mood                                       1997      1985    1844  92.90  92.34  92.62  91.34 to 93.61
+NumType                                     550       589     490  83.19  89.09  86.04  78.64 to 92.48
+Number                                     8632      8644    8157  94.37  94.50  94.43  93.70 to 94.99
+Person                                     2456      2489    2406  96.67  97.96  97.31  96.51 to 97.97
+Poss                                        318       326     315  96.63  99.06  97.83  96.22 to 99.03
+PronType                                   3884      3917    3826  97.68  98.51  98.09  97.51 to 98.57
+Reflex                                        4         4       3  75.00  75.00  75.00  0.00 to 100.00  few
+Tense                                      2367      2402    2245  93.46  94.85  94.15  93.27 to 94.91
+Typo                                         36         7       0   0.00   0.00   0.00  0.00 to 0.00  few
+VerbForm                                   4148      4183    3841  91.82  92.60  92.21  91.29 to 92.94
+Voice                                        78       112      64  57.14  82.05  67.37  56.58 to 75.60
+
+## token.dep, by relation
+
+field                                      gold predicted matched      P      R     F1  95% interval
+acl                                         173       166     113  68.07  65.32  66.67  60.06 to 72.09
+acl:relcl                                   218       216     161  74.54  73.85  74.19  69.23 to 78.41
+advcl                                       373       358     270  75.42  72.39  73.87  69.81 to 77.63
+advmod                                     1283      1306    1161  88.90  90.49  89.69  88.30 to 90.99
+amod                                       1172      1177    1023  86.92  87.29  87.10  85.15 to 88.77
+appos                                       186       248      87  35.08  46.77  40.09  30.93 to 48.67
+aux                                         825       832     801  96.27  97.09  96.68  95.51 to 97.56
+aux:pass                                    115       123     105  85.37  91.30  88.24  82.57 to 92.61
+case                                       1978      2022    1897  93.82  95.90  94.85  93.87 to 95.68
+cc                                          749       750     733  97.73  97.86  97.80  97.06 to 98.50
+cc:preconj                                    9         7       6  85.71  66.67  75.00  44.44 to 94.74  few
+ccomp                                       238       299     177  59.20  74.37  65.92  60.04 to 70.88
+compound                                   1152      1249     861  68.94  74.74  71.72  67.31 to 75.47
+compound:prt                                 89        93      73  78.49  82.02  80.22  72.84 to 86.42
+conj                                        863       896     696  77.68  80.65  79.14  76.14 to 81.81
+cop                                         561       567     517  91.18  92.16  91.67  90.02 to 93.25
+csubj                                        23        15       9  60.00  39.13  47.37  25.64 to 68.42  few
+csubj:pass                                    1         0       0      -   0.00   0.00  0.00 to 0.00  few
+dep                                           1         0       0      -   0.00   0.00  0.00 to 0.00  few
+det                                        1830      1836    1805  98.31  98.63  98.47  98.05 to 98.81
+det:predet                                   22        21      18  85.71  81.82  83.72  68.75 to 94.44  few
+discourse                                   122       115      95  82.61  77.87  80.17  74.04 to 84.90
+dislocated                                    1         0       0      -   0.00   0.00  0.00 to 0.00  few
+expl                                         66        57      47  82.46  71.21  76.42  66.67 to 84.48
+fixed                                        62        54      49  90.74  79.03  84.48  76.19 to 90.45
+flat                                        251       321     195  60.75  77.69  68.18  60.28 to 74.25
+flat:foreign                                  7         0       0      -   0.00   0.00  0.00 to 0.00  few
+goeswith                                     15        10       0   0.00   0.00   0.00  0.00 to 0.00  few
+iobj                                         41        33      28  84.85  68.29  75.68  60.61 to 86.57  few
+list                                        251       107      60  56.07  23.90  33.52  22.54 to 43.64
+mark                                        783       771     723  93.77  92.34  93.05  91.70 to 94.41
+nmod                                        769       797     582  73.02  75.68  74.33  70.98 to 77.26
+nmod:npmod                                   13         9       2  22.22  15.38  18.18  0.00 to 44.44  few
+nmod:poss                                   385       385     362  94.03  94.03  94.03  91.26 to 95.98
+nmod:tmod                                    37        28      22  78.57  59.46  67.69  33.90 to 84.09  few
+nsubj                                      1976      1958    1790  91.42  90.59  91.00  89.88 to 92.09
+nsubj:pass                                  101       100      80  80.00  79.21  79.60  72.73 to 85.39
+nummod                                      279       334     224  67.07  80.29  73.08  63.93 to 80.82
+obj                                        1179      1253    1042  83.16  88.38  85.69  83.85 to 87.38
+obl                                        1055      1002     785  78.34  74.41  76.32  73.77 to 78.49
+obl:npmod                                    48        36      22  61.11  45.83  52.38  35.71 to 65.98  few
+obl:tmod                                     66        60      43  71.67  65.15  68.25  58.82 to 76.19
+orphan                                        1         0       0      -   0.00   0.00  0.00 to 0.00  few
+parataxis                                   205       181      68  37.57  33.17  35.23  28.85 to 41.36
+punct                                      3068      3083    3006  97.50  97.98  97.74  96.91 to 98.45
+reparandum                                    3         0       0      -   0.00   0.00  0.00 to 0.00  few
+root                                       2077      1816    1559  85.85  75.06  80.09  77.72 to 82.47
+vocative                                     21        22       5  22.73  23.81  23.26  6.67 to 40.82  few
+xcomp                                       353       362     284  78.45  80.45  79.44  75.39 to 82.92
+
+## token.head and token.dep together, by relation
+
+field                                      gold predicted matched      P      R     F1  95% interval
+acl                                         173       166     102  61.45  58.96  60.18  53.66 to 66.42
+acl:relcl                                   218       216     124  57.41  56.88  57.14  49.44 to 64.34
+advcl                                       373       358     219  61.17  58.71  59.92  55.72 to 64.77
+advmod                                     1283      1306    1029  78.79  80.20  79.49  77.40 to 81.66
+amod                                       1172      1177     961  81.65  82.00  81.82  79.57 to 83.82
+appos                                       186       248      46  18.55  24.73  21.20  14.99 to 28.57
+aux                                         825       832     783  94.11  94.91  94.51  92.94 to 95.89
+aux:pass                                    115       123     105  85.37  91.30  88.24  82.57 to 92.61
+case                                       1978      2022    1747  86.40  88.32  87.35  85.53 to 89.02
+cc                                          749       750     642  85.60  85.71  85.66  82.80 to 88.42
+cc:preconj                                    9         7       5  71.43  55.56  62.50  25.00 to 90.00  few
+ccomp                                       238       299     172  57.53  72.27  64.06  58.41 to 69.08
+compound                                   1152      1249     745  59.65  64.67  62.06  57.42 to 66.02
+compound:prt                                 89        93      72  77.42  80.90  79.12  71.17 to 86.00
+conj                                        863       896     517  57.70  59.91  58.78  54.96 to 62.50
+cop                                         561       567     469  82.72  83.60  83.16  80.66 to 85.66
+csubj                                        23        15       9  60.00  39.13  47.37  25.64 to 68.42  few
+csubj:pass                                    1         0       0      -   0.00   0.00  0.00 to 0.00  few
+dep                                           1         0       0      -   0.00   0.00  0.00 to 0.00  few
+det                                        1830      1836    1715  93.41  93.72  93.56  92.35 to 94.57
+det:predet                                   22        21      18  85.71  81.82  83.72  68.75 to 94.44  few
+discourse                                   122       115      80  69.57  65.57  67.51  59.17 to 75.39
+dislocated                                    1         0       0      -   0.00   0.00  0.00 to 0.00  few
+expl                                         66        57      46  80.70  69.70  74.80  64.15 to 83.66
+fixed                                        62        54      49  90.74  79.03  84.48  76.19 to 90.45
+flat                                        251       321     159  49.53  63.35  55.59  46.88 to 65.64
+flat:foreign                                  7         0       0      -   0.00   0.00  0.00 to 0.00  few
+goeswith                                     15        10       0   0.00   0.00   0.00  0.00 to 0.00  few
+iobj                                         41        33      28  84.85  68.29  75.68  60.61 to 86.57  few
+list                                        251       107      15  14.02   5.98   8.38  3.15 to 14.21
+mark                                        783       771     708  91.83  90.42  91.12  89.40 to 92.77
+nmod                                        769       797     542  68.01  70.48  69.22  65.67 to 72.52
+nmod:npmod                                   13         9       2  22.22  15.38  18.18  0.00 to 44.44  few
+nmod:poss                                   385       385     346  89.87  89.87  89.87  86.39 to 92.79
+nmod:tmod                                    37        28      21  75.00  56.76  64.62  27.27 to 82.22  few
+nsubj                                      1976      1958    1714  87.54  86.74  87.14  85.71 to 88.46
+nsubj:pass                                  101       100      80  80.00  79.21  79.60  72.73 to 85.39
+nummod                                      279       334     199  59.58  71.33  64.93  56.01 to 72.87
+obj                                        1179      1253    1023  81.64  86.77  84.13  82.23 to 85.78
+obl                                        1055      1002     720  71.86  68.25  70.00  67.23 to 72.74
+obl:npmod                                    48        36      22  61.11  45.83  52.38  35.71 to 65.98  few
+obl:tmod                                     66        60      37  61.67  56.06  58.73  48.89 to 67.95
+orphan                                        1         0       0      -   0.00   0.00  0.00 to 0.00  few
+parataxis                                   205       181      50  27.62  24.39  25.91  19.55 to 32.23
+punct                                      3068      3083    2157  69.96  70.31  70.13  66.46 to 73.41
+reparandum                                    3         0       0      -   0.00   0.00  0.00 to 0.00  few
+root                                       2077      1816    1559  85.85  75.06  80.09  77.72 to 82.47
+vocative                                     21        22       5  22.73  23.81  23.26  6.67 to 40.82  few
+xcomp                                       353       362     283  78.18  80.17  79.16  74.97 to 82.61
+
+## matra's rule for modals against the annotators' tag MD
+
+field                                      gold predicted matched      P      R     F1  95% interval
+modals on the human parse                   400       400     400 100.00 100.00 100.00  100.00 to 100.00
+modals on the predicted parse               400       399     397  99.50  99.25  99.37  98.73 to 99.87
+
+## By the CoNLL 2018 scorer's definitions
+
+field                                      gold predicted matched      P      R     F1  95% interval
+LAS                                       25096     25075   19370  77.25  77.18  77.22  75.38 to 78.75
+Lemmas                                    25096     25075   23945  95.49  95.41  95.45  94.93 to 95.96
+Sentences                                  2077      1816    1530  84.25  73.66  78.60  74.77 to 82.22
+Tokens                                    25096     25075   24809  98.94  98.86  98.90  98.55 to 99.19
+UAS                                       25096     25075   20172  80.45  80.38  80.41  78.55 to 81.87
+UFeats                                    25096     25075   23647  94.31  94.23  94.27  93.70 to 94.71
+UPOS                                      25096     25075   23404  93.34  93.26  93.30  92.61 to 93.89
+XPOS                                      25096     25075   23272  92.81  92.73  92.77  92.08 to 93.34
+
+## Document numbers, the predicted value less the human one
+
+field                        documents one side human mean   equal %      mean mean size 90% under  95% interval of the mean size
+total_words                        316        0    69.5886     78.48   -0.0506    0.4051    1.0000  0.2658 to 0.6551
+total_sentences                    316        0     6.5728     62.03   -0.8259    0.9272    2.0000  0.6392 to 1.2532
+mean_sentence_length               316        0    10.4263     53.16    1.2143    1.5274    4.2917  1.1966 to 1.8860
+sentence_length_std                274        9     7.0592     48.54    0.2990    1.0256    3.2198  0.7536 to 1.3428
+vocabulary_ttr                     316        0     0.7923     65.51    0.0020    0.0061    0.0196  0.0046 to 0.0077
+nominalization_ratio               316        0     0.0127     84.49   -0.0003    0.0008    0.0002  0.0003 to 0.0018
+passive_ratio                      316        0     0.0456     84.81    0.0044    0.0143    0.0298  0.0088 to 0.0207
+paragraph readability_grade        278        1     6.4885    100.00    0.0000    0.0000    0.0000  0.0000 to 0.0000
+paragraph lexical_density          316        0     0.5640    100.00    0.0000    0.0000    0.0000  0.0000 to 0.0000
+paragraph compression_ratio         96        1     0.5541    100.00    0.0000    0.0000    0.0000  0.0000 to 0.0000
