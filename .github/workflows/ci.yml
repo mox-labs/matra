@@ -198,14 +198,11 @@ jobs:
           bun install --frozen-lockfile
           version=$(node -p "require('playwright-core/package.json').version")
           echo "key=playwright-core-${version}" >> "$GITHUB_OUTPUT"
-      # The Docsite floor job caches the Chromium of the same Playwright
-      # version, which a first run here starts from.
       - name: Cache the browsers by the Playwright pin
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ runner.temp }}/ms-playwright
-          key: ${{ runner.os }}-${{ steps.playwright.outputs.key }}-three-engines
-          restore-keys: ${{ runner.os }}-${{ steps.playwright.outputs.key }}-chromium-headless-shell
+          key: ${{ runner.os }}-${{ steps.playwright.outputs.key }}-chromium-firefox-webkit
       - name: Install the system libraries Firefox and WebKit need
         working-directory: typescript
         run: node node_modules/playwright-core/cli.js install-deps firefox webkit
