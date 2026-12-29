@@ -369,13 +369,13 @@
       "words": 47
     },
     {
-      "compression_ratio": 0.492,
+      "compression_ratio": 0.4782,
       "kind": "paragraph",
-      "lexical_density": 0.5528,
-      "readability_grade": 11.1519,
-      "sentences": 7,
-      "text": "Provenance holds matra, the version that produced the document; schema, the schema version as \"major.minor\" (SCHEMA_VERSION, \"2.0\"), which appears nowhere else; parser, the parser's Identity; format, the Format the input was read as; and source, a ProvenanceSource with the input's path (None for anything but a file), and the length in bytes and the sha256 of the analysed text every span points into, computed once at annotation. For markdown and plain text that is the input; for block input, the blocks joined. On a document, method and parameters are None and absent from the JSON; an outcome derived from the document carries a copy of its provenance with both set (see Summary). There is no timestamp, so two analyses of the same input by the same build are identical. Identity names a model-backed component: name (udpipe), model (english-ewt-ud-2.5-191206), sha256 of the model artifact, and license. The UDPipe adapter derives it from the bytes it loaded, so a model matra does not pin reports its digest with model and license set to None; an embedder reports one in the same shape (model2vec for Model2Vec), recorded in a cluster result's parameters.embedder. Provenance::new(parser, format, source) fills matra and schema from the build.",
-      "words": 205
+      "lexical_density": 0.5481,
+      "readability_grade": 10.7365,
+      "sentences": 8,
+      "text": "Provenance holds matra, the version that produced the document; schema, the schema version as \"major.minor\" (SCHEMA_VERSION, \"2.1\"), which appears nowhere else; parser, the parser's Identity; reader, the Identity of the reader that read the input, None only on a document written before schema 2.1; format, the Format the input was read as; and source, a ProvenanceSource with the input's path (None for anything but a file), and the length in bytes and the sha256 of the analysed text every span points into, computed once at annotation. For markdown and plain text that is the input; for block input, the blocks joined. On a document, method and parameters are None and absent from the JSON; an outcome derived from the document carries a copy of its provenance with both set (see Summary). There is no timestamp, so two analyses of the same input by the same build are identical. Identity names a component and the model it runs: name (udpipe), model (english-ewt-ud-2.5-191206), sha256 of the model artifact, and license. matra's readers run no model, so theirs is a name alone: markdown, plain_text or blocks. The UDPipe adapter derives its own from the bytes it loaded, so a model matra does not pin reports its digest with model and license set to None; an embedder reports one in the same shape (model2vec for Model2Vec), recorded in a cluster result's parameters.embedder. Provenance::new(parser, reader, format, source) fills matra and schema from the build.",
+      "words": 245
     },
     {
       "compression_ratio": 0.6313,
@@ -450,13 +450,13 @@
       "words": 5
     },
     {
-      "compression_ratio": 0.6035,
+      "compression_ratio": 0.5824,
       "kind": "paragraph",
-      "lexical_density": 0.4857,
-      "readability_grade": 10.7043,
+      "lexical_density": 0.4744,
+      "readability_grade": 11.6449,
       "sentences": 3,
-      "text": "Format::from_path(path: impl AsRef<Path>) -> Format is the extension column, and it is the only copy of it. Reading a file with Input::file applies it, and the command line reads it for the name given to --stdin-filename when --format names none, so a name means the same thing on both routes. When the bytes are read, a PDF or DOCX signature outranks both the extension and a format the caller names.",
-      "words": 75
+      "text": "Format::from_path(path: impl AsRef<Path>) -> Format is the extension column, and it is the only copy of it. Reading a file with Input::file applies it, and the command line reads it for the name given to --stdin-filename when --format names none, so a name means the same thing on both routes. When the bytes are read, a PDF or DOCX signature outranks both the extension and a format the caller names, and Input::text is read as its bytes are.",
+      "words": 84
     },
     {
       "compression_ratio": 0.4994,

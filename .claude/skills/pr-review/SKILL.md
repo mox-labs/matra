@@ -104,7 +104,7 @@ not a fix.
   a provider contract is a check there with its `reason` row in the
   errors reference (`tests/error_tables.rs` holds them together), never
   trust in the provider.
-- The seven equivalence laws (L1-L7 tests in `src/lib.rs`) and the accounting law (L8) must not be
+- The eight equivalence laws (the L1-L7 and L9 tests in `src/lib.rs`) and the accounting law (L8) must not be
   weakened, deleted, or made vacuous. A test edit that keeps the name
   but shrinks the claim is a finding.
 - Per-paragraph parse is load-bearing (FM1): reject anything that

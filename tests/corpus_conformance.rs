@@ -121,6 +121,7 @@ fn the_item_shapes_are_the_ones_the_fixture_names() {
     let document = domain::Document::new(
         domain::Provenance::new(
             domain::Identity::new("empty", None, None, None),
+            domain::Identity::new("plain_text", None, None, None),
             Format::PlainText,
             domain::ProvenanceSource::new(Some(PathBuf::from("a.txt")), 0, ""),
         ),

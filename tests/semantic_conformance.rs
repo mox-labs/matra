@@ -61,6 +61,7 @@ fn document_of(texts: &[String]) -> Document {
     Document::new(
         Provenance::new(
             Identity::new("fixture", None, None, None),
+            Identity::new("plain_text", None, None, None),
             Format::PlainText,
             ProvenanceSource::new(None, 0, "0".repeat(64)),
         ),

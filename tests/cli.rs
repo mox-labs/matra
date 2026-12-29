@@ -1187,6 +1187,10 @@ fn envelope_matches_the_conformance_fixture() {
     assert_eq!(got["result"]["provenance"]["schema"], expect["schema"]);
     assert_eq!(got["result"]["provenance"]["format"], expect["format"]);
     assert_eq!(
+        got["result"]["provenance"]["reader"]["name"],
+        expect["reader"]
+    );
+    assert_eq!(
         got["result"]["metrics"]["total_sentences"],
         expect["result_sentences"]
     );

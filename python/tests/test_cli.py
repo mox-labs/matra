@@ -151,6 +151,7 @@ def test_envelope_matches_the_conformance_fixture(
     assert sorted(got["result"]) == expect["result_keys"]
     assert got["result"]["provenance"]["schema"] == expect["schema"]
     assert got["result"]["provenance"]["format"] == expect["format"]
+    assert got["result"]["provenance"]["reader"]["name"] == expect["reader"]
     assert got["result"]["metrics"]["total_sentences"] == expect["result_sentences"]
     assert_valid("document", got["result"], "the envelope fixture")
     sections = got["result"]["sections"]

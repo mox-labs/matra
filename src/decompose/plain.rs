@@ -15,6 +15,10 @@ impl Decomposer for PlainTextDecomposer {
     fn decompose(&self, input: &[u8]) -> domain::Result<Read> {
         Ok(Read::new(paragraphs(super::text_of(input)?), Vec::new()))
     }
+
+    fn identity(&self) -> domain::Identity {
+        domain::Identity::new("plain_text", None, None, None)
+    }
 }
 
 fn paragraphs(input: &str) -> Vec<ReadBlock> {
