@@ -98,7 +98,7 @@ These hold across the whole project, not per plan.
 The process is `blueprints/README.md`. In short:
 
 1. Identify the trigger. What changed in the world that requires a new boundary? (Consumer report, performance ceiling, new requirement.)
-2. If the change touches the design (the public surface, a boundary rule, the systems around the code, the toolchain), write an enhancement proposal in `blueprints/proposals/` from `0000-template.md` and open it as a pull request. It may merge as `proposed`; the owner accepts it by merging the change of its status to `accepted`.
+2. If the change is a substantial one to the architecture or the public API (`blueprints/README.md`, Which record a change takes), write an enhancement proposal in `blueprints/proposals/` from `0000-template.md` and open it as a pull request. It may merge as `proposed`; the owner accepts it by merging the change of its status to `accepted`.
 3. Track the implementation in the proposal's tracking issue. Only if several agents carry it out in parallel, write a plan in `blueprints/plans/` from `0000-template.md` that names the proposal it implements. Add each record to the index in `blueprints/README.md`.
 4. Land. Validate. Update CHANGELOG.md.
 

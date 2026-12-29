@@ -167,9 +167,10 @@ claims (the mudge posture): "it should be safe" is not evidence.
 ## Gate 7: docs lockstep and conventions
 
 - Public surface changes move CHANGELOG `[Unreleased]` and the relevant
-  docsite page in the same PR. A substantial change matra's users
-  notice needs an enhancement proposal, a minor one an accepted API change proposal (an
-  issue labelled `acp`); `blueprints/README.md` has the grain.
+  docsite page in the same PR. A substantial change to
+  the architecture or the public API needs an enhancement proposal, a minor
+  API change an accepted API change proposal (an issue labelled `acp`), and
+  anything else neither; `blueprints/README.md` has the grain.
 - A PR that sets a proposal's status to `accepted` is for the owner to merge.
   Say so in the verdict; it never merges on standing authority. A PR that
   adds or edits a `proposed` proposal merges like any other.

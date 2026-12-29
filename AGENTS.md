@@ -45,12 +45,12 @@ when reviewing: [`site/content/reference/boundary-rules.md`](site/content/refere
 ## Proposing a change
 
 Which record a change takes is in [`blueprints/README.md`](blueprints/README.md).
-A substantial change matra's users notice (the public surface in Rust, Python,
-the command line or the JSON schema; semantics or behaviour; removing a
-substantial feature; an architecture boundary) is an enhancement proposal
-(`EPR-NNNN`), proposed as a pull request. A minor addition or removal is an
-API change proposal, an issue labelled `acp`. Tooling, docs, CI, refactors, measured performance work and
-bug fixes are plain pull requests.
+A substantial change to the architecture or the public API (Rust, Python, the
+command line or the JSON schema), a licence, a published model or a new place
+the project publishes to is an enhancement proposal (`EPR-NNNN`): one page,
+proposed as a pull request. A minor addition or removal is an API change
+proposal, an issue labelled `acp`. Bug fixes, refactors, internal design,
+performance work, tooling, docs and process are plain pull requests.
 
 Proposals and enhancement plans (`EPL-NNNN`, only for work several agents
 carry out in parallel) are numbered from 0001, from the 2026-10-04 baseline.
