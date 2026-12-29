@@ -358,6 +358,7 @@ discussions into categories (configured in the GitHub UI):
 - **Announcements**: release notes, project status.
 - **General**: anything the others do not fit.
 - **Ideas**: half-formed thoughts, "what if" questions, and designs you want feedback on before writing a proposal.
+- **Polls**: a quick vote on a question.
 - **Q&A**: usage questions.
 - **Show and tell**: things you built with matra.
 
