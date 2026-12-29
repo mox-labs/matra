@@ -4,8 +4,8 @@ description: >-
   PyO3 dual-publish discipline for matra, and the one list of what the Python module exposes:
   unsendable and frozen, Bound<'py, T>, the four pythonize blind spots, the maturin dual-manifest
   contract, the pin rule, and From<domain::Error> for PyErr routing. Use when touching the Python
-  bindings, python/matra/ or pyproject.toml, or planning the WASM/TS crust. Not for: Rust-only
-  surface that never crosses into Python.
+  bindings, python/matra/ or pyproject.toml, src/wasm/ or typescript/. Not for: Rust-only
+  surface that never crosses.
 ---
 
 # ffi-surface
@@ -18,7 +18,7 @@ The Rust↔Python FFI surface for matra. This skill codifies the disciplines tha
 - Bumping pyo3, pythonize, or maturin.
 - Changing module-name, python-source, or any maturin config.
 - Adding a new error variant to `domain::Error` (requires a Python class in the routing).
-- Planning the WASM/TS crust.
+- Changing the WebAssembly binding or the TypeScript over it.
 
 ## The PyO3 surface — what exists today
 
@@ -151,20 +151,20 @@ When pyo3 releases 0.30, bump both pyo3 and pythonize together. The migration ar
 - **References.** Only owned values or `Bound<'py, T>` cross. No raw `&` to internal data.
 - **Generics.** PyO3 cannot expose generic methods; monomorphize or use `Box<dyn Trait>`.
 
-## Future direction — WASM/TS crust
+## The WebAssembly surface
 
-When a TypeScript consumer commits, the WASM crust lands. The plan:
+`src/wasm/mod.rs`, behind the `wasm` feature, is what `typescript/src/` calls: `summarize`, `keyphrases`, `methods` and `discard`. There is no parser behind it yet (EPR-0007, milestone 5). How it differs from the Python binding:
 
-- `[features] wasm = ["wasm-bindgen", "serde-wasm-bindgen"]`.
-- A new module `src/wasm.rs` with `#[wasm_bindgen]` types wrapping the domain types.
-- A second `crate-type = "cdylib"` configuration (or a separate crate `matra-wasm` in a workspace if Pattern 6 fires for the WASM side too).
-- Same methods-don't-cross rule; same `serde-wasm-bindgen` blind spots (analogous to pythonize but with their own quirks).
+- **Values cross as JSON text**, both ways, through `serde_json`, the serializer of the command line's `--json`. Not `serde-wasm-bindgen`, which hands JavaScript a `Map` for a Rust map.
+- **An error is thrown as the text of its JSON**, and the wrapper (`typescript/src/core.ts`) builds the `MatraError`. There is no routing per variant, so a new variant needs nothing here.
+- **A panic aborts**: no unwinding on this target. A hook records the message and location, the wrapper calls `discard`, and wasm-bindgen starts a fresh instance on the next call. The caller gets a `MatraPanicError`.
+- **`method` names come from the core's lists**: `scripts/build-wasm.sh` writes the TypeScript unions from `methods()`.
+- **`wasm-bindgen` is pinned exactly**, and the build script holds `Cargo.lock` and the command to the pin.
 
-No work until the trigger fires.
-
+`just typescript` builds it and runs `typescript/test/` in Node.js and three browser engines.
 
 ## What this skill won't tell you
 
 - General Rust design — that's `rust-craft`.
 - Test strategy for FFI code — that's `testing` (CI builds the wheel and imports it).
-- Future WASM-specific decisions — they come up when a TypeScript consumer commits.
+- What the TypeScript package becomes: that is EPR-0007.
