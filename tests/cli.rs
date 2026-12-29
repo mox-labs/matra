@@ -28,9 +28,7 @@ use std::io::Write;
 use std::path::Path;
 
 use assert_cmd::Command;
-use matra::domain::{Error, Format, Identity, Token};
-use matra::nlp::NlpProvider;
-use matra::{Engine, Input, KeyphraseMethod, SummaryMethod};
+use matra::{Engine, KeyphraseMethod, SummaryMethod};
 use predicates::prelude::*;
 use tempfile::NamedTempFile;
 
@@ -239,54 +237,56 @@ fn help_lists_every_method() {
     assert_eq!(offered("keyphrases", "--method"), keyphrase);
 }
 
-/// `--help` offers the formats an engine reads and no other, so a format
-/// that gains a reader fails here until it is offered.
+/// `--format` offers the formats this build reads.
 #[test]
-fn help_lists_the_formats_an_engine_reads() {
-    struct NoParser;
-    impl NlpProvider for NoParser {
-        fn parse(&self, _: &str) -> matra::domain::Result<Vec<Vec<Token>>> {
-            Ok(Vec::new())
-        }
-        fn identity(&self) -> Identity {
-            Identity::new("none", None, None, None)
-        }
-    }
-    let engine = Engine::with_parser(NoParser);
-    let read: Vec<String> = [
-        Format::Markdown,
-        Format::PlainText,
-        Format::Blocks,
-        Format::Pdf,
-        Format::Docx,
-    ]
-    .into_iter()
-    .filter(|format| {
-        !matches!(
-            engine.analyze(Input::text("", format.clone())),
-            Err(Error::UnsupportedFormat { .. })
-        )
-    })
-    .map(|format| format.name().to_string())
-    .collect();
+fn help_lists_the_formats_this_build_reads() {
+    let read: Vec<&str> = Engine::shipped_formats().map(|f| f.name()).collect();
     for command in ["analyze", "summarize", "keyphrases", "clusters"] {
         assert_eq!(offered(command, "--format"), read, "{command}");
     }
 }
 
-/// `--format` takes any name, and the engine answers for one no reader
-/// reads, so the refusal is the library's and not a usage error.
+/// `--format` takes any name, and one with no reader is refused with the
+/// library's own error before the model is loaded or downloaded: here the
+/// model directory lies under a regular file, so provisioning would fail
+/// as `io`.
 #[test]
-#[ignore = "requires the UDPipe model"]
-fn a_format_no_reader_reads_is_unsupported() {
+fn a_format_with_no_reader_is_refused_before_the_model() {
     let f = fixture(PROSE, ".txt");
-    for format in ["pdf", "html", "plain-text"] {
-        let (code, out, _) = run(&["analyze", path_of(&f), "--format", format, "--json"]);
-        assert_eq!(code, 2, "{format}");
-        let error = &failure_envelope(&out)["error"];
-        assert_eq!(error["kind"], "unsupported_format");
-        assert_eq!(error["details"], serde_json::json!({ "format": format }));
+    let models = f.path().join("models");
+    let models = models.to_str().expect("utf8 path");
+    for command in DOCUMENT_COMMANDS {
+        for format in ["pdf", "html", "plain-text"] {
+            let (code, out, err) = run(&[
+                command,
+                path_of(&f),
+                "--format",
+                format,
+                "--model-dir",
+                models,
+                "--json",
+            ]);
+            assert_eq!(code, 2, "{command} {format}");
+            let error = &failure_envelope(&out)["error"];
+            assert_eq!(error["kind"], "unsupported_format", "{command} {format}");
+            assert_eq!(error["details"], serde_json::json!({ "format": format }));
+            assert!(!err.contains("downloading"), "{err}");
+        }
     }
+    let (_, out, _) = run(&[
+        "analyze",
+        path_of(&f),
+        "--format",
+        "markdown",
+        "--model-dir",
+        models,
+        "--json",
+    ]);
+    assert_eq!(
+        failure_envelope(&out)["error"]["kind"],
+        "io",
+        "a format with a reader does reach the model"
+    );
 }
 
 // ---------------------------------------------------------------------------
