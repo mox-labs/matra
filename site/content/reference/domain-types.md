@@ -129,8 +129,8 @@ One parsed token carrying the full CoNLL-U annotation set plus one derived flag.
 Provider-specific notes for the UDPipe adapter, the one adapter that ships:
 
 - `is_punct` is set when the UPOS tag is `PUNCT`.
-- `deps` is always the string `_`, the CoNLL-U empty marker. The underlying `udpipe-rs` binding does not surface column 9.
-- `xpos` and `misc` carry whatever the model emits, and can be `_` or empty. `features` is converted from the column: `Mood=Ind|Tense=Pres` becomes two entries, a multi-valued feature (`Case=Nom,Acc`) keeps its value unsplit, and `_` becomes an empty map.
+- `deps` is always empty. The underlying `udpipe-rs` binding does not surface column 9. A column with nothing in it is empty, not the CoNLL-U placeholder `_`, so code that writes a CoNLL-U file writes the `_` itself.
+- `xpos` and `misc` carry whatever the model emits, and can be empty. `features` is converted from the column: `Mood=Ind|Tense=Pres` becomes two entries, a multi-valued feature (`Case=Nom,Acc`) keeps its value unsplit, and `_` becomes an empty map.
 
 A token id or head that does not fit in `usize` is rejected at the adapter with `Error::ParseFailed` rather than being silently coerced.
 
@@ -375,7 +375,7 @@ The analysed text of block input is the blocks' texts joined by a blank line (`"
 | `byte_start` | `usize` | The first byte |
 | `byte_end` | `usize` | One past the last byte |
 
-A stretch of the analysed text in UTF-8 bytes, so `&text[span.byte_start..span.byte_end]` is the stretch. Bytes rather than characters: a caller in a language that indexes strings by character converts. The unit is in the field names because a byte span used to slice a character-indexed string, a Python `str`, is right on ASCII and wrong, with no error, after the first character outside it. `Span::new(byte_start, byte_end)` is the constructor. `Span::of_form(text, from, form) -> Option<Span>` is where a token's form lies in `text`, from the first character at or after byte `from` that is not whitespace, a run of whitespace in the form matching any run in the text; `None` when it is not there. The engine checks a parser's spans by the same rule.
+A stretch of the analysed text in UTF-8 bytes, so `&text[span.byte_start..span.byte_end]` is the stretch. Bytes rather than characters: a caller in a language that indexes strings by character converts. The unit is in the field names because a byte span used to slice a character-indexed string, a Python `str`, is right on ASCII and wrong, with no error, after the first character outside it. `Span::new(byte_start, byte_end)` is the constructor. `Span::of_form(text, from, form) -> Option<Span>` is where a token's form lies in `text`, from the first character at or after byte `from` that is not whitespace, a run of whitespace in the form matching any non-empty run in the text; `None` when it is not there. The engine checks a parser's spans by the same rule.
 
 ## Skipped
 

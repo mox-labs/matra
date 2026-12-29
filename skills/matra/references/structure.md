@@ -90,7 +90,7 @@ Reporting verbs and root adverbials are open word classes, so no lexicon ships: 
 
 The parser is UDPipe with the English Web Treebank model, Universal Dependencies 2.5. It performs no named entity recognition, no coreference resolution, and no semantic role labeling. Tags and relations are statistical predictions, not ground truth, and the error rate on text unlike the training corpus is higher than on text like it. Everything downstream inherits those errors.
 
-Two shipped-adapter details that matter when reporting results: `deps` (CoNLL-U column 9) is always `_`, because the binding does not surface enhanced dependencies, and `Sentence.text` is rebuilt from token surface forms rather than sliced out of your input; its `span` is the slice.
+Two shipped-adapter details that matter when reporting results: `deps` (CoNLL-U column 9) is always empty, because the binding does not surface enhanced dependencies, and `Sentence.text` is rebuilt from token surface forms rather than sliced out of your input; its `span` is the slice.
 
 ## Which text gets parsed
 

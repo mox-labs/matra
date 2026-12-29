@@ -49,18 +49,18 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/roadmap.md",
-            "34244:564cb743fcaaa0f0",
+            "34592:b8689dfa67847c78",
             "the 0.5800 and 0.6121 unrelated scores, in the same two files",
         ),
         (
             "site/content/reference/errors.md",
-            "41602:e04d2eef54f7379d",
+            "41612:febb9a64d208dfd0",
             "the RAKE and YAKE figures in site/content/guides/cli.md: 594 phrases, \
              the one first at 12.125, 1.458 (309th), 231 at the floor, and YAKE's 2385.206",
         ),
         (
             "site/content/reference/domain-types.md",
-            "49088:77ce6bcf7e46c24b",
+            "49185:3010dcd1c6ccfdc5",
             "the 141-word saturation floor and the 54-word window in \
              site/content/guides/semantic-clusters.md and skills/matra/references/semantic.md",
         ),
@@ -72,7 +72,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/reference/methodology.md",
-            "25443:ecb89be4cf90ecec",
+            "25445:de6c44d3161a4f78",
             "the RAKE length example in site/content/guides/cli.md: `lexical density` \
              at 5.667 over `model file name` at 5.200",
         ),
