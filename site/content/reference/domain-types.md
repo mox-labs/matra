@@ -304,7 +304,7 @@ Before the document is measured every count is 0 and every ratio `None`; `None` 
 
 ## Summary
 
-What `summarize` and `summarize_with` return. The selector is `matra::SummaryMethod`, at the crate root (`TfIdf`, the default, and `TextRank`, `#[non_exhaustive]`).
+What `summarize` and `summarize_with` return. The selector is `matra::SummaryMethod`, at the crate root (`TfIdf`, the default, and `TextRank`, `#[non_exhaustive]`). `SummaryMethod::ALL` lists the methods, `name()` is the string `provenance.method` records, and `SummaryMethod::named("textrank")` reads one back, `None` for a name no method has. `KeyphraseMethod` has the same three.
 
 | Field | Type | Contents |
 |---|---|---|
@@ -360,7 +360,7 @@ Which reader a document needs.
 
 `Format::from_path(path: impl AsRef<Path>) -> Format` is the extension column, and it is the only copy of it. Reading a file with `Input::file` applies it, and the command line reads it for the name given to `--stdin-filename` when `--format` names none, so a name means the same thing on both routes. When the bytes are read, a PDF or DOCX signature outranks both the extension and a format the caller names.
 
-`Pdf`, `Docx` and an `Other` have no reader that ships, so analyzing such a document returns `Error::UnsupportedFormat` with that format, unless the engine was given a reader for it with `Engine::with_reader`. `Other` names a format matra has no variant for, the one a caller's own reader reads: `Format::named("html")`. `Format::named` gives the variant matra has for a name it knows, so `Format::named("markdown")` is `Markdown`, and a name read back from JSON does the same, an unknown one reading as `Other` rather than failing. `Input::text` and `Input::file_as` take the format as an argument; `Input::bytes` takes one optionally; `Input::file` detects one. `Format` derives `PartialEq` and `Eq`, which is what the reader table keys on.
+`Pdf`, `Docx` and an `Other` have no reader that ships, so analyzing such a document returns `Error::UnsupportedFormat` with that format, unless the engine was given a reader for it with `Engine::with_reader`. `Other` names a format matra has no variant for, the one a caller's own reader reads: `Format::named("html")`. `Format::named` gives the variant matra has for a name it knows, so `Format::named("markdown")` is `Markdown`, `name()` is its inverse, and a name read back from JSON does the same, an unknown one reading as `Other` rather than failing. `Input::text` and `Input::file_as` take the format as an argument; `Input::bytes` takes one optionally; `Input::file` detects one. `Format` derives `PartialEq` and `Eq`, which is what the reader table keys on.
 
 ## Block
 

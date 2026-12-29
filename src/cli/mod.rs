@@ -31,15 +31,17 @@ mod render;
 mod schema;
 mod skill;
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::io::{self, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 
+use clap::builder::{PossibleValue, PossibleValuesParser, StringValueParser, TypedValueParser};
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
 
 use crate::config::Config;
 use crate::domain::limits::MAX_INPUT_BYTES;
 use crate::domain::{self, Document, Format};
+use crate::{KeyphraseMethod, SummaryMethod};
 
 /// The envelope's version integer. It increments on any change to the
 /// envelope's own shape or to the meaning of a field inside `result`.
@@ -291,8 +293,8 @@ enum Command {
         #[arg(long, short)]
         sections: bool,
         /// Read the input as this format instead of detecting it.
-        #[arg(long, value_enum, value_name = "FORMAT")]
-        format: Option<FormatName>,
+        #[arg(long, value_parser = FormatParser, value_name = "FORMAT")]
+        format: Option<Format>,
         /// How much of the parse `--json` emits: `document` (provenance,
         /// metrics, skipped), `paragraph` (and the sections with their
         /// paragraphs), `sentence` (and the sentences), or `token` (and
@@ -308,11 +310,11 @@ enum Command {
         #[arg(short)]
         n: Option<usize>,
         /// Ranking method. Defaults to `summary.method`.
-        #[arg(long, value_enum)]
+        #[arg(long, value_parser = summary_method())]
         method: Option<SummaryMethod>,
         /// Read the input as this format instead of detecting it.
-        #[arg(long, value_enum, value_name = "FORMAT")]
-        format: Option<FormatName>,
+        #[arg(long, value_parser = FormatParser, value_name = "FORMAT")]
+        format: Option<Format>,
     },
     /// Extract keyphrases.
     Keyphrases {
@@ -322,11 +324,11 @@ enum Command {
         #[arg(short)]
         n: Option<usize>,
         /// Ranking method. Defaults to `keyphrases.method`.
-        #[arg(long, value_enum)]
+        #[arg(long, value_parser = keyphrase_method())]
         method: Option<KeyphraseMethod>,
         /// Read the input as this format instead of detecting it.
-        #[arg(long, value_enum, value_name = "FORMAT")]
-        format: Option<FormatName>,
+        #[arg(long, value_parser = FormatParser, value_name = "FORMAT")]
+        format: Option<Format>,
     },
     /// Group a document's sentences by the similarity of their
     /// embeddings. Needs a build with the `model2vec` feature.
@@ -338,8 +340,8 @@ enum Command {
         #[arg(long, value_name = "SIMILARITY")]
         threshold: Option<f64>,
         /// Read the input as this format instead of detecting it.
-        #[arg(long, value_enum, value_name = "FORMAT")]
-        format: Option<FormatName>,
+        #[arg(long, value_parser = FormatParser, value_name = "FORMAT")]
+        format: Option<Format>,
     },
     /// Inspect and create the configuration file.
     Config {
@@ -366,32 +368,47 @@ enum ConfigAction {
     },
 }
 
-/// `--method` for `summarize`: the command line's spelling of
-/// [`crate::SummaryMethod`], which [`summary_method_of`] translates.
-#[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
-enum SummaryMethod {
-    Tfidf,
-    Textrank,
+/// `--method` for `summarize`, read by the names the library gives.
+fn summary_method() -> impl TypedValueParser<Value = SummaryMethod> {
+    PossibleValuesParser::new(SummaryMethod::names())
+        .try_map(|name| SummaryMethod::named(&name).ok_or("unknown method"))
 }
 
-/// `--method` for `keyphrases`: the command line's spelling of
-/// [`crate::KeyphraseMethod`], which [`keyphrase_method_of`] translates.
-#[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
-enum KeyphraseMethod {
-    Rake,
-    Yake,
+/// `--method` for `keyphrases`, read by the names the library gives.
+fn keyphrase_method() -> impl TypedValueParser<Value = KeyphraseMethod> {
+    PossibleValuesParser::new(KeyphraseMethod::names())
+        .try_map(|name| KeyphraseMethod::named(&name).ok_or("unknown method"))
 }
 
-/// `--format`: the formats a caller can name, spelled as the JSON and
-/// Python spell them, which [`format_of`] translates. PDF and DOCX are
-/// recognised from their bytes and read by no build, so naming one would
-/// only ever fail.
-#[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
-enum FormatName {
-    Markdown,
-    #[value(name = "plain_text")]
-    PlainText,
-    Blocks,
+/// The formats `--help` and shell completion offer: those this build
+/// reads. PDF and DOCX are recognised and read by no build, so offering
+/// one would only ever fail.
+static READ_FORMATS: &[Format] = &[Format::Markdown, Format::PlainText, Format::Blocks];
+
+/// `--format`, read through [`Format::named`]. It lists [`READ_FORMATS`]
+/// and takes any name, because which formats have a reader is the
+/// engine's to answer: a name none reads is its `unsupported_format`.
+#[derive(Clone)]
+struct FormatParser;
+
+impl TypedValueParser for FormatParser {
+    type Value = Format;
+
+    fn parse_ref(
+        &self,
+        cmd: &clap::Command,
+        arg: Option<&clap::Arg>,
+        value: &OsStr,
+    ) -> Result<Format, clap::Error> {
+        let name = StringValueParser::new().parse_ref(cmd, arg, value)?;
+        Ok(Format::named(name))
+    }
+
+    fn possible_values(&self) -> Option<Box<dyn Iterator<Item = PossibleValue> + '_>> {
+        Some(Box::new(
+            READ_FORMATS.iter().map(|f| PossibleValue::new(f.name())),
+        ))
+    }
 }
 
 /// `--depth`: how far into the parse `analyze --json` goes. Every token
@@ -652,7 +669,7 @@ fn execute(cli: &Cli, out: &mut dyn Write, err: &mut dyn Write) -> Fallible<Outc
         } => analyze(
             cli,
             path,
-            *format,
+            format.clone(),
             *sections,
             depth.unwrap_or(Depth::Token),
             out,
@@ -664,15 +681,12 @@ fn execute(cli: &Cli, out: &mut dyn Write, err: &mut dyn Write) -> Fallible<Outc
             method,
             format,
         } => {
-            let (label, doc, cfg) = one_document(cli, "summarize", path, *format, err)?;
+            let (label, doc, cfg) = one_document(cli, "summarize", path, format.clone(), err)?;
             // The configuration applies here, at the application tier:
             // the library's own default is `summarize(doc, n)`, and the
             // command line always names the method it was told to use.
             let n = n.unwrap_or_else(|| cfg.summary_n());
-            let method = match method {
-                Some(m) => summary_method_of(*m),
-                None => summary_method(cfg.summary_method())?,
-            };
+            let method = method.unwrap_or_else(|| cfg.summary_method());
             let summary = crate::summarize_with(&doc, n, method)?;
             if cli.json {
                 write_envelope(out, "summarize", Some(&label), &summary)?;
@@ -690,12 +704,9 @@ fn execute(cli: &Cli, out: &mut dyn Write, err: &mut dyn Write) -> Fallible<Outc
             method,
             format,
         } => {
-            let (label, doc, cfg) = one_document(cli, "keyphrases", path, *format, err)?;
+            let (label, doc, cfg) = one_document(cli, "keyphrases", path, format.clone(), err)?;
             let n = n.unwrap_or_else(|| cfg.keyphrases_n());
-            let method = match method {
-                Some(m) => keyphrase_method_of(*m),
-                None => keyphrase_method(cfg.keyphrases_method())?,
-            };
+            let method = method.unwrap_or_else(|| cfg.keyphrases_method());
             let found = crate::keyphrases_with(&doc, n, method)?;
             if cli.json {
                 write_envelope(out, "keyphrases", Some(&label), &found)?;
@@ -711,7 +722,7 @@ fn execute(cli: &Cli, out: &mut dyn Write, err: &mut dyn Write) -> Fallible<Outc
             path,
             threshold,
             format,
-        } => clusters(cli, path, *threshold, *format, out, err),
+        } => clusters(cli, path, *threshold, format.clone(), out, err),
     }
 }
 
@@ -724,7 +735,7 @@ fn clusters(
     cli: &Cli,
     path: &Path,
     threshold: Option<f64>,
-    format: Option<FormatName>,
+    format: Option<Format>,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Fallible<Outcome> {
@@ -769,7 +780,7 @@ fn clusters(
     _cli: &Cli,
     _path: &Path,
     _threshold: Option<f64>,
-    _format: Option<FormatName>,
+    _format: Option<Format>,
     _out: &mut dyn Write,
     _err: &mut dyn Write,
 ) -> Fallible<Outcome> {
@@ -785,7 +796,7 @@ fn clusters(
 fn analyze(
     cli: &Cli,
     path: &Path,
-    format: Option<FormatName>,
+    format: Option<Format>,
     sections: bool,
     depth: Depth,
     out: &mut dyn Write,
@@ -882,7 +893,7 @@ fn one_document(
     cli: &Cli,
     command: &str,
     path: &Path,
-    format: Option<FormatName>,
+    format: Option<Format>,
     err: &mut dyn Write,
 ) -> Fallible<(String, Document, Config)> {
     let target = Target::of(path)?;
@@ -908,10 +919,9 @@ fn analyzed(
     cli: &Cli,
     target: Target,
     path: &Path,
-    format: Option<FormatName>,
+    format: Option<Format>,
     err: &mut dyn Write,
 ) -> Fallible<(String, Document, Config)> {
-    let format = format.map(format_of);
     let (input, file) = match target {
         Target::File(file) => {
             let input = match &format {
@@ -1034,56 +1044,6 @@ fn resolve_config(cli: &Cli) -> domain::Result<Config> {
         Some(dir) => cfg.with_model_dir(dir),
         None => cfg,
     })
-}
-
-/// The library's format for `--format`.
-fn format_of(name: FormatName) -> Format {
-    match name {
-        FormatName::Markdown => Format::Markdown,
-        FormatName::PlainText => Format::PlainText,
-        FormatName::Blocks => Format::Blocks,
-    }
-}
-
-/// The library's method for `--method`.
-fn summary_method_of(method: SummaryMethod) -> crate::SummaryMethod {
-    match method {
-        SummaryMethod::Tfidf => crate::SummaryMethod::TfIdf,
-        SummaryMethod::Textrank => crate::SummaryMethod::TextRank,
-    }
-}
-
-/// The library's method for `--method`.
-fn keyphrase_method_of(method: KeyphraseMethod) -> crate::KeyphraseMethod {
-    match method {
-        KeyphraseMethod::Rake => crate::KeyphraseMethod::Rake,
-        KeyphraseMethod::Yake => crate::KeyphraseMethod::Yake,
-    }
-}
-
-/// The library's method for the configured `summary.method`. The names
-/// are the flag's, which `Config::resolve` already checked.
-fn summary_method(name: &str) -> Fallible<crate::SummaryMethod> {
-    match name {
-        "tfidf" => Ok(crate::SummaryMethod::TfIdf),
-        "textrank" => Ok(crate::SummaryMethod::TextRank),
-        other => Err(Failure::refused(
-            "method_unavailable",
-            format!("summary.method is `{other}`, which this build cannot run"),
-        )),
-    }
-}
-
-/// The library's method for the configured `keyphrases.method`.
-fn keyphrase_method(name: &str) -> Fallible<crate::KeyphraseMethod> {
-    match name {
-        "rake" => Ok(crate::KeyphraseMethod::Rake),
-        "yake" => Ok(crate::KeyphraseMethod::Yake),
-        other => Err(Failure::refused(
-            "method_unavailable",
-            format!("keyphrases.method is `{other}`, which this build cannot run"),
-        )),
-    }
 }
 
 // ---------------------------------------------------------------------------

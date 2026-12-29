@@ -133,19 +133,11 @@ fn default_n(command: &str) -> usize {
 }
 
 fn summary_method(name: &str) -> matra::SummaryMethod {
-    match name {
-        "tfidf" => matra::SummaryMethod::TfIdf,
-        "textrank" => matra::SummaryMethod::TextRank,
-        other => panic!("the fixture names a summary method matra lacks: {other}"),
-    }
+    matra::SummaryMethod::named(name).unwrap_or_else(|| panic!("no method is named {name}"))
 }
 
 fn keyphrase_method(name: &str) -> matra::KeyphraseMethod {
-    match name {
-        "rake" => matra::KeyphraseMethod::Rake,
-        "yake" => matra::KeyphraseMethod::Yake,
-        other => panic!("the fixture names a keyphrase method matra lacks: {other}"),
-    }
+    matra::KeyphraseMethod::named(name).unwrap_or_else(|| panic!("no method is named {name}"))
 }
 
 /// The Rust surface: one file through the engine and the outcome

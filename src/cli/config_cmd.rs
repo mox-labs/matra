@@ -111,9 +111,9 @@ fn value_of(cfg: &Config, key: &str) -> Fallible<Value> {
         "model_dir" => json!(cfg.model_dir().display().to_string()),
         "models.embedding" => json!(cfg.embedding_model()),
         "summary.n" => json!(cfg.summary_n()),
-        "summary.method" => json!(cfg.summary_method()),
+        "summary.method" => json!(cfg.summary_method().name()),
         "keyphrases.n" => json!(cfg.keyphrases_n()),
-        "keyphrases.method" => json!(cfg.keyphrases_method()),
+        "keyphrases.method" => json!(cfg.keyphrases_method().name()),
         "clusters.threshold" => json!(cfg.clusters_threshold()),
         other => {
             return Err(Failure::refused(

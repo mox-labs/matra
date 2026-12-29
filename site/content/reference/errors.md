@@ -124,7 +124,6 @@ One kind covers every such check, because they share that remedy, and `reason` s
 | `config_not_utf8` | The config file is not valid UTF-8 | `Config::resolve`, `Config::from_file` |
 | `config_default_missing` | The built-in defaults lack a key: a defect in this build, to report | `Config::resolve`, `Config::from_file` |
 | `no_data_directory` | None of `MATRA_DATA_DIR`, `XDG_DATA_HOME` or `HOME` is set | `Config::resolve`, `Engine::new` |
-| `format_unknown` | A `format` name matra does not know | Python's `Engine.analyze` |
 | `method_unknown` | A `method` name matra does not know | Python's `summarize` and `keyphrases` |
 | `embedder_identity_failed` | The embedder has no `identity()`, or it raised | Python's `clusters` |
 | `embedder_identity_shape` | `identity()` returned something other than an `Identity` dict | Python's `clusters` |
@@ -137,7 +136,6 @@ One kind covers every such check, because they share that remedy, and `reason` s
 | `schema_unknown` | `--schema` names no schema | the command line |
 | `format_with_directory` | `--format` given with a directory | `matra analyze` |
 | `directory_for_one_document` | A directory given to a command that reads one document | `matra summarize`, `keyphrases`, `clusters` |
-| `method_unavailable` | The configured method is one this build cannot run | `matra summarize`, `keyphrases` |
 | `embedder_unavailable` | The build has no embedder (no `model2vec` feature) | `matra clusters` |
 | `config_file_exists` | The config file exists and `--force` was not given | `matra config init` |
 | `no_config_file_location` | None of `MATRA_CONFIG_FILE`, `XDG_CONFIG_HOME` or `HOME` is set | `matra config init` |
@@ -150,7 +148,7 @@ A config file that is simply absent is not an error for `Config::resolve`, and t
 
 Returned by `Engine::analyze` in two cases:
 
-- The engine has no reader for the input's format: `Pdf` or `Docx`, whether named by the caller, read off the extension, or recognised from the bytes (`%PDF`, or a zip archive holding `[Content_Types].xml`, which outranks the extension), or a `Format::Other` the caller named and registered no reader for. `format` is that format, and `feature` names the Cargo feature that would read it; no feature of this version reads any of them, so `feature` is `None`. A reader registered with `Engine::with_reader` reads any of them. `Markdown`, `PlainText` and `Blocks` always have a reader.
+- The engine has no reader for the input's format: `Pdf` or `Docx`, whether named by the caller, read off the extension, or recognised from the bytes (`%PDF`, or a zip archive holding `[Content_Types].xml`, which outranks the extension), or a `Format::Other` the caller named and registered no reader for. The command line's `--format` and Python's `format=` take any name and answer the same way, so a misspelled `markdwon` is this error too. `format` is that format, and `feature` names the Cargo feature that would read it; no feature of this version reads any of them, so `feature` is `None`. A reader registered with `Engine::with_reader` reads any of them. `Markdown`, `PlainText` and `Blocks` always have a reader.
 - The bytes are not UTF-8 text and carry no signature matra recognises. `format` and `feature` are both `None`. This used to be `Io` with kind `InvalidData`; nothing went wrong reading the bytes, so it is now a kind with a remedy.
 
 A UTF-8 file with an extension matra does not know is not this error: it reads as plain text.

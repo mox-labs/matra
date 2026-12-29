@@ -27,6 +27,39 @@ use crate::domain::{
 
 pub(crate) use semantic::cluster;
 
+/// The names of a method selector: `ALL`, `name` and `named`, from one
+/// list. `name` matches with no wildcard, so a variant added to the enum
+/// does not compile until it has a name here, and the same entry puts it
+/// in `ALL`.
+macro_rules! method_names {
+    ($selector:ident { $($variant:ident => $name:literal),+ $(,)? }) => {
+        impl $selector {
+            /// Every method this version has.
+            pub const ALL: &'static [Self] = &[$(Self::$variant),+];
+
+            /// The method's name: what `provenance.method` records, and
+            /// what the command line's `--method`, the configuration file
+            /// and Python's `method=` take.
+            pub fn name(self) -> &'static str {
+                match self {
+                    $(Self::$variant => $name),+
+                }
+            }
+
+            /// The method `name` names, or `None` when no method has it.
+            /// The inverse of [`Self::name`].
+            pub fn named(name: &str) -> Option<Self> {
+                Self::ALL.iter().copied().find(|m| m.name() == name)
+            }
+
+            /// Every method's name, in the order of [`Self::ALL`].
+            pub(crate) fn names() -> Vec<&'static str> {
+                Self::ALL.iter().map(|m| m.name()).collect()
+            }
+        }
+    };
+}
+
 /// How [`summarize_with`] ranks a document's sentences.
 ///
 /// The selector is sent, never received: a result names the method that
@@ -44,16 +77,10 @@ pub enum SummaryMethod {
     TextRank,
 }
 
-impl SummaryMethod {
-    /// The method's name, as `provenance.method` records it and as the
-    /// command line's `--method` and the configuration file spell it.
-    pub(crate) fn name(self) -> &'static str {
-        match self {
-            SummaryMethod::TfIdf => "tfidf",
-            SummaryMethod::TextRank => "textrank",
-        }
-    }
-}
+method_names!(SummaryMethod {
+    TfIdf => "tfidf",
+    TextRank => "textrank",
+});
 
 /// How [`keyphrases_with`] ranks a document's phrases.
 ///
@@ -73,16 +100,10 @@ pub enum KeyphraseMethod {
     Yake,
 }
 
-impl KeyphraseMethod {
-    /// The method's name, as `provenance.method` records it and as the
-    /// command line's `--method` and the configuration file spell it.
-    pub(crate) fn name(self) -> &'static str {
-        match self {
-            KeyphraseMethod::Rake => "rake",
-            KeyphraseMethod::Yake => "yake",
-        }
-    }
-}
+method_names!(KeyphraseMethod {
+    Rake => "rake",
+    Yake => "yake",
+});
 
 /// The method [`summarize`] runs: TF-IDF, the default
 /// `config/default.toml` ships as `summary.method`. Written here as
@@ -250,4 +271,25 @@ fn rank_phrases(mut candidates: Vec<Keyphrase>, n: usize) -> Vec<Keyphrase> {
     });
     candidates.truncate(n);
     candidates
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The names are what `provenance.method` holds, so they are pinned:
+    /// changing one is a breaking change.
+    #[test]
+    fn a_methods_name_names_it_back() {
+        assert_eq!(SummaryMethod::names(), ["tfidf", "textrank"]);
+        assert_eq!(KeyphraseMethod::names(), ["rake", "yake"]);
+        for &method in SummaryMethod::ALL {
+            assert_eq!(SummaryMethod::named(method.name()), Some(method));
+        }
+        for &method in KeyphraseMethod::ALL {
+            assert_eq!(KeyphraseMethod::named(method.name()), Some(method));
+        }
+        assert_eq!(SummaryMethod::named("rake"), None);
+        assert_eq!(KeyphraseMethod::named("RAKE"), None);
+    }
 }
