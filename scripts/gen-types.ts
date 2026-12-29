@@ -18,7 +18,8 @@
  *     for a validator. In `$defs`, with the root as that member (`#`), it is a
  *     type extending the root, and the keys it requires belong to it alone.
  *
- * A construct it does not know fails, so none is dropped in silence.
+ * `verify` holds every schema to these shapes before anything is written, so a
+ * construct the generator does not read fails instead of being dropped.
  *
  * Usage: bun scripts/gen-types.ts [--check]
  */
@@ -74,6 +75,63 @@ const PYTHON_BY_HAND = [
 
 // --- reading the schemas ----------------------------------------------------
 
+/** Keys that constrain a value and have no type of their own. */
+const VALIDATION = ['minimum', 'maximum', 'minItems', 'pattern'];
+const ROOT_ONLY = ['$schema', '$id', 'title', '$defs'];
+
+/** A schema's keys as one string, without those `ignored`. */
+const keysOf = (schema: Schema | undefined, ignored: string[] = []) =>
+	Object.keys(schema ?? {})
+		.filter((key) => !ignored.includes(key))
+		.sort()
+		.join(' ');
+
+/** Fail unless `schema` has a shape the generator reads, and no other key. */
+function verify(schema: Schema, at: string, place: 'root' | 'definition' | 'field' | 'nested') {
+	const { type, properties = {}, required = [], additionalProperties: values, allOf = [] } = schema;
+	const [first, second] = allOf;
+	const [listed, open] = schema.anyOf ?? [];
+	const root = place === 'root';
+	const definition = place === 'definition';
+	const object =
+		(root || definition) && type === 'object' && required.every((key) => key in properties);
+
+	const shapes: Record<string, boolean> = {
+		$ref: true,
+		type: true,
+		oneOf: true,
+		const: typeof schema.const === 'string',
+		'items type': type === 'array',
+		'additionalProperties type': type === 'object' && typeof values === 'object',
+		allOf:
+			allOf.length === 2 &&
+			keysOf(first) === '$ref' &&
+			keysOf(second, ['additionalProperties', 'properties', 'required']) === '',
+		anyOf:
+			definition &&
+			schema.anyOf?.length === 2 &&
+			keysOf(listed) === 'enum' &&
+			!!listed?.enum?.every((value) => typeof value === 'string') &&
+			keysOf(open) === 'type' &&
+			open?.type === 'string',
+		'allOf required': definition && allOf.length === 1 && keysOf(first) === '$ref' && first?.$ref === '#',
+		'properties type': object,
+		'properties required type': object,
+		'additionalProperties properties required type': object && values === false,
+		'allOf properties required type': root && object && allOf.every((one) => keysOf(one) === 'if then')
+	};
+	const ignored = [...VALIDATION, ...(place === 'nested' ? [] : ['description']), ...(root ? ROOT_ONLY : [])];
+	const shape = keysOf(schema, ignored);
+	if (!Object.hasOwn(shapes, shape) || !shapes[shape]) {
+		throw new Error(`gen-types: ${at} has a shape this does not read: ${JSON.stringify(schema)}`);
+	}
+
+	for (const [key, value] of Object.entries(properties)) verify(value, `${at}.${key}`, 'field');
+	for (const one of schema.oneOf ?? []) verify(one, `${at} oneOf`, 'nested');
+	if (schema.items) verify(schema.items, `${at} items`, 'nested');
+	if (typeof values === 'object') verify(values, `${at} values`, 'nested');
+}
+
 const definitions = new Map<string, Schema>();
 
 function define(name: string, schema: Schema) {
@@ -87,9 +145,12 @@ if (found.sort().join() !== Object.keys(ROOTS).sort().join()) {
 }
 for (const [file, rootName] of Object.entries(ROOTS)) {
 	const root: Schema = JSON.parse(readFileSync(join(SCHEMAS, `${file}.schema.json`), 'utf8'));
+	verify(root, file, 'root');
+	if (!rootName !== !root.properties) throw new Error(`gen-types: ROOTS misnames ${file}'s root`);
 	const extensions: [string, Schema][] = [];
 	for (const [name, schema] of Object.entries(root.$defs ?? {})) {
-		if (schema.allOf?.[0]?.$ref === '#') extensions.push([name, schema]);
+		verify(schema, `${file} ${name}`, 'definition');
+		if (rootName && schema.allOf?.[0]?.$ref === '#') extensions.push([name, schema]);
 		else define(name, schema);
 	}
 	if (!rootName) continue;
@@ -97,7 +158,8 @@ for (const [file, rootName] of Object.entries(ROOTS)) {
 	const own = extensions.map(([name, schema]) => {
 		const keys: Record<string, Schema> = {};
 		for (const key of schema.required ?? []) {
-			keys[key] = properties[key]!;
+			if (!properties[key]) throw new Error(`gen-types: ${name} requires ${key}, which ${file} lacks`);
+			keys[key] = properties[key];
 			delete properties[key];
 		}
 		return [name, { ...schema, $ref: rootName, properties: keys }] as const;
@@ -109,8 +171,7 @@ for (const [file, rootName] of Object.entries(ROOTS)) {
 const isConstraint = (name: string) => /^[a-z]/.test(name);
 
 /** The values an open set lists, or undefined for any other schema. */
-const known = (schema: Schema) =>
-	schema.anyOf?.length === 2 && schema.anyOf[1]?.type === 'string' ? schema.anyOf[0]?.enum : undefined;
+const known = (schema: Schema) => schema.anyOf?.[0]?.enum;
 
 const isRequired = (type: string, schema: Schema, key: string) =>
 	schema.required?.includes(key) || REMOVED_BY_DEPTH.includes(`${type}.${key}`);

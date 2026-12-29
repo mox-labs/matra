@@ -80,9 +80,10 @@ export interface Parameters {
 }
 
 /**
- * A model-backed component: its name, and the model it ran with that model's digest
- * and licence where known. A model matra does not pin has a null `model` and
- * `license`.
+ * Who produced a result: a component's name, and the model it ran with that model's
+ * digest and licence, each null when not known. matra's own parser and embedder know
+ * the digest of any model they load, and the name and licence only of a model matra
+ * pins. A caller's parser or embedder reports its own.
  */
 export interface Identity {
 	name: string;
@@ -487,11 +488,12 @@ export type ErrorDetails = Record<string, string | number | boolean>;
  * every Python exception matra raises carries the first as `kind`, `str(exc)` and
  * `details`. Read by the same rules as the document schema: ignore fields you do not
  * recognize, treat every string set as open (`kind` and `io_kind` among them), and
- * reject a major you do not know. Branch on `kind`, read values from `details`, and
- * never parse `message`, which is for a person and may change. A detail that does not
- * apply is absent; a key a kind carries keeps appearing in later versions. Schema 2.x
- * reserves two names, so a reader can tell a document from a failed item: no minor
- * adds a top-level `kind` to a document or a `provenance` to a failed item.
+ * reject a major you do not know. Branch on `kind` (in Python, `matra.ERROR_KINDS`
+ * lists those known today), read values from `details`, and never parse `message`,
+ * which is for a person and may change. A detail that does not apply is absent; a key
+ * a kind carries keeps appearing in later versions. Schema 2.x reserves two names, so
+ * a reader can tell a document from a failed item: no minor adds a top-level `kind` to
+ * a document or a `provenance` to a failed item.
  */
 export interface ErrorInfo {
 	kind: ErrorKind;
