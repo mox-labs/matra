@@ -118,10 +118,12 @@ types:
 
 # Both generated files are what the schemas generate, a type-checked program
 # in typescript/test/ reads what the command line writes, and the outcome lane
-# runs over the core in WebAssembly, in Node.js and in Chromium, Firefox and
-# WebKit. Requires bun, Node.js and the wasm32-unknown-unknown target; the
-# first run installs the pinned wasm-bindgen command and the browsers.
-# Check the generated types, build the core for TypeScript, and test it.
+# and the parser's run over WebAssembly, in Node.js and in Chromium, Firefox and
+# WebKit. Requires bun, Node.js, Python 3.10 and the wasm32-unknown-unknown
+# target. The first run installs the pinned wasm-bindgen command and the
+# browsers, and downloads the pinned Emscripten (about 300 MB) into target/tools.
+# The parsing model comes from where `just conformance` keeps it.
+# Check the generated types, build the core and the parser for TypeScript, and test them.
 typescript:
     bun scripts/gen-types.ts --check
     bash scripts/build-wasm.sh

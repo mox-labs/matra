@@ -32,6 +32,7 @@ Returned by:
 - `Model2Vec::from_dir` when an artifact does not parse, uses an embedding dtype other than f32, or panics the loader.
 - `Model2Vec::potion_base_8m` when the directory already holds all three artifacts and their digest is not the pinned one, or holds only some of them. The payload names the directory and the ways out; nothing there is downloaded over or removed.
 - `Model2Vec::potion_base_8m` when the artifacts it downloaded still fail the digest after one re-download. Both attempts verify in memory, so neither writes anything, and the directory is left exactly as the call found it. The payload names the directory and the expected digest.
+- The WebAssembly binding's `Engine.load`, when the bytes it was given or fetched are not the pinned model, or when they do not load.
 
 A file whose hash does not match the pinned constant is treated as untrusted and is never loaded.
 
@@ -47,6 +48,8 @@ A parser or a reader reports its own failure with `reason` `None`. The UDPipe ad
 - The underlying parser panics. The cause is `udpipe panicked: <message>`. The `catch_unwind` boundary that produces this lives in `nlp/udpipe.rs`, and it exists because an unhandled panic crossing the C++ boundary aborts the host process instead of unwinding.
 - A token id or head value cannot be represented as `usize`. The cause names the token and its sentence.
 - A token's form cannot be found in the paragraph text the parser was given, at or after the previous token, so the token has no span. The cause names the token, its sentence and the byte the search began at. The adapter reports this rather than a guessed span.
+
+In the WebAssembly binding, a C++ exception and a trap inside the parser are both this error. The engine is usable after the first and closed by the second.
 
 The engine trusts no parser and no reader, matra's own included. Before anything a reader returns becomes a section, and before anything the parser returns for a paragraph becomes a sentence, the engine checks it against the contract its trait states (`matra::decompose::Decomposer`, `matra::nlp::NlpProvider`), and a break fails the document with `reason` naming the check and `cause` naming the block, or the paragraph, sentence and token:
 
@@ -126,7 +129,7 @@ One kind covers every such check, because they share that remedy, and `reason` s
 | `config_default_missing` | The built-in defaults lack a key: a defect in this build, to report | `Config::resolve`, `Config::from_file` |
 | `no_data_directory` | None of `MATRA_DATA_DIR`, `XDG_DATA_HOME` or `HOME` is set | `Config::resolve`, `Engine::new` |
 | `method_unknown` | A `method` name matra does not know | `summarize` and `keyphrases` in Python and in the WebAssembly binding |
-| `count_invalid` | `n` is negative, a fraction or not a number | the WebAssembly binding's `summarize` and `keyphrases` |
+| `count_invalid` | `n` is negative, a fraction, not a number or past 4,294,967,295 | the WebAssembly binding's `summarize` and `keyphrases` |
 | `document_unreadable` | The document does not read back as one matra wrote: a field is missing, has the wrong type, or holds an integer over 2^32 - 1 | the WebAssembly binding's `summarize` and `keyphrases` |
 | `embedder_identity_failed` | The embedder has no `identity()`, or it raised | Python's `clusters` |
 | `embedder_identity_shape` | `identity()` returned something other than an `Identity` dict | Python's `clusters` |
@@ -185,6 +188,8 @@ The UDPipe provisioner (behind `Engine::new` and `Engine::from_config`, in Rust 
 | Directory, write or rename failed | `Io` | `io` | The operation and the path | `path` |
 | Bytes arrived and failed the pinned digest, twice | `ModelInvalid` | `model_invalid` | The URL, or the directory and the expected digest | `cause` |
 | Bytes arrived, passed the digest, and did not load | `ModelInvalid` | `model_invalid` | The loader's message | `cause` |
+
+The WebAssembly binding's `Engine.load` reads the model from an address the caller names, once and with no timeout of its own. A response that does not arrive, or a non-2xx status, is `io` with `url` and `retryable: true`, and its `io_kind` is always `other`, because the runtime does not say why.
 
 The rule behind the table: `model_invalid` is about bytes that arrived. Anything that stopped a fetch from arriving, or a filesystem from accepting it, is `io` ([RFC-0015](https://github.com/mox-labs/matra/blob/main/blueprints/legacy/rfcs/0015-provisioning-failures.md)).
 

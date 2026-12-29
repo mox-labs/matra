@@ -17,8 +17,8 @@ use std::cell::Cell;
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
-use crate::domain::{self, Document, Error, limits};
-use crate::{KeyphraseMethod, SummaryMethod};
+use crate::domain::{self, Document, Error, Format, limits};
+use crate::{Input, KeyphraseMethod, SummaryMethod};
 
 /// The most JSON a document from outside may be, in bytes: 64 MiB, eight
 /// times the most text one input may hold.
@@ -73,11 +73,62 @@ pub fn keyphrases(document: &Text, n: f64, method: Option<String>) -> Result<Str
     }))
 }
 
-/// Each `method` type of the TypeScript surface and the names it takes,
-/// which the build writes into the package's types.
+/// [`crate::Engine`] over UDPipe in a module of its own.
 #[wasm_bindgen]
-pub fn methods() -> String {
+pub struct Engine(crate::Engine);
+
+#[wasm_bindgen]
+impl Engine {
+    /// `udpipe` holds the parser module and the model's bytes. Whether they
+    /// are the pinned model is settled here, before the parser loads them.
+    #[wasm_bindgen(constructor)]
+    pub fn new(
+        #[wasm_bindgen(unchecked_param_type = "import('../src/udpipe.ts').Udpipe")] udpipe: JsValue,
+    ) -> Result<Engine, JsValue> {
+        crate::Engine::from_module(udpipe)
+            .map(Engine)
+            .map_err(thrown)
+    }
+
+    /// The document of `input`, read as `format` when one is named.
+    pub fn analyze(&self, input: Vec<u8>, format: Option<String>) -> Result<String, JsValue> {
+        answer(
+            self.0
+                .analyze(Input::bytes(input, format.map(Format::named))),
+        )
+    }
+}
+
+/// [`limits`], under the names the build writes into the package.
+#[wasm_bindgen]
+pub fn caps() -> String {
     text(&std::collections::BTreeMap::from([
+        ("maxInputBytes", limits::MAX_INPUT_BYTES),
+        ("maxConfigFileBytes", limits::MAX_CONFIG_FILE_BYTES),
+        ("maxDownloadBytes", limits::MAX_DOWNLOAD_BYTES),
+        ("maxTfidfSentences", limits::MAX_TFIDF_SENTENCES),
+        ("maxTextrankSentences", limits::MAX_TEXTRANK_SENTENCES),
+        ("maxClusterSentences", limits::MAX_CLUSTER_SENTENCES),
+        ("maxRakeTokens", limits::MAX_RAKE_TOKENS),
+        ("maxYakeTokens", limits::MAX_YAKE_TOKENS),
+        (
+            "maxCompressionParagraphBytes",
+            limits::MAX_COMPRESSION_PARAGRAPH_BYTES,
+        ),
+        ("minReadabilityWords", limits::MIN_READABILITY_WORDS),
+        ("minCompressionWords", limits::MIN_COMPRESSION_WORDS),
+    ]))
+}
+
+/// Each type of the TypeScript surface that is a list of names the core
+/// takes, which the build writes into the package.
+#[wasm_bindgen]
+pub fn names() -> String {
+    text(&std::collections::BTreeMap::from([
+        (
+            "Format",
+            crate::Engine::shipped_formats().map(Format::name).collect(),
+        ),
         ("SummaryMethod", summary_methods()),
         ("KeyphraseMethod", keyphrase_methods()),
     ]))
@@ -139,9 +190,11 @@ fn method_unknown(outcome: &str, name: &str, known: &[&str]) -> Error {
 
 /// A result as it crosses: the value's JSON, or the error's, thrown.
 fn answer(result: domain::Result<impl Serialize>) -> Result<String, JsValue> {
-    result
-        .map(|value| text(&value))
-        .map_err(|e| text(&e).into())
+    result.map(|value| text(&value)).map_err(thrown)
+}
+
+fn thrown(error: Error) -> JsValue {
+    text(&error).into()
 }
 
 /// No value matra returns fails to serialize; one that did would be a

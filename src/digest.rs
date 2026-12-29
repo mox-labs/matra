@@ -17,7 +17,7 @@ pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
 /// Whether bytes fed in pieces are a pinned artifact: its size, then its
 /// digest. Pieces, so a build that cannot hold a whole model beside its
 /// loader's copy can still check it.
-#[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
+#[cfg_attr(not(any(feature = "udpipe", feature = "wasm")), allow(dead_code))]
 pub(crate) struct Check<'a> {
     size: u64,
     sha256: &'a str,
@@ -25,7 +25,7 @@ pub(crate) struct Check<'a> {
     hasher: Sha256,
 }
 
-#[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
+#[cfg_attr(not(any(feature = "udpipe", feature = "wasm")), allow(dead_code))]
 impl<'a> Check<'a> {
     /// A check against a size in bytes and a SHA-256 in hex.
     pub(crate) fn new(size: u64, sha256: &'a str) -> Self {

@@ -5,6 +5,8 @@ summary: Every failure kind, its details, the size gate that produced it, its Py
 
 # Errors
 
+This covers Python and the command line; the site's error reference also has the reasons only the WebAssembly binding raises.
+
 Every fallible call returns a typed error, never a string and never a panic. A panic raised inside the UDPipe C++ boundary is caught at the adapter and converted, so it cannot abort the host process.
 
 Seven kinds exist. The kind string is the stable key a consumer branches on; the message is for a human and is not a contract. The values to act on are in the error's details, by name, so nothing has to be parsed out of the message: every dynamic value in it, and on `invalid_input` a `reason` naming the check that failed.

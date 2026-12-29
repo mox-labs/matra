@@ -1,4 +1,4 @@
-import type { KeyphraseMethod, SummaryMethod } from '../wasm/methods.ts';
+import type { KeyphraseMethod, SummaryMethod } from '../wasm/generated.ts';
 import { ask } from './core.ts';
 import type { Document, Keyphrases, Summary } from './types.ts';
 

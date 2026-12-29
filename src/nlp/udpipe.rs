@@ -13,7 +13,7 @@ use crate::domain::Error;
 use crate::domain::{Identity, ProvisionNotice, Token};
 
 use super::NlpProvider;
-use super::pin::{ENGLISH_MODEL, ENGLISH_MODEL_FILENAME, ENGLISH_MODEL_NAME, Pin};
+use super::pin::{self, ENGLISH_MODEL, ENGLISH_MODEL_FILENAME, Pin};
 use super::words::{Word, sentences_of};
 
 /// Ceiling on the downloaded model, past which [`Error::InputTooLarge`]
@@ -53,9 +53,6 @@ const STALE_TEMP_AGE: Duration = Duration::from_secs(600);
 /// creation and the reclaim, so the sweep cannot look for a name the
 /// writer does not use.
 const TEMP_DIR_PREFIX: &str = ".tmp.download.";
-
-/// The name every UDPipe-backed parse reports in its identity.
-const PARSER_NAME: &str = "udpipe";
 
 /// UDPipe adapter. Validated at construction: if the model is invalid,
 /// construction fails. After construction, parse calls are trusted.
@@ -616,13 +613,10 @@ fn read_and_verify(
 /// names itself exactly as the provisioned one does.
 fn identity_of(bytes: &[u8]) -> Identity {
     let sha256 = sha256_hex(bytes);
-    let pinned = sha256.eq_ignore_ascii_case(ENGLISH_MODEL.sha256);
-    Identity::new(
-        PARSER_NAME,
-        pinned.then(|| ENGLISH_MODEL_NAME.to_string()),
-        Some(sha256),
-        pinned.then(|| ENGLISH_MODEL.license.to_string()),
-    )
+    if sha256.eq_ignore_ascii_case(ENGLISH_MODEL.sha256) {
+        return pin::identity();
+    }
+    Identity::new(pin::PARSER_NAME, None, Some(sha256), None)
 }
 
 /// Run a closure that may panic inside the `udpipe-rs` C/C++ boundary,
