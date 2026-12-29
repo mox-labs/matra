@@ -31,6 +31,8 @@ those by hand.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
 
 - `examples/parse_to_conllu.rs` writes matra's parse of a text file as CoNLL-U, and `lab/parser-accuracy/run.sh` scores the parsing model matra ships on the UD English EWT 2.5 test set with it, by the official CoNLL 2018 script. The Lab is left out of the crate package, as the blueprints are.
