@@ -126,7 +126,7 @@
             "required": ["what", "limit", "actual"],
             "properties": {
               "what": {
-                "description": "The gate that fired: `input`, `file_read`, `tfidf`, `textrank`, `rake`, `yake`, `clusters`, `parser_model_download`, `embedding_model_download` or `config_file_read`. An open set.",
+                "description": "The gate that fired: `input`, `file_read`, `tfidf`, `textrank`, `rake`, `yake`, `clusters`, `parser_model_download`, `embedding_model_download`, `config_file_read` or `document`. An open set.",
                 "type": "string"
               },
               "limit": { "description": "The cap.", "type": "integer", "minimum": 0 },

@@ -2,16 +2,20 @@
 	"name": "matra",
 	"version": "0.3.0",
 	"private": true,
-	"description": "TypeScript types for what matra writes. Not published.",
+	"description": "matra's core in WebAssembly, and types for what matra writes. Not published.",
 	"license": "MIT",
 	"type": "module",
-	"exports": "./src/index.ts",
+	"exports": {
+		"node": "./src/node.ts",
+		"default": "./src/index.ts"
+	},
 	"scripts": {
 		"check": "tsc --noEmit",
-		"test": "bun test/reads-cli-output.ts"
+		"test": "bun test/reads-cli-output.ts && node test/node.ts && node test/browsers.ts"
 	},
 	"devDependencies": {
 		"@types/node": "26.6.12",
+		"playwright-core": "1.66.0",
 		"typescript": "6.0.3"
 	}
 }

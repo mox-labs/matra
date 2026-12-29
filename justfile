@@ -50,9 +50,9 @@ check-rust:
 check-rust-no-default:
     cargo check --all-targets --no-default-features
 
-# Type-check the wasm32 builds CI checks (the core, and the model2vec
-# adapter), warnings as errors. Skipped with a warning when the target is
-# not installed: `rustup target add wasm32-unknown-unknown`.
+# Check the wasm32 builds CI checks (the core, the model2vec adapter, and the
+# TypeScript binding), warnings as errors. Skipped with a warning when the
+# target is not installed: `rustup target add wasm32-unknown-unknown`.
 check-wasm:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -62,6 +62,7 @@ check-wasm:
     fi
     RUSTFLAGS="-Dwarnings" cargo check --no-default-features --target wasm32-unknown-unknown
     RUSTFLAGS="-Dwarnings" cargo check --no-default-features --features model2vec --target wasm32-unknown-unknown
+    RUSTFLAGS="-Dwarnings" cargo clippy --no-default-features --features wasm --target wasm32-unknown-unknown -- -D warnings
 
 # Clippy under default features, warnings are errors.
 clippy:
@@ -89,8 +90,8 @@ test-no-default:
     cargo test --no-default-features
 
 # Boundary check: the semgrep rules in .semgrep/ for boundary rules 1, 2, 3,
-# 4, 5, 7 (its CLI part) and 8, plus the library's error conventions. Runs
-# each rule file against its fixture (`semgrep --test`), then scans src/ and
+# 4, 5, 7 (the command line's and the bindings' parts) and 8, plus the
+# library's error conventions. Runs each rule file against its fixture (`semgrep --test`), then scans src/ and
 # fails if any Rust file there went unread. Requires semgrep (the version in
 # .github/requirements/semgrep.txt) and a git work tree. EP-0014.
 boundary:
@@ -115,11 +116,15 @@ claude-citations:
 types:
     bun scripts/gen-types.ts
 
-# Both generated files are what the schemas generate, and a type-checked
-# program in typescript/test/ reads what the command line writes.
-# Check the generated types and the TypeScript sources.
+# Both generated files are what the schemas generate, a type-checked program
+# in typescript/test/ reads what the command line writes, and the outcome lane
+# runs over the core in WebAssembly, in Node.js and in Chromium, Firefox and
+# WebKit. Requires bun, Node.js and the wasm32-unknown-unknown target; the
+# first run installs the pinned wasm-bindgen command and the browsers.
+# Check the generated types, build the core for TypeScript, and test it.
 typescript:
     bun scripts/gen-types.ts --check
+    bash scripts/build-wasm.sh
     cd typescript && bun install --frozen-lockfile && bun run check && bun run test
 
 # The end-to-end sandbox script cannot report a clean result for a tree it did
@@ -202,6 +207,8 @@ conformance:
     cargo test --test outcome_conformance -- --include-ignored
     cargo test --features cli --test parity -- --ignored
     uv run --extra test pytest python/tests/test_conformance.py python/tests/test_semantic_conformance.py python/tests/test_corpus_conformance.py python/tests/test_outcome_conformance.py python/tests/test_parity.py -q
+    bash scripts/build-wasm.sh
+    node typescript/test/node.ts
 
 
 # ---------------------------------------------------------------------------
