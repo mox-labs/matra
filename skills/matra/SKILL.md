@@ -132,6 +132,10 @@ What to propose is narrow and checkable: run `analyze` across the corpus and rep
 
 Run it before saying anything. The numbers take one command against a file that is already on disk, and a claim from a real run beats a claim from a guess every time. Report what the field measures alongside its value, because a number handed over without its limitation invites exactly the reading matra refuses to make.
 
+## Upgrading code from 0.3
+
+Follow https://mox-labs.github.io/matra/guides/migrate-to-0-4.html. Run its search first: some answers change with no error, and the search finds the code that reads them.
+
 ## References
 
 Each is one file, and each stands alone. The installed program prints them, so they match the version you are running: `matra --skill -r` lists them with their summaries, and `matra --skill -r <name>` prints one. This page is `matra --skill`.
