@@ -1,5 +1,5 @@
 {
-	"name": "matra",
+	"name": "@mox-labs/matra",
 	"version": "0.4.0",
 	"private": true,
 	"description": "Text in, structured analysis out: sentences, dependency trees, readability, summaries and keyphrases, in Node.js and in the browser.",

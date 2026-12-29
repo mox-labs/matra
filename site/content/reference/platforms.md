@@ -9,7 +9,7 @@ What each of matra's install routes needs and installs, and the models matra dow
 | Rust library | `cargo add matra@0.4` | yes | `udpipe` (the default) |
 | CLI binary | `cargo install matra --version '^0.4' --features cli` | yes | `udpipe cli` |
 | Python package | `pip install 'matra>=0.4'` | only where no wheel fits | `udpipe model2vec python cli` |
-| npm package | `npm install matra@0.4` | no | `wasm`, with the same parser compiled to WebAssembly |
+| npm package | `npm install @mox-labs/matra@0.4` | no | `wasm`, with the same parser compiled to WebAssembly |
 
 The Python package installs the library and the `matra` command, which is the Rust CLI reached through the extension module, and has no runtime dependencies of its own. The npm package is the library alone, for Node.js and the browser, and has none either; [Runtimes](typescript.md#runtimes) lists where it is tested.
 

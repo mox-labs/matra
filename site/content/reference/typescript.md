@@ -1,6 +1,6 @@
 # TypeScript
 
-The npm package `matra`: its calls, types, errors, limits and tested runtimes. [Analyze text in Node.js or a web page](../guides/typescript.md) has the steps, from the install to a working page.
+The npm package `@mox-labs/matra`: its calls, types, errors, limits and tested runtimes. [Analyze text in Node.js or a web page](../guides/typescript.md) has the steps, from the install to a working page.
 
 The package says what Rust and Python say, in TypeScript's case. Every call returns a promise, because the parser runs in a worker, and a `Document` is plain data: the JSON `matra analyze --json` prints as `result`, with no methods.
 

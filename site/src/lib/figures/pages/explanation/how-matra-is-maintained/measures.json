@@ -117,13 +117,13 @@
       "words": 69
     },
     {
-      "compression_ratio": 0.5791,
+      "compression_ratio": 0.5595,
       "kind": "list_item",
-      "lexical_density": 0.6531,
-      "readability_grade": 10.6202,
+      "lexical_density": 0.5763,
+      "readability_grade": 8.7625,
       "sentences": 4,
-      "text": "Releases. Claude prepares a release and dispatches the workflow, which verifies, tags, builds and attests it, then stops at three deployment environments, one per registry, each requiring the owner's approval. That approval is the release decision, because a published version cannot be withdrawn. An agent never approves a deployment.",
-      "words": 51
+      "text": "Releases. Nothing is released until the steward names the version, because a published version cannot be withdrawn. Claude then dispatches the workflow, which runs without pausing. It refuses a commit on which any required check has not passed, then tags, builds, tries each package it can run, attests them all, publishes, and installs each one again from its registry.",
+      "words": 60
     },
     {
       "compression_ratio": 0.5791,

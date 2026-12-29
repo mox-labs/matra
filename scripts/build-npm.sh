@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the npm package into target/npm/matra-VERSION.tgz: the JavaScript and
+# Build the npm package into target/npm/mox-labs-matra-VERSION.tgz: the JavaScript and
 # types compiled from typescript/src, the two compiled modules, the licences,
 # the README. Needs what scripts/build-wasm.sh needs, bun and npm.
 #

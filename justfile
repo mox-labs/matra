@@ -129,13 +129,13 @@ typescript:
     bash scripts/build-wasm.sh
     cd typescript && bun install --frozen-lockfile && bun run check && bun run test
 
-# Everything `just typescript` does first. The tarball is target/npm/matra-VERSION.tgz.
+# Everything `just typescript` does first. The tarball is target/npm/mox-labs-matra-VERSION.tgz.
 # Installs it in an empty directory and follows site/content/guides/typescript.md
 # there: a Node.js program, a strict TypeScript one, and a page in Chromium.
 # Build the npm package's tarball, and test it as a user gets it.
 npm-package: typescript
     bash scripts/build-npm.sh
-    node typescript/test/tarball.ts "target/npm/matra-$(node -p 'require("./typescript/package.json").version').tgz"
+    node typescript/test/tarball.ts "target/npm/mox-labs-matra-$(node -p 'require("./typescript/package.json").version').tgz"
 
 # The end-to-end sandbox script cannot report a clean result for a tree it did
 # not examine without saying so. Needs an unprivileged user for the unreadable and unwritable
@@ -273,12 +273,13 @@ release-prep VERSION:
 # Release VERSION. Nothing publishes from a laptop and nothing is tagged
 # from one either: .github/workflows/release.yml is dispatched from main,
 # verifies the version, creates the annotated tag itself, builds and
-# attests every artifact, then pauses at the `crates-io`, `pypi` and `npm`
-# environment gates for a required-reviewer approval before each
-# registry is written. Those three approvals are the canonical per-publish
-# approval points. This recipe prints the dispatch command.
+# attests every artifact, then publishes to all three registries. It does not
+# pause: the steward naming the version is the approval, and it comes before
+# the dispatch. This recipe prints the dispatch command.
 release VERSION:
-    @echo "Pre-release checks (the workflow re-checks all of these):"
+    @echo "Before you dispatch:"
+    @echo "  - the steward has said to release {{VERSION}}"
+    @echo "  - every required check passed on that commit of main (the workflow refuses otherwise)"
     @echo "  - the commit you want to release is merged to main"
     @echo "  - cargo publish --dry-run --features udpipe is clean"
     @echo "  - the [{{VERSION}}] section of CHANGELOG.md is correct"
@@ -292,8 +293,7 @@ release VERSION:
     @echo "To retry a publish against the tag it already created:"
     @echo "  gh workflow run release.yml --ref main -f version={{VERSION}} -f skip_tag=true"
     @echo ""
-    @echo "The run pauses three times, once per registry. Approve each deployment"
-    @echo "in the GitHub Actions UI. Post-publish smoke jobs then install"
+    @echo "The run publishes without pausing. Post-publish smoke jobs then install"
     @echo "{{VERSION}} from PyPI and crates.io on Linux and macOS, and from npm."
     @echo "npm needs one-time steps before its first release: CONTRIBUTING.md,"
     @echo "The first npm release. Without them the other two still publish."

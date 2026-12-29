@@ -833,6 +833,8 @@ An unscoped name is a claim on a shared namespace that npm may refuse or a simil
 
 The principal chose (a) in a working session: the package is `matra` on npm. Claude's summary of its recommendations named this one ("`matra`"), and the principal answered "yeah recs sound good actually".
 
+Changed before the first npm release, on 2026-12-29: the principal chose (b), `@mox-labs/matra`, the scope their other package is published under, in these words: "lets do mox-labs@matra or whatever.. for npm.. like we did for xuma..". The crate, the Python package and the command stay `matra`.
+
 </ruling>
 
 </decision>
