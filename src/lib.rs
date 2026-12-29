@@ -35,8 +35,8 @@ pub use extraction::{
 use nlp::NlpProvider;
 use source::Source;
 
-/// Reject an input or an analysed text of `len` bytes over
-/// [`MAX_INPUT_BYTES`].
+/// Reject an input, an analysed text or the blocks' texts together, `len`
+/// bytes of it, over [`MAX_INPUT_BYTES`].
 ///
 /// Returns `Error::InputTooLarge { what: "input", .. }` so consumers can
 /// distinguish the bound check from per-extractor caps (which use distinct
@@ -498,8 +498,10 @@ impl Engine {
     ///
     /// This is the only route from text to the parser, which is what
     /// makes the input size cap a property of the pipeline rather than of
-    /// each entry point: no input or analysed text over
-    /// [`MAX_INPUT_BYTES`] reaches [`NlpProvider::parse`].
+    /// each entry point: no input, analysed text or text read from it over
+    /// [`MAX_INPUT_BYTES`] reaches [`NlpProvider::parse`]. The text read is
+    /// held apart from the analysed text because a reader that decodes can
+    /// make more text than it was given.
     ///
     /// Crate-private, with [`Engine::compose`]: a caller analyzes. A
     /// public parse-only call would publish a second shape of `Document`,
@@ -562,6 +564,7 @@ impl Engine {
         };
         let text = read.text.take().unwrap_or(input_text);
         check_input_size(text.len())?;
+        check_input_size(read.text_len())?;
         conform::read(&text, &read)?;
 
         let provenance = domain::Provenance::new(
