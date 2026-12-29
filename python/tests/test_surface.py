@@ -8,10 +8,11 @@ Most of these need the UDPipe model, because an ``Engine`` loads it; the
 from __future__ import annotations
 
 import enum
+import importlib
 import pickle
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 
@@ -105,9 +106,26 @@ def test_a_file_reads_as_the_format_named(engine: Any, tmp_path: Path) -> None:
 
 
 @pytest.mark.model
-def test_an_unknown_format_is_invalid_input(engine: Any) -> None:
-    with pytest.raises(matra.InvalidInputError, match="html"):
-        engine.analyze(PROSE, format="html")
+@pytest.mark.parametrize("name", ["pdf", "html"])
+def test_a_format_no_reader_reads_is_unsupported(engine: Any, name: str) -> None:
+    with pytest.raises(matra.UnsupportedFormatError) as raised:
+        engine.analyze(PROSE, format=name)
+    assert raised.value.details == {"format": name}
+    (item,) = engine.analyze_all(texts=[PROSE], format=name)
+    assert item["kind"] == "unsupported_format"
+
+
+@pytest.mark.parametrize(
+    ("union", "names"),
+    [
+        ("FormatName", "_FORMAT_NAMES"),
+        ("SummaryMethodName", "_SUMMARY_METHOD_NAMES"),
+        ("KeyphraseMethodName", "_KEYPHRASE_METHOD_NAMES"),
+    ],
+)
+def test_a_union_of_names_is_the_cores_list(union: str, names: str) -> None:
+    core = importlib.import_module("matra._core")
+    assert list(get_args(getattr(matra.types, union).__value__)) == getattr(core, names)
 
 
 # ---------------------------------------------------------------------------

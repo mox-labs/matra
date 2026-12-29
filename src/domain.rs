@@ -231,7 +231,7 @@ impl std::fmt::Display for FormatSubject<'_> {
             (Some(format), Some(feature)) => write!(
                 f,
                 "unsupported format: {}; enable the `{feature}` feature to read it",
-                format.wire_name()
+                format.name()
             ),
             (Some(Format::Other(name)), None) => write!(
                 f,
@@ -240,7 +240,7 @@ impl std::fmt::Display for FormatSubject<'_> {
             (Some(format), None) => write!(
                 f,
                 "unsupported format: {}; no feature of this matra version reads it",
-                format.wire_name()
+                format.name()
             ),
             (None, _) => f.write_str(
                 "unsupported format: the input is not UTF-8 text and carries no signature matra recognises",
@@ -430,7 +430,7 @@ impl Error {
                 .integer("actual", *actual),
             Error::UnsupportedFormat { format, feature } => {
                 let details = match format {
-                    Some(format) => details.text("format", format.wire_name()),
+                    Some(format) => details.text("format", format.name()),
                     None => details,
                 };
                 match feature {
@@ -2306,18 +2306,26 @@ impl Format {
     /// ```
     pub fn named(name: impl Into<String>) -> Format {
         let name = name.into();
-        match name.as_str() {
-            "markdown" => Format::Markdown,
-            "plain_text" => Format::PlainText,
-            "blocks" => Format::Blocks,
-            "pdf" => Format::Pdf,
-            "docx" => Format::Docx,
-            _ => Format::Other(name),
+        match Format::KNOWN.iter().find(|known| known.name() == name) {
+            Some(known) => known.clone(),
+            None => Format::Other(name),
         }
     }
 
-    /// The format's name in the shared vocabulary, as it serializes.
-    pub(crate) fn wire_name(&self) -> &str {
+    /// Every format matra has a variant for: all but [`Format::Other`]. A
+    /// variant given a name below needs its place here too, which is what
+    /// [`Format::named`] finds it by.
+    pub(crate) const KNOWN: &'static [Format] = &[
+        Format::Markdown,
+        Format::PlainText,
+        Format::Blocks,
+        Format::Pdf,
+        Format::Docx,
+    ];
+
+    /// The format's name in the shared vocabulary, as it serializes: the
+    /// inverse of [`Format::named`].
+    pub fn name(&self) -> &str {
         match self {
             Format::Markdown => "markdown",
             Format::PlainText => "plain_text",
@@ -3817,7 +3825,7 @@ mod tests {
     /// The name a message uses is the name the format serializes as, so
     /// the two vocabularies cannot drift.
     #[test]
-    fn format_wire_name_is_its_serialized_name() {
+    fn a_formats_name_is_its_serialized_name() {
         for format in [
             Format::Markdown,
             Format::PlainText,
@@ -3827,8 +3835,8 @@ mod tests {
             Format::Other("html".to_string()),
         ] {
             let wire = serde_json::to_value(&format).unwrap();
-            assert_eq!(wire, serde_json::json!(format.wire_name()));
-            assert_eq!(Format::named(format.wire_name()), format);
+            assert_eq!(wire, serde_json::json!(format.name()));
+            assert_eq!(Format::named(format.name()), format);
             let back: Format = serde_json::from_value(wire).unwrap();
             assert_eq!(back, format, "a name reads back as the variant it names");
         }

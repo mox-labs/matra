@@ -88,19 +88,11 @@ fn fixture() -> Fixture {
 }
 
 fn summary_method(name: &str) -> SummaryMethod {
-    match name {
-        "tfidf" => SummaryMethod::TfIdf,
-        "textrank" => SummaryMethod::TextRank,
-        other => panic!("the fixture names a summary method matra lacks: {other}"),
-    }
+    SummaryMethod::named(name).unwrap_or_else(|| panic!("no method is named {name}"))
 }
 
 fn keyphrase_method(name: &str) -> KeyphraseMethod {
-    match name {
-        "rake" => KeyphraseMethod::Rake,
-        "yake" => KeyphraseMethod::Yake,
-        other => panic!("the fixture names a keyphrase method matra lacks: {other}"),
-    }
+    KeyphraseMethod::named(name).unwrap_or_else(|| panic!("no method is named {name}"))
 }
 
 /// Returns the fixture's vectors, one per sentence.
