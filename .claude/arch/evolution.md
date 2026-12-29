@@ -80,7 +80,7 @@ Until at least one trigger fires, the reactor does not ship and that is the corr
 Planned capabilities, not yet shipped. Each carries its trigger condition:
 
 - **Rule evaluation over parsed text structure.** A sub-module inside matra that lets consumers query parse trees with rule-like predicates (matchers over POS sequences, dep relations, lemma sets, subtrees). Lands when the surface design is settled and an internal or external consumer commits.
-- **The TypeScript package.** The core and the parser run in WebAssembly (`src/wasm/`, `typescript/`); the npm release and the components follow in the milestones of EPR-0007.
+- **The TypeScript package.** The core and the parser run in WebAssembly (`src/wasm/`, `typescript/`) and are built as an npm package; the components follow in the milestones of EPR-0007.
 - **Pdf/Docx adapters.** Behind feature flags, when a consumer needs them. Half-shipping a PDF adapter would lock a bad shape into the public surface; the gap is deliberate.
 
 ## Origin notes

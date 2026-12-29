@@ -15,7 +15,8 @@ supported.
 ## Verifying a release
 
 From 0.2.1, every release artifact carries a build provenance
-attestation: the `.crate`, each wheel and the sdist. crates.io cannot
+attestation: the `.crate`, each wheel and the sdist, and from 0.4.0 the
+npm tarball. crates.io cannot
 host one, so the attestation lives on GitHub and you check it with the
 GitHub CLI against the file you downloaded.
 
@@ -37,6 +38,16 @@ PyPI also carries a PEP 740 attestation for each file, shown with the
 file's details on pypi.org and naming `mox-labs/matra` and
 `release.yml` as the publisher. The same record is served at
 `https://pypi.org/integrity/matra/X.Y.Z/<filename>/provenance`.
+
+The npm package, as npm serves it:
+
+```bash
+npm pack matra@X.Y.Z
+gh attestation verify matra-X.Y.Z.tgz --repo mox-labs/matra
+```
+
+npm carries a provenance statement of its own, which `npm audit
+signatures` checks in a project that has matra installed.
 
 `gh attestation verify` exits 0 when the file's SHA-256 matches a
 signed attestation from `mox-labs/matra`, and non-zero otherwise. On a
@@ -92,7 +103,7 @@ will move faster than the targets above.
 In scope:
 
 - Vulnerabilities in the `matra` crate or any of its published artifacts
-  (crates.io, PyPI wheels).
+  (crates.io, PyPI wheels, npm).
 - Vulnerabilities in `scripts/` that can affect a clone of this repo.
 - Vulnerabilities in CI or release tooling visible to PR authors.
 

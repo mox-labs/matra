@@ -1,0 +1,35 @@
+name: Tools for the TypeScript package
+description: Node.js, bun and the wasm-bindgen command, for scripts/build-wasm.sh and scripts/build-npm.sh. Linux x86_64.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+      with:
+        node-version: "26"
+    - name: Install bun and wasm-bindgen
+      shell: bash
+      env:
+        BUN_VERSION: 1.3.12
+        BUN_SHA256: 11dc3ee11bc1695e149737c6ca3d5619302cf4346e6b8a6ec7988967ef01ddc5
+        # The version Cargo.toml pins; scripts/build-wasm.sh fails when this
+        # command is another.
+        WASM_BINDGEN_VERSION: 0.2.130
+        WASM_BINDGEN_SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
+      run: |
+        set -euo pipefail
+        bin="$HOME/.local/bin"
+        mkdir -p "$bin"
+        echo "$bin" >> "$GITHUB_PATH"
+        fetch() {
+          curl -sSLf -o "$RUNNER_TEMP/$1" "$2"
+          echo "$3  $RUNNER_TEMP/$1" | sha256sum -c -
+        }
+        fetch bun.zip \
+          "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip" \
+          "$BUN_SHA256"
+        unzip -q -j "$RUNNER_TEMP/bun.zip" bun-linux-x64/bun -d "$bin"
+        asset="wasm-bindgen-${WASM_BINDGEN_VERSION}-x86_64-unknown-linux-musl"
+        fetch wasm-bindgen.tar.gz \
+          "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WASM_BINDGEN_VERSION}/${asset}.tar.gz" \
+          "$WASM_BINDGEN_SHA256"
+        tar -xzf "$RUNNER_TEMP/wasm-bindgen.tar.gz" -C "$bin" --strip-components=1 "${asset}/wasm-bindgen"
