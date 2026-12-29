@@ -51,7 +51,7 @@ report() {
 	echo
 	echo "matra_commit: $(git rev-parse HEAD)"
 	echo "uncommitted_changes: $(git status --porcelain -- . ':!lab/field-accuracy/results.txt' | wc -l | tr -d ' ')"
-	[ $# -eq 0 ] && sed -n '/^\(matra\|parser\|model\|model_sha256\): /p' "$out/shipped.info"
+	[ $# -eq 0 ] && grep -E '^(matra|parser|model|model_sha256): ' "$out/shipped.info"
 	echo "parse_sha256: $(sha256 "$parse")"
 	echo "gold_sha256: $gold_sha"
 	echo "text_sha256: $text_sha"
