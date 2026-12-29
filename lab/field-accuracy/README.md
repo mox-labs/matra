@@ -11,12 +11,13 @@ in by a replay parser (`Engine::with_parser`). Both documents come out of
 the same matra code, so a field that differs differs because the parse does.
 
 This file is the prediction, the method and the result. One command, run
-from the repository root, writes [`results.txt`](results.txt), and the same
-command given a CoNLL-U file over the same text scores that parse instead
-and prints:
+from the repository root, writes [`results.txt`](results.txt). Given a
+CoNLL-U file over the same text, it prints how that parse
+[differs from the shipped one](#comparing-two-parsers) and then its scores:
 
     lab/field-accuracy/run.sh
     lab/field-accuracy/run.sh PARSE.conllu
+    lab/field-accuracy/run.sh PARSE.conllu BASELINE.conllu
 
 ## Prediction
 
@@ -198,6 +199,52 @@ neither the e-mail address nor name of the sender have been verified." is one
 of two cases in the test set. No score here shows it, since both sides miss it
 alike.
 
+## Comparing two parsers
+
+Two parsers read the same documents, and a hard document is hard for both. So
+the comparison resamples the documents once per draw, scores both parsers on
+that draw and keeps the difference in F1. The draws are the ones used above.
+Each field gets the change, its 95% interval and a word:
+
+- **better** or **worse**: the whole interval is on one side of zero.
+- **not told apart**: it is not. This is not a finding that the two are equal,
+  and the interval says how large a loss could be hidden in it.
+
+The document numbers are compared the same way on the mean size of their
+error, where less is better. The same-boundary rows are left out, since each
+parser has its own sentences there. A row marked `few` is not to be judged.
+A parser compared with itself gives zero in every row, and a test holds that.
+
+Two things the interval does not cover. It covers the choice of documents and
+not the luck of a training run: a second run of the same recipe could move a
+score too. And with 25 or so fields in the main tables, one shown better or
+worse by chance alone is not a surprise, so one verdict just clear of zero is
+weaker than several that agree.
+
+### What acceptance could look like
+
+A suggestion for the principal, not a decision, and written before the first
+comparison was run. The scores of the one trained model were already known.
+A candidate replaces the shipped model when:
+
+1. It is run through matra on the `plain` cut, as a caller runs it, and
+   compared with the shipped model on this test set. Choosing between
+   candidates is done on the development set, so that the test set is read
+   once per release and not tuned to.
+2. No field in the first two tables is shown worse.
+3. The fields that matter most are not merely "not told apart": the low end of
+   their interval is no lower than -1 point. These are the sentence boundary
+   and `head and dep`, which every derived field rests on, and `lemma` and
+   `pos`, which the vocabulary measures and the word lists of `negations` and
+   `modals` read.
+4. For `negations`, `modals`, `passive` and `clausal_complements` a loss
+   matters as much, since a caller reads them as statements about the text. But
+   they have 100 to 400 cases here and the interval will often be wider than a
+   point, so the rule is only that none is shown worse, and the low end is
+   written down for whoever decides.
+5. `xpos`, `tree_depth`, `hearst_pairs` and the rows for single features and
+   relations explain a result and do not decide it.
+
 ## What this does not show
 
 - **Whether matra's rules are right.** The treebank marks parses, not matra's
@@ -209,9 +256,8 @@ alike.
   treebank: English web text of a few kinds, in short documents. Text unlike
   it will likely score lower, by an amount not measured.
 - **Anything about the `few` rows**, `hearst_pairs` first among them.
-- **Small differences between two parsers.** The intervals are for one parser.
-  Two parsers scored on the same documents need the difference resampled,
-  which this does not do.
+- **That two parsers differ**, by laying two result tables side by side. The
+  intervals there are for one parser each. Use the comparison below.
 - **The outcome functions.** Summaries, keyphrases and clusters are not
   scored.
 - **Why** a field is wrong, or which errors a caller would mind most.
