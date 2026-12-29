@@ -28,7 +28,7 @@ Changing the model means editing the pinned constants, which makes the change vi
 
 One `Token` per token with all ten CoNLL-U columns, grouped into sentences. Two properties of the shipped adapter matter when you report results:
 
-- `deps` (CoNLL-U column 9) is always `_`. The `udpipe-rs` binding does not surface enhanced dependencies.
+- `deps` (CoNLL-U column 9) is always empty. The `udpipe-rs` binding does not surface enhanced dependencies.
 - `Sentence::text` is built from token surface forms, with a space inserted unless the preceding token carries `SpaceAfter=No` in `misc`. It is a reconstruction, not a substring of your input.
 
 ### Which text is parsed

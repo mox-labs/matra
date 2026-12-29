@@ -58,7 +58,7 @@ The engine trusts no parser and no reader, matra's own included. Before anything
 | `head_cycle` | Following heads from a token never reaches the root | the parser |
 | `token_span_invalid` | A token's span is reversed, runs past the paragraph, or splits a character | the parser |
 | `token_span_order` | A token's span starts before the previous token's ends, within a sentence or across two | the parser |
-| `token_form_mismatch` | The paragraph text at a token's span is not its form (a run of whitespace in the form matches any run of whitespace), or the form is empty | the parser |
+| `token_form_mismatch` | The paragraph text at a token's span is not its form (a run of whitespace in the form matches any non-empty run of whitespace), or the form is empty | the parser |
 | `block_span_invalid` | A block's or a skipped construct's span is reversed, runs past the analysed text, or splits a character | a reader |
 | `block_span_order` | The blocks are out of document order, or two spans among the blocks and skipped constructs overlap | a reader |
 | `heading_level` | A heading is at level 0 | a reader |

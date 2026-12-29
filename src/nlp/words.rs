@@ -79,7 +79,7 @@ fn token_of(word: Word) -> Result<Token> {
         features: features_from_conllu(&word.feats),
         dep: word.deprel,
         head,
-        deps: String::from("_"),
+        deps: String::new(),
         misc: word.misc,
     })
 }
@@ -167,8 +167,11 @@ mod tests {
         );
     }
 
+    /// Each column lands in its own field. UDPipe gives no enhanced
+    /// graph, and absence is spelled empty, as `Token::builder` spells it
+    /// (EPR-0007, decision 2).
     #[test]
-    fn columns_land_in_their_fields() {
+    fn columns_land_in_their_fields_and_deps_is_empty() {
         let mut only = word(0, 1, "Runs", "VERB");
         only.misc = "SpaceAfter=No".to_string();
         let token = sentences_of("Runs", [only]).unwrap().remove(0).remove(0);
@@ -192,7 +195,7 @@ mod tests {
                 "SpaceAfter=No"
             )
         );
-        assert_eq!(token.deps, "_");
+        assert_eq!(token.deps, "");
     }
 
     #[test]

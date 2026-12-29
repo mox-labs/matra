@@ -174,7 +174,7 @@ Ten CoNLL-U columns, the token's span and one derived flag, all present on every
 | `features` | object | 6, morphology as a map from feature to value, for example `{"Number": "Plur"}`. A multi-valued feature keeps its value unsplit (`"Nom,Acc"`). Empty when the token has none |
 | `head` | integer | 7, the id this token depends on, `0` for the root |
 | `dep` | string | 8, the relation to that head |
-| `deps` | string | 9, always `_` with the shipped adapter |
+| `deps` | string | 9, always empty with the shipped adapter |
 | `misc` | string | 10, annotation such as `SpaceAfter=No` |
 | `is_punct` | bool | Derived, not a CoNLL-U column |
 

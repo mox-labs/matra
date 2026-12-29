@@ -695,7 +695,9 @@ fn io_kind_name(kind: std::io::ErrorKind) -> &'static str {
 /// where the column has structure: column 6 (`features`) arrives as a
 /// map rather than the pipe-separated string, so no consumer in any
 /// language re-parses it. The UDPipe adapter cannot fill column 9
-/// (`deps`), which its binding does not surface, and sets it to `_`.
+/// (`deps`), which its binding does not surface, and leaves it empty. A
+/// column with nothing in it is empty, never the CoNLL-U placeholder `_`,
+/// which a reader writing a CoNLL-U file puts there itself.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Token {
@@ -730,7 +732,7 @@ pub struct Token {
     pub head: usize,
     /// Dependency relation to head (CoNLL-U column 8).
     pub dep: String,
-    /// Enhanced dependency graph (CoNLL-U column 9). Always `_` from the
+    /// Enhanced dependency graph (CoNLL-U column 9). Always empty from the
     /// UDPipe adapter, whose binding does not surface this column.
     pub deps: String,
     /// Miscellaneous annotations (CoNLL-U column 10).
@@ -2474,11 +2476,11 @@ impl Span {
     /// when it does not lie there.
     ///
     /// The form must match the text exactly, except that a run of
-    /// whitespace inside the form matches any run of whitespace in the
-    /// text (a token a tokenizer read across a line break). `None` too when
-    /// `form` is empty, or `from` is past the end of `text` or inside a character. It looks in
-    /// that one place and never searches ahead, so a parser reports `None`
-    /// rather than guess a span.
+    /// whitespace inside the form matches any non-empty run of whitespace in
+    /// the text (a token a tokenizer read across a line break). `None` too
+    /// when `form` is empty, or `from` is past the end of `text` or inside a
+    /// character. It looks in that one place and never searches ahead, so a
+    /// parser reports `None` rather than guess a span.
     ///
     /// The engine checks every parser's spans by the same rule, so a parser
     /// that places its tokens in order, each `from` the `byte_end` before
