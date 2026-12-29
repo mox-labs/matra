@@ -8,8 +8,8 @@ Most of these need the UDPipe model, because an ``Engine`` loads it; the
 from __future__ import annotations
 
 import enum
-import importlib
 import pickle
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, get_args
@@ -111,21 +111,23 @@ def test_a_format_no_reader_reads_is_unsupported(engine: Any, name: str) -> None
     with pytest.raises(matra.UnsupportedFormatError) as raised:
         engine.analyze(PROSE, format=name)
     assert raised.value.details == {"format": name}
-    (item,) = engine.analyze_all(texts=[PROSE], format=name)
-    assert item["kind"] == "unsupported_format"
+    with pytest.raises(matra.UnsupportedFormatError):
+        engine.analyze_all(texts=[PROSE], format=name)
 
 
 @pytest.mark.parametrize(
-    ("union", "names"),
+    ("union", "source", "opening"),
     [
-        ("FormatName", "_FORMAT_NAMES"),
-        ("SummaryMethodName", "_SUMMARY_METHOD_NAMES"),
-        ("KeyphraseMethodName", "_KEYPHRASE_METHOD_NAMES"),
+        ("FormatName", "domain.rs", "format_names! {"),
+        ("SummaryMethodName", "extraction/mod.rs", "method_names!(SummaryMethod {"),
+        ("KeyphraseMethodName", "extraction/mod.rs", "method_names!(KeyphraseMethod {"),
     ],
 )
-def test_a_union_of_names_is_the_cores_list(union: str, names: str) -> None:
-    core = importlib.import_module("matra._core")
-    assert list(get_args(getattr(matra.types, union).__value__)) == getattr(core, names)
+def test_a_union_of_names_is_the_cores_list(union: str, source: str, opening: str) -> None:
+    text = (Path(__file__).resolve().parents[2] / "src" / source).read_text()
+    names = re.findall(r'=> "(\w+)"', text.split(f"\n{opening}\n", 1)[1].split("\n}", 1)[0])
+    assert names
+    assert list(get_args(getattr(matra.types, union).__value__)) == names
 
 
 # ---------------------------------------------------------------------------

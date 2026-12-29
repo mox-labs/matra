@@ -459,13 +459,13 @@
       "words": 75
     },
     {
-      "compression_ratio": 0.5117,
+      "compression_ratio": 0.4994,
       "kind": "paragraph",
-      "lexical_density": 0.5304,
-      "readability_grade": 13.0809,
-      "sentences": 5,
-      "text": "Pdf, Docx and an Other have no reader that ships, so analyzing such a document returns Error::UnsupportedFormat with that format, unless the engine was given a reader for it with Engine::with_reader. Other names a format matra has no variant for, the one a caller's own reader reads: Format::named(\"html\"). Format::named gives the variant matra has for a name it knows, so Format::named(\"markdown\") is Markdown, name() is its inverse, and a name read back from JSON does the same, an unknown one reading as Other rather than failing. Input::text and Input::file_as take the format as an argument; Input::bytes takes one optionally; Input::file detects one. Format derives PartialEq and Eq, which is what the reader table keys on.",
-      "words": 124
+      "lexical_density": 0.5462,
+      "readability_grade": 12.8292,
+      "sentences": 7,
+      "text": "Engine::shipped_formats() gives the formats this build reads, without building an engine or touching a model. Pdf, Docx and an Other have no reader that ships, so analyzing such a document returns Error::UnsupportedFormat with that format, unless the engine was given a reader for it with Engine::with_reader. Other names a format matra has no variant for, the one a caller's own reader reads: Format::named(\"html\"). Format::named gives the variant matra has for a name it knows, so Format::named(\"markdown\") is Markdown, name() is its inverse, and a name read back from JSON does the same, an unknown one reading as Other rather than failing. Input::text and Input::file_as take the format as an argument; Input::bytes takes one optionally; Input::file detects one. Format derives PartialEq and Eq, which is what the reader table keys on.",
+      "words": 140
     },
     {
       "compression_ratio": null,

@@ -370,6 +370,31 @@ impl Engine {
         }
     }
 
+    /// The formats this build ships a reader for. Asking builds no engine
+    /// and touches no model, so a caller can offer the names, or refuse
+    /// one, before paying for either. [`Engine::with_reader`] makes one
+    /// engine read more.
+    ///
+    /// ```
+    /// use matra::{Engine, domain::Format};
+    ///
+    /// assert!(Engine::shipped_formats().any(|f| *f == Format::Markdown));
+    /// assert!(!Engine::shipped_formats().any(|f| *f == Format::Pdf));
+    /// ```
+    pub fn shipped_formats() -> impl Iterator<Item = &'static Format> {
+        Format::KNOWN.iter().filter(|f| default_reader(f).is_some())
+    }
+
+    /// Refuse a format this build ships no reader for, with the error an
+    /// engine of shipped readers gives, before one is built.
+    #[cfg(any(feature = "cli", feature = "python"))]
+    pub(crate) fn check_shipped(format: &Format) -> domain::Result<()> {
+        match default_reader(format) {
+            Some(_) => Ok(()),
+            None => Err(unsupported(format)),
+        }
+    }
+
     /// This engine, reading `format` with `reader` in place of the reader
     /// this build ships for it, if any.
     ///
@@ -615,12 +640,7 @@ impl Engine {
 
     /// The reader for `format`, or the error naming what would read it.
     fn reader(&self, format: &Format) -> domain::Result<&dyn Decomposer> {
-        self.readers
-            .get(format)
-            .ok_or_else(|| domain::Error::UnsupportedFormat {
-                format: Some(format.clone()),
-                feature: reader_feature(format),
-            })
+        self.readers.get(format).ok_or_else(|| unsupported(format))
     }
 
     /// Run the metric suite over an annotated document. Total: metrics
@@ -727,6 +747,14 @@ fn default_reader(format: &Format) -> Option<Box<dyn Decomposer>> {
     }
 }
 
+/// The error for a format with no reader, naming what would read it.
+fn unsupported(format: &Format) -> domain::Error {
+    domain::Error::UnsupportedFormat {
+        format: Some(format.clone()),
+        feature: reader_feature(format),
+    }
+}
+
 /// The Cargo feature that would add a reader for `format`, for the
 /// `UnsupportedFormat` message. No feature of this version reads PDF or
 /// DOCX, and none reads a format matra has no name for. Exhaustive for
@@ -748,15 +776,9 @@ fn reader_feature(format: &Format) -> Option<&'static str> {
 /// that names every adapter (boundary rule 7).
 fn standard_readers() -> decompose::Decomposers {
     let mut table = decompose::Decomposers::new();
-    for format in [
-        Format::Markdown,
-        Format::PlainText,
-        Format::Blocks,
-        Format::Pdf,
-        Format::Docx,
-    ] {
-        if let Some(reader) = default_reader(&format) {
-            table = table.with(format, reader);
+    for format in Format::KNOWN {
+        if let Some(reader) = default_reader(format) {
+            table = table.with(format.clone(), reader);
         }
     }
     table
@@ -1832,6 +1854,11 @@ mod tests {
         assert!(
             table.get(&Format::Docx).is_none(),
             "Docx is recognised, not read"
+        );
+        let shipped: Vec<&Format> = Engine::shipped_formats().collect();
+        assert_eq!(
+            shipped,
+            [&Format::Markdown, &Format::PlainText, &Format::Blocks]
         );
     }
 

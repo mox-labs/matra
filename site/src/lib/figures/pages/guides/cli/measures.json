@@ -81,13 +81,13 @@
       "words": 51
     },
     {
-      "compression_ratio": 0.5971,
+      "compression_ratio": 0.591,
       "kind": "paragraph",
-      "lexical_density": 0.5909,
-      "readability_grade": 9.9753,
+      "lexical_density": 0.5775,
+      "readability_grade": 10.4452,
       "sentences": 4,
-      "text": "Every subcommand routes through the library pipeline, which rejects symlinks, rejects files over 8 MiB before reading them, and picks a reader from the file's bytes and extension. --format markdown|plain_text|blocks names the format instead, which is how a JSON file of blocks is read, since no extension implies one. Any other name fails as unsupported_format. A PDF or DOCX signature in the bytes still outranks it.",
-      "words": 71
+      "text": "Every subcommand routes through the library pipeline, which rejects symlinks, rejects files over 8 MiB before reading them, and picks a reader from the file's bytes and extension. --format markdown|plain_text|blocks names the format instead, which is how a JSON file of blocks is read, since no extension implies one. Any other name fails as unsupported_format, before the model is loaded. A PDF or DOCX signature in the bytes still outranks it.",
+      "words": 76
     },
     {
       "compression_ratio": null,
@@ -248,7 +248,7 @@
       "lexical_density": 0.5333,
       "readability_grade": 5.315,
       "sentences": 5,
-      "text": "Expect the top phrase not to be the document's topic. On this book's errors page, RAKE puts error implement st ::error, read off the code span std::error::Error and the words around it, first at 12.125 and scores the bare error at 1.458, while YAKE's first is move copy at 2302.518. What is low there is the score, not the position: 1.458 sits not far above 1.000, the floor any single word scores, and 230 of the 590 phrases sit flat on that floor underneath it, which puts error around the middle of the ranking, 306th. Both methods are behaving as specified: they rank properties of word co-occurrence, not aboutness. Methodology carries both formulas and every departure from the published versions.",
+      "text": "Expect the top phrase not to be the document's topic. On this book's errors page, RAKE puts error implement st ::error, read off the code span std::error::Error and the words around it, first at 12.125 and scores the bare error at 1.458, while YAKE's first is move copy at 2315.477. What is low there is the score, not the position: 1.458 sits not far above 1.000, the floor any single word scores, and 230 of the 590 phrases sit flat on that floor underneath it, which puts error around the middle of the ranking, 306th. Both methods are behaving as specified: they rank properties of word co-occurrence, not aboutness. Methodology carries both formulas and every departure from the published versions.",
       "words": 125
     },
     {

@@ -30,7 +30,8 @@ pub(crate) use semantic::cluster;
 /// The names of a method selector: `ALL`, `name` and `named`, from one
 /// list. `name` matches with no wildcard, so a variant added to the enum
 /// does not compile until it has a name here, and the same entry puts it
-/// in `ALL`.
+/// in `ALL`. The Python tests hold the unions in `python/matra/_types.py`
+/// to these lists.
 macro_rules! method_names {
     ($selector:ident { $($variant:ident => $name:literal),+ $(,)? }) => {
         impl $selector {
