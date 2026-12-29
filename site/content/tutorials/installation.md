@@ -47,7 +47,7 @@ matra --version
 Expected output:
 
 ```
-matra 0.3.0
+matra 0.4.0
 features: udpipe cli
 ```
 
@@ -66,7 +66,7 @@ This installs the library and the `matra` command together; the command is the s
 On a platform with a wheel this installs in seconds. Its version banner reads:
 
 ```
-matra 0.3.0
+matra 0.4.0
 features: udpipe model2vec python cli
 ```
 
