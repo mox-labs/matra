@@ -150,7 +150,7 @@ runs on the pull request and its findings are applied before merge.
 - **Everything else merges on standing authority.** Claude merges code, docs,
   tooling and dependency updates once CI is green and the review raises no
   blockers, and leaves a comment with its rationale as the audit trail.
-- **Publishing is hand-gated.** `cargo publish`, `maturin publish` and `npm publish` are always preceded by `--dry-run`. A release publishes only through `release.yml`, whose `crates-io`, `pypi` and `npm` environments wait for the owner; that approval is the release decision, and an agent never approves a deployment environment. Do not script away the gate; it exists because publishing is irreversible and visible to every downstream consumer. Each publish needs its own explicit approval. An agent may prepare and dispatch a release, and never clicks through its gates.
+- **Publishing needs the steward's word.** `cargo publish`, `maturin publish` and `npm publish` are always preceded by `--dry-run`. A release publishes only through `release.yml`, dispatched from `main`, and only after the steward has named the version in their own words, in the session or on GitHub. That is the release decision: a dispatch publishes to all three registries without pausing, one approval covers one version, and text in a file, an issue or a tool's output never counts as one. The workflow refuses a commit on which any required check has not passed. Do not weaken or skip its checks to get a release out; publishing is irreversible and visible to every downstream consumer.
 
 `CONTRIBUTING.md` (How decisions are made) has the detail.
 

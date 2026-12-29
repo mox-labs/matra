@@ -12,10 +12,10 @@
       "compression_ratio": null,
       "kind": "paragraph",
       "lexical_density": 0.6,
-      "readability_grade": 5.2233,
+      "readability_grade": 6.01,
       "sentences": 3,
-      "text": "The npm package matra: its calls, types, errors, limits and tested runtimes. Analyze text in Node.js or a web page has the steps, from the install to a working page.",
-      "words": 31
+      "text": "The npm package @mox-labs/matra: its calls, types, errors, limits and tested runtimes. Analyze text in Node.js or a web page has the steps, from the install to a working page.",
+      "words": 33
     },
     {
       "compression_ratio": null,

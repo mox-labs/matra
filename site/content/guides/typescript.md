@@ -15,7 +15,7 @@ Start in an empty directory, with [Node.js](https://nodejs.org/) 26:
 
 ```bash
 npm init --yes --init-type module
-npm install matra@0.4
+npm install @mox-labs/matra@0.4
 curl -Lo english-ewt-ud-2.5-191206.udpipe "https://lindat.mff.cuni.cz/repository/server/api/core/bitstreams/handle/11234/1-3131/english-ewt-ud-2.5-191206.udpipe?sequence=17&isAllowed=y"
 ```
 
@@ -27,7 +27,7 @@ matra checks the file against a pinned SHA-256 before it loads it and refuses an
 
 ```javascript
 import { readFile } from 'node:fs/promises';
-import { Engine, Input, keyphrases, summarize } from 'matra';
+import { Engine, Input, keyphrases, summarize } from '@mox-labs/matra';
 
 const model = await readFile('english-ewt-ud-2.5-191206.udpipe');
 const engine = await Engine.load({ model });
@@ -93,7 +93,7 @@ A failure matra reports is a `MatraError`. Branch on its `kind`, not its message
 
 ```typescript
 import { readFile } from 'node:fs/promises';
-import { Engine, Input, isDocumentError, MatraError, type Document } from 'matra';
+import { Engine, Input, isDocumentError, MatraError, type Document } from '@mox-labs/matra';
 
 async function open(path: string): Promise<Engine> {
 	try {
@@ -163,7 +163,7 @@ Vite serves what is in `public/` from the root of the site, so the page reads th
 `main.ts`:
 
 ```typescript
-import { Engine, Input } from 'matra';
+import { Engine, Input } from '@mox-labs/matra';
 
 const text = document.querySelector('textarea')!;
 const button = document.querySelector('button')!;

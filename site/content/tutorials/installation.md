@@ -80,7 +80,7 @@ The verify step below doubles as the check: if `import matra` fails there, the p
 ## The npm package
 
 ```bash
-npm install matra@0.4
+npm install @mox-labs/matra@0.4
 ```
 
 This installs the library for Node.js and for the browser, with its types, and compiles nothing. It does not install the `matra` command. You also supply the parsing model, which this package neither holds nor downloads: [Analyze text in Node.js or a web page](../guides/typescript.md) has the steps, and a program that checks the install.

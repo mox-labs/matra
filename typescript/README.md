@@ -3,12 +3,12 @@
 Text in, structured analysis out, in Node.js and in the browser: sentences, tokens with lemmas and parts of speech, dependency trees, readability and other text metrics, summaries and keyphrases. matra's Rust core and the UDPipe parser run as WebAssembly in a worker, so there is no server.
 
 ```bash
-npm install matra
+npm install @mox-labs/matra
 ```
 
 ```js
 import { readFile } from 'node:fs/promises';
-import { Engine, Input, keyphrases, summarize } from 'matra';
+import { Engine, Input, keyphrases, summarize } from '@mox-labs/matra';
 
 const engine = await Engine.load({ model: await readFile('english-ewt-ud-2.5-191206.udpipe') });
 const doc = await engine.analyze(Input.text('The river rose overnight. The old bridge held.'));

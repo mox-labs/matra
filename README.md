@@ -47,7 +47,7 @@ cargo install matra --version '^0.4' --features cli
 pip install 'matra>=0.4'
 
 # TypeScript library, for Node.js and the browser
-npm install matra@0.4
+npm install @mox-labs/matra@0.4
 ```
 
 Each command names a version for the reason the `uvx` line above does. A bare `cargo add matra` or `pip install matra` takes whatever the registry hands out, which is 0.4.x today and will not stay that way, and 0.1.0, 0.2 and 0.3 are still there for anything already pinned to them: that route does not fail, it succeeds and gives you a different program. The Python routes take a floor, and `uv add 'matra>=0.4'` is that same floor for uv. The cargo routes take a caret requirement, which is how cargo states a version, so they accept 0.4.0 or a later release semver-compatible with it and stop short of 0.5.0. Coming from 0.3, read [Migrate from 0.3 to 0.4](https://mox-labs.github.io/matra/guides/migrate-to-0-4.html): a few answers change with no warning. Coming from 0.2, read [Migrate from 0.2 to 0.3](https://mox-labs.github.io/matra/guides/migrate-to-0-3.html) first: nothing keeps its old name.
@@ -109,7 +109,7 @@ A `Document` is read-only and reads as its JSON (`doc.to_dict()` for the whole).
 ## Usage (TypeScript)
 
 ```ts
-import { Engine, Input, summarize } from 'matra';
+import { Engine, Input, summarize } from '@mox-labs/matra';
 
 const engine = await Engine.load({ model: '/english-ewt-ud-2.5-191206.udpipe' });
 const doc = await engine.analyze(Input.text('The report was filed without comment.'));
@@ -160,8 +160,9 @@ The owner collaborates with Claude (Anthropic's AI) to plan, implement,
 and review changes. Claude reviews and merges a pull request once CI is green
 and the review raises no blockers, and leaves a comment with its rationale as
 the audit trail. The owner makes the decisions: only the owner merges the
-change that accepts an enhancement proposal, and only the owner approves the
-release workflow's deployment environments, which is the release decision.
+change that accepts an enhancement proposal, and nothing is released until
+the steward names the version; the release workflow's checks then decide
+whether it is fit to publish.
 [How matra is maintained](https://mox-labs.github.io/matra/explanation/how-matra-is-maintained.html)
 explains the whole arrangement. The working values
 are transparency (decisions are visible), auditability (every change has a

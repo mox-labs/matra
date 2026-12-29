@@ -27,27 +27,21 @@ name: Release
 #
 # MANUAL PREREQUISITES (one-time, outside this file, in three UIs)
 #
-#   1. GitHub, Settings -> Environments -> `crates-io`:
-#        - Required reviewers: the maintainer set. This is the
-#          per-publish approval gate for crates.io. Without it the
-#          workflow publishes unattended.
-#        - Deployment branches: allow `main`. If a tag trigger is ever
-#          restored, add a `v*` tag policy as well; a branch policy
-#          alone rejects a tag ref outright, which is the 0.2.0 failure
-#          above.
-#   2. GitHub, Settings -> Environments -> `pypi`: the same two
-#      settings. As of the 0.2.0 release this environment carried no
-#      protection rules at all, so PyPI published with no human in the
-#      loop while crates.io waited for a click. Both registries are
-#      irreversible; both get a reviewer.
+#   1. GitHub, Settings -> Environments -> `crates-io`: deployment
+#      branches limited to `main`. If a tag trigger is ever restored, add a
+#      `v*` tag policy as well; a branch policy alone rejects a tag ref
+#      outright, which is the 0.2.0 failure above. No required reviewers: a
+#      dispatch is made only once the steward has named the version, and
+#      `verify` refuses a commit whose checks have not all passed.
+#   2. GitHub, Settings -> Environments -> `pypi`: the same.
 #   3. crates.io/crates/matra/settings -> Trusted Publishing, and
 #      pypi.org -> matra -> Publishing: both bind the OIDC subject to a
 #      workflow FILENAME. Both must now name `release.yml`. Until they
 #      do, the OIDC exchange fails and nothing publishes. Environment
 #      names (`crates-io`, `pypi`) are unchanged.
-#   4. GitHub, Settings -> Environments -> `npm`: the same two settings,
-#      made before npm is told to trust this workflow. GitHub creates an
-#      environment a job names and nobody made, with no reviewers.
+#   4. GitHub, Settings -> Environments -> `npm`: the same, made before
+#      npm is told to trust this workflow. GitHub creates an environment a
+#      job names and nobody made, open to every branch.
 #   5. npmjs.com: the package has to exist before it can have a trusted
 #      publisher, and a publisher that has not published expires after two
 #      days. CONTRIBUTING.md (The first npm release) has the steps.
@@ -56,8 +50,8 @@ name: Release
 #
 # crates.io and PyPI publish as usual, and so do the GitHub Release and
 # their install checks: no job of theirs waits for `publish-npm`. That job
-# fails with ENEEDAUTH having published nothing, or waits for its approval,
-# which can be refused; the run is then marked failed. To publish to npm
+# fails with ENEEDAUTH having published nothing, and the run is then marked
+# failed. To publish to npm
 # afterwards, re-run the failed job, which ships the attested tarball of
 # that run.
 #
@@ -96,7 +90,7 @@ env:
   # artifact, so none is given: both modules start in the worker, and the
   # core refuses the byte it got instead.
   NPM_SMOKE: |
-    import { Engine } from 'matra';
+    import { Engine } from '@mox-labs/matra';
     const error = await Engine.load({ model: new Uint8Array(1) }).catch((error) => error);
     if (error.kind !== 'model_invalid') throw error;
 
@@ -107,6 +101,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      checks: read
     steps:
       # Releases come from main. This is a failure and not an `if`
       # guard, because a skipped job reports green and a release that
@@ -182,6 +177,11 @@ jobs:
             exit 1
           fi
 
+      - name: Every required check passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/check-commit-green.sh "$(git rev-parse HEAD)"
+
       # The provenance names GITHUB_SHA as the source, whatever was built.
       # attest-build-provenance records the dispatch commit, and on a
       # retry the build jobs check out the tag instead. The 0.2.1 retry
@@ -229,10 +229,10 @@ jobs:
       - name: npm publish --dry-run
         run: |
           set -euo pipefail
-          if [ -n "$(npm view "matra@$RELEASE_VERSION" version 2>/dev/null || true)" ]; then
-            echo "npm already serves matra@$RELEASE_VERSION"
+          if [ -n "$(npm view "@mox-labs/matra@$RELEASE_VERSION" version 2>/dev/null || true)" ]; then
+            echo "npm already serves @mox-labs/matra@$RELEASE_VERSION"
           else
-            npm publish --dry-run --access public "./target/npm/matra-$RELEASE_VERSION.tgz"
+            npm publish --dry-run --access public "./target/npm/mox-labs-matra-$RELEASE_VERSION.tgz"
           fi
 
   # The tag is created here rather than pushed from a laptop, so what
@@ -479,6 +479,13 @@ jobs:
           # plus --no-index is enough on its own.
           /tmp/smoke/bin/pip install --no-index --only-binary :all: --find-links dist matra
           /tmp/smoke/bin/python -c "import sys, matra; assert sys.version_info[:2] == (3, 13), sys.version_info; print(matra.Engine)"
+          # A real parse, model download included, before anything is
+          # published: this is the only place the arm64 Linux build runs.
+          for _ in 1 2 3; do
+            echo 'The report was written by the committee.' | /tmp/smoke/bin/matra analyze - --json > /tmp/smoke/parse.json && break
+            sleep 20
+          done
+          /tmp/smoke/bin/python -c "import json; s = json.load(open('/tmp/smoke/parse.json'))['result']['sections'][0]['paragraphs'][0]['sentences'][0]; assert s['passive'], s; print('parsed:', s['text'])"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: wheels-${{ matrix.platform.name }}
@@ -535,12 +542,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/smoke" && cd "$RUNNER_TEMP/smoke"
-          npm install --offline "$GITHUB_WORKSPACE/target/npm/matra-$RELEASE_VERSION.tgz"
+          npm install --offline "$GITHUB_WORKSPACE/target/npm/mox-labs-matra-$RELEASE_VERSION.tgz"
           node --input-type=module -e "$NPM_SMOKE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: npm
-          path: target/npm/matra-${{ inputs.version }}.tgz
+          path: target/npm/mox-labs-matra-${{ inputs.version }}.tgz
 
   # Provenance over the exact artifacts that will be published, before
   # they are published. The attestation binds each artifact's sha256 to
@@ -597,9 +604,9 @@ jobs:
             npm/*.tgz
 
   publish-crates:
-    name: Publish to crates.io (gated by the crates-io environment)
+    name: Publish to crates.io
     needs: [attest]
-    environment: crates-io   # <-- human-approval gate enforced here
+    environment: crates-io   # named in the crates.io trusted publisher
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -652,7 +659,7 @@ jobs:
         run: cargo publish --locked
 
   publish-pypi:
-    name: Publish to PyPI (gated by the pypi environment)
+    name: Publish to PyPI
     needs: [attest]
     environment: pypi
     runs-on: ubuntu-latest
@@ -704,11 +711,11 @@ jobs:
           attestations: true
           print-hash: true
 
-  # The approval is the environment's, so this publishes directly and not
-  # to npm's own staging area, which would ask for a second one. npm makes
-  # its provenance statement itself under Trusted Publishing.
+  # Published directly and not to npm's own staging area, which would wait
+  # for a person. npm makes its provenance statement itself under Trusted
+  # Publishing.
   publish-npm:
-    name: Publish to npm (gated by the npm environment)
+    name: Publish to npm
     needs: [attest]
     environment: npm
     runs-on: ubuntu-latest
@@ -729,10 +736,10 @@ jobs:
       - name: npm publish
         run: |
           set -euo pipefail
-          if [ -n "$(npm view "matra@$RELEASE_VERSION" version 2>/dev/null || true)" ]; then
-            echo "npm already serves matra@$RELEASE_VERSION"
+          if [ -n "$(npm view "@mox-labs/matra@$RELEASE_VERSION" version 2>/dev/null || true)" ]; then
+            echo "npm already serves @mox-labs/matra@$RELEASE_VERSION"
           else
-            npm publish --access public "./npm/matra-$RELEASE_VERSION.tgz"
+            npm publish --access public "./npm/mox-labs-matra-$RELEASE_VERSION.tgz"
           fi
 
   github-release:
@@ -882,11 +889,11 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 12); do
-            if npm install --prefer-online "matra@$RELEASE_VERSION"; then
+            if npm install --prefer-online "@mox-labs/matra@$RELEASE_VERSION"; then
               break
             fi
             if [ "$i" = "12" ]; then
-              echo "::error::matra@$RELEASE_VERSION was not installable from npm after 6 minutes"
+              echo "::error::@mox-labs/matra@$RELEASE_VERSION was not installable from npm after 6 minutes"
               exit 1
             fi
             echo "attempt $i failed; npm may not have propagated yet, retrying in 30s"

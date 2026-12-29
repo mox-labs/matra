@@ -167,7 +167,7 @@ When pyo3 releases 0.30, bump both pyo3 and pythonize together. The migration ar
 
 ### The npm package
 
-`scripts/build-npm.sh` writes `target/npm/matra-VERSION.tgz` from it, and `just npm-package` also installs and uses it.
+`scripts/build-npm.sh` writes `target/npm/mox-labs-matra-VERSION.tgz` from it, and `just npm-package` also installs and uses it.
 
 - **Compiled, not bundled.** `tsc` writes a `.js` and a `.d.ts` per file, so the caller's bundler sees each `new URL('…', import.meta.url)` whole and serves the worker and both `.wasm` files. Keep those literals: a computed name is a file a bundler does not find.
 - **What is not public is `@internal`**, and `stripInternal` drops it from the declarations. An internal type in a public signature is a compile error in a strict caller, which `typescript/test/tarball.ts` catches because it does not skip checking the package's declarations.
