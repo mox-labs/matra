@@ -38,7 +38,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
     vec![
         (
             "site/content/guides/cli.md",
-            "27200:701c0b5429da5f92",
+            "27200:13bed1214de431d0",
             "the 0.8281 pair score in site/content/guides/semantic-clusters.md \
              and skills/matra/references/semantic.md, and the 0.5800 unrelated score",
         ),
@@ -49,14 +49,14 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/roadmap.md",
-            "34801:590f45251d04cc19",
+            "34787:f7da1974b29cc094",
             "the 0.5800 and 0.6121 unrelated scores, in the same two files",
         ),
         (
             "site/content/reference/errors.md",
-            "42366:117ba522e5718f77",
-            "the RAKE and YAKE figures in site/content/guides/cli.md: 597 phrases, \
-             the one first at 12.125, 1.458 (313th), 231 at the floor, and YAKE's 2408.311",
+            "42977:52f7158bd2f48b15",
+            "the RAKE and YAKE figures in site/content/guides/cli.md: 605 phrases, \
+             the one first at 12.116, 1.449 (317th), 236 at the floor, and YAKE's 2528.898",
         ),
         (
             "site/content/reference/domain-types.md",

@@ -52,7 +52,7 @@ use super::{domain::Document, extraction};
 fn analyze(parser: Parser, text: String) -> domain::Result<()> {
     // The exception the rule states: the constructor compiled for the binding.
     // ok: boundary-rule7-wasm-imports, boundary-rule7-wasm-root-super
-    let engine = crate::Engine::for_wasm(parser);
+    let engine = crate::Engine::from_module(parser);
     // ok: boundary-rule7-wasm-imports, boundary-rule7-wasm-root-super
     let s = crate::summarize_with(&doc, 3, crate::SummaryMethod::TfIdf);
     // ruleid: boundary-rule7-wasm-imports

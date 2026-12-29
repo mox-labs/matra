@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build matra's core as WebAssembly, with the JavaScript that loads it, into
-# typescript/wasm/, which git ignores.
+# typescript/wasm/, which git ignores, and beside it the parser, which
+# scripts/build-udpipe.sh compiles at the same time.
 #
 # The `wasm-bindgen` command reads only what the same version of the crate
 # wrote, so three places name one version: the exact requirement in
@@ -24,6 +25,9 @@ if [ "$locked" != "$pin" ]; then
     exit 1
 fi
 
+bash scripts/build-udpipe.sh &
+parser=$!
+
 version_of() { "$1" --version 2>/dev/null | sed 's/^wasm-bindgen //'; }
 bindgen=wasm-bindgen
 if [ "$(version_of "$bindgen")" != "$pin" ]; then
@@ -42,17 +46,28 @@ build() {
     "$bindgen" --target web --out-dir "$2" "target/wasm32-unknown-unknown/${1/#dev/debug}/matra.wasm"
 }
 build release typescript/wasm
+wait "$parser"
 
-# The `method` types, from the lists in the core.
-node --input-type=module - >typescript/wasm/methods.ts <<'JS'
+# What the package takes from the crate: names and limits from the core, and
+# the size of the model from its pin.
+model_bytes=$(sed -n 's/^const ENGLISH_MODEL_SIZE: u64 = \([0-9_]*\);$/\1/p' src/nlp/pin.rs)
+[ -n "$model_bytes" ] || {
+    echo "FAIL: src/nlp/pin.rs states no ENGLISH_MODEL_SIZE" >&2
+    exit 1
+}
+node --input-type=module - >typescript/wasm/generated.ts <<JS
 import { readFileSync } from 'node:fs';
-import { initSync, methods } from './typescript/wasm/matra.js';
+import { initSync, names, caps } from './typescript/wasm/matra.js';
 initSync({ module: readFileSync('typescript/wasm/matra_bg.wasm') });
-for (const [type, names] of Object.entries(JSON.parse(methods())))
-	console.log(`export type ${type} = ${names.map((name) => `'${name}'`).join(' | ')};`);
+for (const [type, known] of Object.entries(JSON.parse(names())))
+	console.log(\`export type \${type} = \${known.map((name) => \`'\${name}'\`).join(' | ')};\`);
+console.log('/** The bounds matra keeps. No setting changes one. */');
+console.log(\`export const limits = \${caps()} as const;\`);
+console.log('/** The size of the parsing model the core accepts. */');
+console.log('export const MODEL_BYTES = $model_bytes;');
 JS
 
 # The package again around a debug build, whose core can be made to panic.
 build dev target/wasm-debug/wasm
-cp typescript/wasm/methods.ts target/wasm-debug/wasm/
+cp typescript/wasm/{generated.ts,udpipe.js,udpipe.wasm} target/wasm-debug/wasm/
 cp -R typescript/src target/wasm-debug/

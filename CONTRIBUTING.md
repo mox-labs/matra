@@ -400,13 +400,15 @@ about the model being part of the contract.
 just conformance      # every crust against the shared spec
 just coverage-all     # line coverage, Rust and Python
 just lint             # clippy and ruff
-just typescript       # the generated types, and the core in WebAssembly, tested
+just typescript       # the generated types, and matra in WebAssembly, tested
 ```
 
-`just typescript`, and so `just check`, needs bun, Node.js 26 and
+`just typescript`, and so `just check`, needs bun, Node.js 26, Python 3.10,
+the parsing model (`just conformance` or any `matra analyze` fetches it) and
 `rustup target add wasm32-unknown-unknown`. Its first run installs the
-`wasm-bindgen` command at the version `Cargo.toml` pins, and the three
-browsers Playwright names.
+`wasm-bindgen` command at the version `Cargo.toml` pins and the three
+browsers Playwright names, and downloads the Emscripten release
+`scripts/build-udpipe.sh` pins, about 300 MB, into `target/tools/`.
 
 ## Code style
 
