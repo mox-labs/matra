@@ -25,7 +25,8 @@ Conditionally:
   `src/embed/`, or any port trait. Audits the port contract, pre/post-conditions, object-safety,
   Pattern 6 criterion.
 - **ffi-keeper**: if the diff touches `src/python/`, `pyproject.toml`,
-  `python/matra/`, the `pyo3` / `pythonize` / `maturin` deps. Audits the dual-publish
+  `python/matra/`, `src/wasm/`, `typescript/`, the `pyo3` / `pythonize` / `maturin` /
+  `wasm-bindgen` deps. Audits the dual-publish
   contract, error routing per variant, 4 pythonize blind spots, the 3-axis pin rule.
 - **resilience**: if the diff adds I/O, external library calls, user-input handling,
   file writes, hash verification, or graph-walk algorithms. Audits the six

@@ -88,7 +88,7 @@ Four canonical patterns apply here. Each has a specific application criterion at
 
 ### Pattern 5 — deployment-shape via feature flags
 
-Matra is library-shaped, capability-composition flavor. Two feature flags (`udpipe`, `python`), each adds a capability without changing the core library. Adding a third flag is fine if it adds a new capability axis (e.g., `wasm` for the future WASM crust, `pdf` for a hypothetical PDF decomposer).
+Matra is library-shaped, capability-composition flavor. Each feature flag (`udpipe`, `model2vec`, `cli`, `python`, `wasm`) adds a capability without changing the core library. Another is fine if it adds a new capability axis (e.g., `pdf` for a hypothetical PDF decomposer).
 
 Watch for the lancedb leakage failure mode: external dep's default features pulling in unwanted backends (issues #2865, #2567 in lancedb). Matra's deps are small enough today that this isn't an active risk, but audit `default-features = false` discipline on any new dep that could transitively pull in optional backends.
 
@@ -112,7 +112,7 @@ Not applicable. Matra is a one-shot pipeline (annotate → compose → return), 
 
 ## Cross-language considerations
 
-Every type in `domain.rs` appears in Rust today, in Python via `pythonize`, and in TypeScript via `serde-wasm-bindgen` when the WASM crust lands. Architectural implications:
+Every type in `domain.rs` appears in Rust today, in Python via `pythonize`, and in TypeScript as JSON text. Architectural implications:
 
 - **Methods do not cross FFI. Only fields do.** Methods (e.g., `Document::sentences()`) are not visible to Python consumers in serialized output. If you need them visible, materialize as a field on a derived summary type.
 - **Names cross.** Every public type/field/enum-variant name is a contract across at least two languages. When picking a name, ask: does it read clearly as a Python dict key? As a TypeScript interface field?

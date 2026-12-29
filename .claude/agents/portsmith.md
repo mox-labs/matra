@@ -98,7 +98,7 @@ When you change a contract, update both the trait doc and `site/content/architec
 Port traits don't cross FFI directly (only domain types do), but the port methods' arguments and return types do. When designing a new port, ask:
 
 - Do the inputs/outputs read clearly as Python dict keys?
-- Do they read clearly as TypeScript interface fields when the WASM crust lands?
+- Do they read clearly as TypeScript interface fields?
 - Are the error types `domain::Error` variants (which the PyO3 layer routes to PyErr subclasses)?
 
 If the answer is no, the port shape needs rework before it ships.
