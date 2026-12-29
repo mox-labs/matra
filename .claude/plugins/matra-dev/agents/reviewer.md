@@ -21,7 +21,7 @@ Every review runs the following gates:
 
 ### 0. ACES compliance — the non-negotiable gate
 
-Run the boundary test from `.claude/skills/aces/SKILL.md` against every structural change:
+Run the boundary test from `.claude/plugins/matra-dev/skills/aces/SKILL.md` against every structural change:
 
 - **Adaptable**: does the change make hardcoded constants configurable, preserve `#[non_exhaustive]`, gate new capabilities behind orthogonal feature flags?
 - **Composable**: does it preserve clear adapter/port boundaries? No cross-adapter imports? No cross-port imports? Composition root still the only file that knows the whole?
@@ -60,7 +60,7 @@ A change that's good engineering but violates ACES is not good for matra. ACES v
 
 ### 4. Resilience floor
 
-Not yours to run. The `resilience` agent owns the resilience floor (size caps, `catch_unwind`, atomic writes, TOCTOU closure, symlink rejection, cycle-safe walks) and is the one agent that blocks on it. When a diff adds I/O, an external-library call, user-input handling, a file write or a hash verify, convene `resilience` (or note that `/review` should) and carry its verdict; do not restate its checklist here.
+Not yours to run. The `resilience` agent owns the resilience floor (size caps, `catch_unwind`, atomic writes, TOCTOU closure, symlink rejection, cycle-safe walks) and is the one agent that blocks on it. When a diff adds I/O, an external-library call, user-input handling, a file write or a hash verify, convene `resilience` (or note that `/matra-dev:review` should) and carry its verdict; do not restate its checklist here.
 
 ### 5. Cost discipline
 

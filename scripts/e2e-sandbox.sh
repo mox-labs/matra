@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A scrubbed environment for an end-to-end pass, so a cold start is really cold
-# and the real home is never written to. See .claude/skills/e2e-validation.
+# and the real home is never written to. See .claude/plugins/matra-dev/skills/e2e-validation.
 #
 #   eval "$(bash scripts/e2e-sandbox.sh new)"   # enter a fresh sandbox
 #   bash scripts/e2e-sandbox.sh snapshot        # fingerprint the real locations
@@ -261,7 +261,7 @@ snapshot)
                 echo "WARNING: $p is a symlink, and the snapshot cannot vouch" \
                      "for what lies behind a symlinked target. A clean pair" \
                      "is not evidence that nothing leaked here; run the pass" \
-                     "in a container (.claude/skills/e2e-validation)." >&2
+                     "in a container (.claude/plugins/matra-dev/skills/e2e-validation)." >&2
             fi
             #
             # Both listings are buffered before printing: `find | sort` emits
@@ -285,7 +285,7 @@ snapshot)
                          "records only the size and mtime of what each one" \
                          "points at, never what lies beneath it. A clean pair" \
                          "is not evidence that nothing leaked here; run the" \
-                         "pass in a container (.claude/skills/e2e-validation)." >&2
+                         "pass in a container (.claude/plugins/matra-dev/skills/e2e-validation)." >&2
                 fi
             else
                 printf '%s UNREADABLE\n' "$p"

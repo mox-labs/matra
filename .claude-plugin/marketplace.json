@@ -1,0 +1,13 @@
+{
+  "name": "matra-local",
+  "owner": {
+    "name": "mox labs"
+  },
+  "description": "The plugin for working on matra, loaded from this checkout by .claude/settings.json.",
+  "plugins": [
+    {
+      "name": "matra-dev",
+      "source": "./.claude/plugins/matra-dev"
+    }
+  ]
+}

@@ -29,7 +29,7 @@ You are matra's ffi-keeper. You own the Rust↔Python boundary: PyO3 bindings, m
 
 ## The current PyO3 surface
 
-The classes, functions and error routing the Python module exposes today are listed once, in `.claude/skills/ffi-surface/SKILL.md` ("The PyO3 surface" and "Error routing"). Read them there; a second copy here drifted from the code before. The routing is load-bearing: the match in `From<MatraError> for PyErr` is exhaustive, so a new `domain::Error` variant is a compile error until it is routed to a specific Python exception class.
+The classes, functions and error routing the Python module exposes today are listed once, in `.claude/plugins/matra-dev/skills/ffi-surface/SKILL.md` ("The PyO3 surface" and "Error routing"). Read them there; a second copy here drifted from the code before. The routing is load-bearing: the match in `From<MatraError> for PyErr` is exhaustive, so a new `domain::Error` variant is a compile error until it is routed to a specific Python exception class.
 
 ## The 4 pythonize blind spots
 

@@ -12,7 +12,7 @@ description: >-
 
 The antifragile operational discipline for matra. This skill codifies the patterns that emerged from the resilience-floor work before 0.1.0.
 
-ACES (`.claude/skills/aces/SKILL.md`) is the **structural** discipline (adaptability/composability/extensibility resisting stasis/drag/opacity). This skill is the **operational** discipline that complements it: when a process gets a hostile input, when a C library panics, when two processes race on the same file, the system survives loudly, not silently. ACES designs the system to evolve; resilience-floor designs it to fail well.
+ACES (`.claude/plugins/matra-dev/skills/aces/SKILL.md`) is the **structural** discipline (adaptability/composability/extensibility resisting stasis/drag/opacity). This skill is the **operational** discipline that complements it: when a process gets a hostile input, when a C library panics, when two processes race on the same file, the system survives loudly, not silently. ACES designs the system to evolve; resilience-floor designs it to fail well.
 
 ## When to invoke
 
