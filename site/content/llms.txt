@@ -4,7 +4,7 @@
 
 ## Introduction
 
-- [Home](https://mox-labs.github.io/matra/home.html): matra parses English text into sections, paragraphs, sentences and words, and returns measures, summaries and keyphrases over them, from Rust, Python or the command line.
+- [Home](https://mox-labs.github.io/matra/home.html): matra parses English text into sections, paragraphs, sentences and words, and returns measures, summaries and keyphrases over them, from Rust, Python, TypeScript or the command line.
 
 ## Tutorials
 

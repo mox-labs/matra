@@ -94,7 +94,7 @@ Non-obvious gotchas. Each is a behavior plus the failure mode if you violate it.
 ## Build and gates
 
 ```bash
-just check                                     # runs every CI gate locally
+just check                                     # the local gates; CI adds cargo-deny, semver, the wheels and mypy
 cargo build                                    # default (with udpipe)
 cargo build --no-default-features              # without udpipe
 cargo test                                     # unit + doctests

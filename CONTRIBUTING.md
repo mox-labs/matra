@@ -9,12 +9,15 @@ Nobody has to be asked before starting, and no one's spare time is the limit
 on what gets in. The repository carries what an agent needs to do the work
 well, and the checks decide what merges, not who or what wrote it.
 
-1. **Clone it and open it in your agent.** It finds the project's
+1. **Fork it, clone it and open it in your agent.** It finds the project's
    instructions and skills by itself.
 2. **Say what you want to change.** The instructions cover the architecture,
-   the tests, the changelog and which branch to use.
-3. **Run `just check`**, or let the agent. It is the same set of checks the
-   pull request meets.
+   the tests, the changelog and which branch to use. A change to the public
+   API needs agreement first ([The working model](#the-working-model)).
+3. **Run `just check`**, or let the agent. It is most of what the pull request
+   meets, and needs several tools the first time
+   ([How verification works](#how-verification-works)). If you skip it, the
+   pull request runs the checks anyway.
 4. **Open the pull request.** Claude merges it when the checks pass and the
    review finds nothing that blocks.
 
@@ -447,7 +450,8 @@ just typescript       # the generated types, and matra in WebAssembly, tested
 just npm-package      # the npm tarball, installed and used as its guide says
 ```
 
-`just typescript`, and so `just check`, needs bun, Node.js 26, Python 3.10,
+`just check` needs `just`, ripgrep and the pinned semgrep (under Code style,
+below). `just typescript`, which it includes, needs bun, Node.js 26, Python 3.10,
 the parsing model (`just conformance` or any `matra analyze` fetches it) and
 `rustup target add wasm32-unknown-unknown`. Its first run installs the
 `wasm-bindgen` command at the version `Cargo.toml` pins and the three

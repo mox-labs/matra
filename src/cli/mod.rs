@@ -920,9 +920,14 @@ fn analyzed(
     err: &mut dyn Write,
 ) -> Fallible<(String, Document, Config)> {
     if let Some(format) = &format {
-        crate::Engine::check_shipped(format).map_err(|error| Failure::Error {
-            error,
-            path: matches!(target, Target::File(_)).then(|| path.to_path_buf()),
+        crate::Engine::check_shipped(format).map_err(|error| {
+            let names: Vec<_> = crate::Engine::shipped_formats().map(Format::name).collect();
+            // A hint: the failure is reported whether or not it could be written.
+            let _ = writeln!(err, "--format takes one of: {}", names.join(", "));
+            Failure::Error {
+                error,
+                path: matches!(target, Target::File(_)).then(|| path.to_path_buf()),
+            }
         })?;
     }
     let (input, file) = match target {
