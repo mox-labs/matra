@@ -60,7 +60,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/reference/domain-types.md",
-            "49185:3010dcd1c6ccfdc5",
+            "49199:a4e386660d291b02",
             "the 141-word saturation floor and the 54-word window in \
              site/content/guides/semantic-clusters.md and skills/matra/references/semantic.md",
         ),

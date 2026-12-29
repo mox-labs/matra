@@ -98,7 +98,7 @@ A structural primitive is a construction read off the dependency graph and repor
 
 | Field | The arc shape | Grounded example |
 |---|---|---|
-| `negations` | `not`, `never`, `no`, `neither`, `nor` on an `advmod`, `det`, or `cc` arc | `It was never reviewed.` gives one `Negation`: cue `never`, head `reviewed` |
+| `negations` | `not`, `never`, `no`, `neither`, `nor` on an `advmod`, `det`, `cc`, or `cc:preconj` arc | `It was never reviewed.` gives one `Negation`: cue `never`, head `reviewed` |
 | `modals` | one of ten modal lemmas on an `aux` arc or with the `AUX` part of speech | `You must complete the form by Friday.` gives one `Modal`: `must` on `complete` |
 | `clausal_complements` | a verb governing a clausal complement (`ccomp`), with its subject when the parse has one | `Smith reported that the effect vanished.` gives one `ClausalComplement`: verb `report`, complement head `vanished`, subject `Smith` |
 | `root_adverbials` | every `advmod` arc into the root | `Reportedly, the deal closed.` gives one `RootAdverbial`: `reportedly` |
