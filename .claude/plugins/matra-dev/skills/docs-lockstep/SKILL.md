@@ -34,7 +34,7 @@ When code changes, exactly the right docs change in the same PR. The mapping:
 | New port | `site/content/architecture/design.md` + proposal (an architecture boundary) |
 | New domain type or field | `site/content/reference/domain-types.md` |
 | Boundary rule change | `site/content/architecture/design.md` + proposal |
-| New feature flag | `Cargo.toml`, `site/content/architecture/design.md`, `README.md` (if user-visible), `CLAUDE.md` (if structural) |
+| New feature flag | `Cargo.toml`, `site/content/architecture/design.md`, `README.md` (if user-visible), `AGENTS.md` (if structural) |
 | Dep added/removed/bumped | `Cargo.toml`, `CHANGELOG.md`; an enhancement proposal only if it moves a boundary (a new dependency in `domain.rs`) |
 | Public surface change | All of the above, plus an enhancement proposal if substantial or an accepted API change proposal if minor |
 

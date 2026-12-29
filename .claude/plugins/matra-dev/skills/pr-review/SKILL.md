@@ -16,9 +16,9 @@ family as its author. That is what this review is, and it is not
 independent verification: the deterministic checks (`just check`, and
 the required status checks in CI) are the verification, and this
 reading covers what they cannot see. Read
-`CLAUDE.md` first, then the diff (`gh pr diff <number>`), then every
+`AGENTS.md` first, then the diff (`gh pr diff <number>`), then every
 touched file in full, not just its hunks. The full review posture lives
-in `.claude/agents/reviewer.md`; this skill is the CI distillation.
+in `.claude/plugins/matra-dev/agents/reviewer.md`; this skill is the CI distillation.
 
 Verify claims by reading code, and where cheap, by running:
 `cargo test`, `cargo check --no-default-features`, and
@@ -35,12 +35,12 @@ This repo carries the full guideline set as skills. Read the ones the
 diff makes relevant before judging; the gates below are the
 distillation, the skills are the depth.
 
-The project has two non-negotiable disciplines (CLAUDE.md, Posture):
+The project has two non-negotiable disciplines (AGENTS.md, Posture):
 ACES, the structural philosophy, and antifragility, the operational
 one. They are a pair, not alternatives: any structural change (ports,
 adapters, composition root, new modules) is reviewed under BOTH
-`.claude/skills/aces/SKILL.md` and
-`.claude/skills/resilience-floor/SKILL.md`, because a boundary that is
+`.claude/plugins/matra-dev/skills/aces/SKILL.md` and
+`.claude/plugins/matra-dev/skills/resilience-floor/SKILL.md`, because a boundary that is
 well-placed but fragile fails the second discipline and a robust
 mechanism in the wrong place fails the first. Load them together;
 each is the check on the other.
@@ -48,12 +48,12 @@ each is the check on the other.
 | Diff touches | Read |
 |---|---|
 | any structural change | `aces` + `resilience-floor` together (the two non-negotiables; Gate 0 and Gate 6 come from them) |
-| ports, adapters, composition root | the pair above, plus `.claude/skills/architecture/SKILL.md` for the hex mechanics |
-| Rust design: errors, traits, deps, versions | `.claude/skills/rust-craft/SKILL.md` |
-| I/O, FFI, input handling, graph walks | `.claude/skills/resilience-floor/SKILL.md` |
-| `src/python/`, `python/`, `src/wasm/`, `typescript/`, pins | `.claude/skills/ffi-surface/SKILL.md` |
-| tests | `.claude/skills/testing/SKILL.md` |
-| public surface, proposals, book pages | `.claude/skills/docs-lockstep/SKILL.md` |
+| ports, adapters, composition root | the pair above, plus `.claude/plugins/matra-dev/skills/architecture/SKILL.md` for the hex mechanics |
+| Rust design: errors, traits, deps, versions | `.claude/plugins/matra-dev/skills/rust-craft/SKILL.md` |
+| I/O, FFI, input handling, graph walks | `.claude/plugins/matra-dev/skills/resilience-floor/SKILL.md` |
+| `src/python/`, `python/`, `src/wasm/`, `typescript/`, pins | `.claude/plugins/matra-dev/skills/ffi-surface/SKILL.md` |
+| tests | `.claude/plugins/matra-dev/skills/testing/SKILL.md` |
+| public surface, proposals, book pages | `.claude/plugins/matra-dev/skills/docs-lockstep/SKILL.md` |
 
 ## Gate 0: ACES and the pit of success
 

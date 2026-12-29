@@ -13,7 +13,7 @@ The owner decides, and Claude does most of the engineering. The owner brings wha
 
 ## The agents
 
-The work is split across seven agents, each a Claude Code subagent defined by one file in [`.claude/agents/`](https://github.com/mox-labs/matra/tree/main/.claude/agents). They are not separate people or separate models: each is Claude with a different set of instructions, and what makes one worth having is that it reasons in a way the others do not. Every agent file states the method it owns and what it refuses to do, and no two agents own the same method.
+The work is split across seven agents, each a Claude Code subagent defined by one file in [`.claude/plugins/matra-dev/agents/`](https://github.com/mox-labs/matra/tree/main/.claude/agents). They are not separate people or separate models: each is Claude with a different set of instructions, and what makes one worth having is that it reasons in a way the others do not. Every agent file states the method it owns and what it refuses to do, and no two agents own the same method.
 
 | Agent | Its method | What it leaves to others |
 |---|---|---|
@@ -29,13 +29,13 @@ The newcomer is the agent most unlike the rest. Its first two passes, before the
 
 ## The skills
 
-The judgment the agents apply lives in [`.claude/skills/`](https://github.com/mox-labs/matra/tree/main/.claude/skills), one directory per practice: what good looks like in this codebase, and why. Two are non-negotiable and are read together on every structural change. ACES (adaptable, composable, extensible) is the design test: does the change leave the system easier or harder to change, to recombine and to extend. The resilience floor is the operational one: does it survive hostile input, a crashing dependency and two processes racing. The others cover the hexagonal architecture, Rust design choices, the Python binding, test strategy, keeping records in step, the review gates, and checking that a built artifact installs for a real user.
+The judgment the agents apply lives in [`.claude/plugins/matra-dev/skills/`](https://github.com/mox-labs/matra/tree/main/.claude/skills), one directory per practice: what good looks like in this codebase, and why. Two are non-negotiable and are read together on every structural change. ACES (adaptable, composable, extensible) is the design test: does the change leave the system easier or harder to change, to recombine and to extend. The resilience floor is the operational one: does it survive hostile input, a crashing dependency and two processes racing. The others cover the hexagonal architecture, Rust design choices, the Python binding, test strategy, keeping records in step, the review gates, and checking that a built artifact installs for a real user.
 
 They are practices rather than tool instructions, so they survive a change of tooling, and they are versioned with the code, so a change to one is reviewed like a change to the code.
 
 ## Routing
 
-Each agent's and each skill's description, at the top of its file, says what it is for and what it is not for. Claude Code reads those descriptions and picks by them, and they are the only routing table: there is no second list to drift out of step with the first. A pull request review is where several are convened, and only by what the diff touches: the reviewer always, the portsmith when a port module changes, the ffi-keeper when the Python binding or its packaging changes, resilience when a change reads files, writes them or takes outside input, and the archivist when the public surface or the records change. That rule is written once, in the `/review` command.
+Each agent's and each skill's description, at the top of its file, says what it is for and what it is not for. Claude Code reads those descriptions and picks by them, and they are the only routing table: there is no second list to drift out of step with the first. A pull request review is where several are convened, and only by what the diff touches: the reviewer always, the portsmith when a port module changes, the ffi-keeper when the Python binding or its packaging changes, resilience when a change reads files, writes them or takes outside input, and the archivist when the public surface or the records change. That rule is written once, in the `review` skill.
 
 ## The gate before a merge
 
@@ -89,9 +89,9 @@ What a check cannot see, such as whether a design is sound or whether a paragrap
 
 | Part | Where |
 |---|---|
-| The agents | [`.claude/agents/`](https://github.com/mox-labs/matra/tree/main/.claude/agents) |
-| The skills | [`.claude/skills/`](https://github.com/mox-labs/matra/tree/main/.claude/skills) |
-| The review command | [`.claude/commands/review.md`](https://github.com/mox-labs/matra/blob/main/.claude/commands/review.md) |
+| The agents | [`.claude/plugins/matra-dev/agents/`](https://github.com/mox-labs/matra/tree/main/.claude/agents) |
+| The skills | [`.claude/plugins/matra-dev/skills/`](https://github.com/mox-labs/matra/tree/main/.claude/skills) |
+| The review skill | [`.claude/plugins/matra-dev/skills/review/SKILL.md`](https://github.com/mox-labs/matra/blob/main/.claude/plugins/matra-dev/skills/review/SKILL.md) |
 | The rules Claude works under | [`CLAUDE.md`](https://github.com/mox-labs/matra/blob/main/CLAUDE.md) and [`AGENTS.md`](https://github.com/mox-labs/matra/blob/main/AGENTS.md) |
 | Who decides, and how a release runs | [`CONTRIBUTING.md`](https://github.com/mox-labs/matra/blob/main/CONTRIBUTING.md) |
 | The records and the process | [`blueprints/`](https://github.com/mox-labs/matra/blob/main/blueprints/README.md) |

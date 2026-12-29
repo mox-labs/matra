@@ -27,13 +27,13 @@
       "words": 90
     },
     {
-      "compression_ratio": 0.5354,
+      "compression_ratio": 0.5411,
       "kind": "paragraph",
       "lexical_density": 0.5,
-      "readability_grade": 8.3682,
+      "readability_grade": 9.325,
       "sentences": 3,
-      "text": "The work is split across seven agents, each a Claude Code subagent defined by one file in .claude/agents/. They are not separate people or separate models: each is Claude with a different set of instructions, and what makes one worth having is that it reasons in a way the others do not. Every agent file states the method it owns and what it refuses to do, and no two agents own the same method.",
-      "words": 75
+      "text": "The work is split across seven agents, each a Claude Code subagent defined by one file in .claude/plugins/matra-dev/agents/. They are not separate people or separate models: each is Claude with a different set of instructions, and what makes one worth having is that it reasons in a way the others do not. Every agent file states the method it owns and what it refuses to do, and no two agents own the same method.",
+      "words": 74
     },
     {
       "compression_ratio": null,
@@ -48,9 +48,9 @@
       "compression_ratio": 0.5549,
       "kind": "paragraph",
       "lexical_density": 0.6355,
-      "readability_grade": 11.3257,
+      "readability_grade": 11.8771,
       "sentences": 5,
-      "text": "The judgment the agents apply lives in .claude/skills/, one directory per practice: what good looks like in this codebase, and why. Two are non-negotiable and are read together on every structural change. ACES (adaptable, composable, extensible) is the design test: does the change leave the system easier or harder to change, to recombine and to extend. The resilience floor is the operational one: does it survive hostile input, a crashing dependency and two processes racing. The others cover the hexagonal architecture, Rust design choices, the Python binding, test strategy, keeping records in step, the review gates, and checking that a built artifact installs for a real user.",
+      "text": "The judgment the agents apply lives in .claude/plugins/matra-dev/skills/, one directory per practice: what good looks like in this codebase, and why. Two are non-negotiable and are read together on every structural change. ACES (adaptable, composable, extensible) is the design test: does the change leave the system easier or harder to change, to recombine and to extend. The resilience floor is the operational one: does it survive hostile input, a crashing dependency and two processes racing. The others cover the hexagonal architecture, Rust design choices, the Python binding, test strategy, keeping records in step, the review gates, and checking that a built artifact installs for a real user.",
       "words": 108
     },
     {
@@ -63,12 +63,12 @@
       "words": 34
     },
     {
-      "compression_ratio": 0.5179,
+      "compression_ratio": 0.5112,
       "kind": "paragraph",
       "lexical_density": 0.4417,
-      "readability_grade": 12.2367,
+      "readability_grade": 12.1383,
       "sentences": 5,
-      "text": "Each agent's and each skill's description, at the top of its file, says what it is for and what it is not for. Claude Code reads those descriptions and picks by them, and they are the only routing table: there is no second list to drift out of step with the first. A pull request review is where several are convened, and only by what the diff touches: the reviewer always, the portsmith when a port module changes, the ffi-keeper when the Python binding or its packaging changes, resilience when a change reads files, writes them or takes outside input, and the archivist when the public surface or the records change. That rule is written once, in the /review command.",
+      "text": "Each agent's and each skill's description, at the top of its file, says what it is for and what it is not for. Claude Code reads those descriptions and picks by them, and they are the only routing table: there is no second list to drift out of step with the first. A pull request review is where several are convened, and only by what the diff touches: the reviewer always, the portsmith when a port module changes, the ffi-keeper when the Python binding or its packaging changes, resilience when a change reads files, writes them or takes outside input, and the archivist when the public surface or the records change. That rule is written once, in the review skill.",
       "words": 121
     },
     {

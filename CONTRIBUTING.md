@@ -73,12 +73,13 @@ below).
 | Location | What lives there |
 |---|---|
 | `site/content/` | The docsite. The architecture of record is `architecture/design.md` and the `reference/` pages. Read them before changing structure. |
-| `.claude/` | The agents, skills and review command Claude Code loads, and `arch/evolution.md`, the designs considered and rejected. |
+| `.claude/` | `plugins/matra-dev/`, the contributor plugin (agents, skills, formatter hook) Claude Code loads, and `arch/evolution.md`, the designs considered and rejected. |
+| `.agents/skills` | A link to the plugin's skills, for Codex and other agents that look there. |
 | `blueprints/proposals/` | Enhancement proposals: one file per substantial change, in the Rust RFC layout. The process and the index are `blueprints/README.md`. |
 | `blueprints/plans/` | Enhancement plans: plans several agents execute in parallel, with milestones, test plan, ship criteria, and a status log. |
 | `blueprints/legacy/` | The RFCs and EPs written before 2026-10-04, unchanged: the reasons behind the code that exists. |
 | `CHANGELOG.md` | What shipped per release, with prose Highlights for load-bearing changes. |
-| `CLAUDE.md` | Working rules for AI collaborators: pipeline shape, boundary rules, conventions. |
+| `AGENTS.md` | Working rules for AI collaborators: pipeline shape, boundary rules, conventions. `CLAUDE.md` imports it and adds what only Claude Code needs. |
 | `spec/schema/v2/` | The JSON Schemas: the source `python/matra/types.py` and `typescript/src/types.ts` are generated from with `just types`. |
 | `scripts/` | Versioned tooling: pre-commit hook, boundary check, changelog rollover, etc. |
 | `justfile` | Single source of truth for repeatable workflows. |
@@ -345,7 +346,7 @@ discussions into categories (configured in the GitHub UI):
    on `next`, where a breaking release gathers before the version moves.
    If anything fails, fix and push.
 7. The PR is reviewed against the gates in
-   [`.claude/skills/pr-review/SKILL.md`](.claude/skills/pr-review/SKILL.md).
+   [`.claude/plugins/matra-dev/skills/pr-review/SKILL.md`](.claude/plugins/matra-dev/skills/pr-review/SKILL.md).
    When CI is green and the review raises no blockers, Claude merges it and
    comments its rationale on the PR. A PR that sets a proposal's status to
    `accepted` is merged by the owner alone.
@@ -417,14 +418,14 @@ browsers Playwright names, and downloads the Emscripten release
 **ACES + antifragility:** non-negotiable. ACES (Adaptable, Composable,
 Extensible) is the structural design philosophy; antifragility is the
 operational discipline (size caps, panic boundaries, atomic ops, TOCTOU
-closure). See `.claude/skills/aces/SKILL.md` and
-`.claude/skills/resilience-floor/SKILL.md`. Every structural change is
+closure). See `.claude/plugins/matra-dev/skills/aces/SKILL.md` and
+`.claude/plugins/matra-dev/skills/resilience-floor/SKILL.md`. Every structural change is
 checked against the ACES boundary test; every new I/O or external-library
 boundary is checked against the antifragile checklist.
 
 **Boundary rules:** non-negotiable. See
 [`site/content/reference/boundary-rules.md`](site/content/reference/boundary-rules.md) for the
-canonical eight rules and how each is enforced; `CLAUDE.md` carries the
+canonical eight rules and how each is enforced; `AGENTS.md` carries the
 summary. `scripts/check-boundaries.sh` checks seven of them with the semgrep
 rules in `.semgrep/` and runs from `just check`, the optional pre-commit hook
 and the `Boundary check` CI job; install the pinned semgrep once with
@@ -469,10 +470,13 @@ When you (a human) open a PR with Claude's help:
 - The same review and CI gates apply.
 
 If you want to work on matra with Claude Code on your machine, the
-`.claude/` directory in this repo is preloaded with the agent
-definitions, the skills, and the rejected designs, and `CLAUDE.md`
-points it at the design record in `blueprints/`. Claude Code will read
-those automatically.
+`matra-dev` plugin in `.claude/plugins/` holds the agent definitions,
+the skills and the formatter hook, and `AGENTS.md` points it at the
+design record in `blueprints/`. Claude Code loads both once you trust
+the folder; there is nothing to install. Start it at the repository
+root: from a subdirectory the plugin does not load. Codex and other
+agents read the same `AGENTS.md`, and the same skills through
+`.agents/skills`.
 
 ---
 

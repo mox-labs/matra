@@ -1,4 +1,5 @@
 ---
+name: review
 description: Multi-agent review of the current PR or branch state
 allowed-tools: Read, Glob, Grep, Bash(git diff:*), Bash(git status:*), Bash(git log:*), Bash(gh pr view:*), Bash(gh pr diff:*)
 ---
