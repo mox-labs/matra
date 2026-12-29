@@ -58,6 +58,6 @@ All three return the same shape: a struct in Rust, a read-only `Document` that r
 
 **Write against it.** [Programming model](./explanation/programming-model.md) is the surface: `Input`, `Engine`, ports, bounds, and what Python exposes. [Pragmatics](./explanation/pragmatics.md) answers the choices you have to make.
 
-**Get it running.** [Installation](./tutorials/installation.md), then [Rust](./guides/rust.md), [Python](./guides/python.md), or [CLI](./guides/cli.md).
+**Get it running.** [Installation](./tutorials/installation.md), then [Rust](./guides/rust.md), [Python](./guides/python.md), [TypeScript](./reference/typescript.md), or [CLI](./guides/cli.md).
 
 **Look something up.** [What matra gives you](./capabilities.md) lists every field and function the pipeline returns.

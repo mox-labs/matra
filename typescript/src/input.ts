@@ -3,7 +3,10 @@ import type { Block } from './types.ts';
 
 export type { Format };
 
-/** What the engine reads from an `Input`, whose own surface does not say. */
+/**
+ * What the engine reads from an `Input`, whose own surface does not say.
+ * @internal
+ */
 export let contents: (input: Input) => { input: Uint8Array; format: Format | undefined };
 
 /** One document to analyze. It is read when it is analyzed, not when it is made. */

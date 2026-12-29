@@ -1,0 +1,201 @@
+{
+  "generator": {
+    "matra": "0.3.0",
+    "udpipe_model": {
+      "name": "english-ewt-ud-2.5-191206",
+      "sha256": "784bd0fa85e3d831fd02a55290d0acfd05c953159dc38cc33d52e1b28add9957"
+    }
+  },
+  "page": "guides/typescript.md",
+  "paragraphs": [
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.54,
+      "readability_grade": 6.985,
+      "sentences": 3,
+      "text": "Install matra from npm, give it the parsing model, and analyze text in a Node.js program or in a page. matra runs as WebAssembly in a worker, so there is no server and nothing to compile. TypeScript lists every call, type and error, and the runtimes matra is tested on.",
+      "words": 50
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.4865,
+      "readability_grade": 4.5281,
+      "sentences": 3,
+      "text": "The npm package does not contain the parsing model and never downloads one on its own. You supply it: you download the file once, and your program reads it or your site serves it. Two things follow.",
+      "words": 37
+    },
+    {
+      "compression_ratio": 0.6506,
+      "kind": "list_item",
+      "lexical_density": 0.5769,
+      "readability_grade": 6.8515,
+      "sentences": 5,
+      "text": "The model is not licensed for commercial use. matra's code is MIT. The model is a separate work from ÚFAL, Charles University, under CC BY-NC-SA 4.0. Whoever serves the file to visitors is distributing it, and its terms on attribution, sharing alike and non-commercial use apply to them. Read the license first.",
+      "words": 55
+    },
+    {
+      "compression_ratio": 0.6103,
+      "kind": "list_item",
+      "lexical_density": 0.5082,
+      "readability_grade": 7.9608,
+      "sentences": 4,
+      "text": "It is large. A page that analyzes text downloads the model, 16 MB that compression does not reduce, and then holds about 156 MB of memory until you close the engine. Load it when a visitor asks for an analysis, not when the page opens. A page that only calls summarize or keyphrases on a document analyzed elsewhere needs no model.",
+      "words": 61
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "Start in an empty directory, with Node.js 26:",
+      "words": 8
+    },
+    {
+      "compression_ratio": 0.6477,
+      "kind": "paragraph",
+      "lexical_density": 0.5294,
+      "readability_grade": 9.0871,
+      "sentences": 2,
+      "text": "matra checks the file against a pinned SHA-256 before it loads it and refuses any other, so a download that was cut short fails as model_invalid. If you have used matra from Python, Rust or the command line, the same file is already in ~/.local/share/matra/models/, or where matra config show says.",
+      "words": 52
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 1.0,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "analyze.mjs:",
+      "words": 1
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "It prints:",
+      "words": 2
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.7083,
+      "readability_grade": 7.9153,
+      "sentences": 2,
+      "text": "Until you call engine.close(), its worker keeps the process running. To analyze a file, pass its bytes: Input.bytes(await readFile('essay.md')) detects Markdown and plain text.",
+      "words": 27
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5294,
+      "readability_grade": 9.7812,
+      "sentences": 1,
+      "text": "The package carries its own types, so a typed program needs only the compiler and Node.js's types:",
+      "words": 18
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 1.0,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "tsconfig.json:",
+      "words": 1
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": 6.7271,
+      "sentences": 2,
+      "text": "A failure matra reports is a MatraError. Branch on its kind, not its message:",
+      "words": 15
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 1.0,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "failures.ts:",
+      "words": 1
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "It prints:",
+      "words": 2
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5517,
+      "readability_grade": 6.7478,
+      "sentences": 2,
+      "text": "A page needs a bundler, which finds the worker and the two .wasm files inside the package and gives each an address. This one uses Vite, with no configuration:",
+      "words": 29
+    },
+    {
+      "compression_ratio": 0.5652,
+      "kind": "paragraph",
+      "lexical_density": 0.4483,
+      "readability_grade": 8.0224,
+      "sentences": 3,
+      "text": "Vite serves what is in public/ from the root of the site, so the page reads the model from your own origin. The model's publisher refuses requests from other sites, so a page cannot fetch it from there. If the file is on another origin of yours, that server has to allow the page with a CORS header.",
+      "words": 60
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 1.0,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "index.html:",
+      "words": 1
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 1.0,
+      "readability_grade": null,
+      "sentences": 1,
+      "text": "main.ts:",
+      "words": 1
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5926,
+      "readability_grade": 4.0972,
+      "sentences": 2,
+      "text": "Open the address it prints and press Analyze: the page says 8 words, 2 sentences. npx vite build writes the site to dist/, the model with it.",
+      "words": 27
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5161,
+      "readability_grade": 5.9497,
+      "sentences": 2,
+      "text": "The engine is loaded once and kept, because loading takes about a second after the download. Call engine.close() when the page is done with it, and the memory is given back.",
+      "words": 31
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5682,
+      "readability_grade": 5.4351,
+      "sentences": 3,
+      "text": "matra is tested with Vite 8. Other bundlers are untested; one has to turn new Worker(new URL('./worker.js', import.meta.url)) and new URL('x.wasm', import.meta.url) into files it serves. Importing matra from a CDN does not work: a browser does not start a worker from another origin.",
+      "words": 47
+    }
+  ]
+}

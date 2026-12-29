@@ -1,6 +1,6 @@
 # One core, three install routes
 
-matra is one Rust core published three ways: a library on crates.io, a command-line binary built from the same crate, and a Python package on PyPI. The routes differ in what they compile and what they print about themselves, and not in what an analysis returns. This page explains why the install commands look as they do. [Install matra](../tutorials/installation.md) has the steps and [Platforms and models](../reference/platforms.md) the facts.
+matra is one Rust core published on three registries: on crates.io as a library and a command-line binary built from the same crate, on PyPI as a Python package, and on npm as a package for Node.js and the browser. The routes differ in what they compile and what they print about themselves, and not in what an analysis returns. This page explains why the install commands look as they do. [Install matra](../tutorials/installation.md) has the steps and [Platforms and models](../reference/platforms.md) the facts.
 
 ## One program behind every `matra` command
 
@@ -8,13 +8,15 @@ The `matra` command the Python package installs is not a Python program. From 0.
 
 ## Why every install line names a version
 
-An unpinned install line takes whatever the registry hands out. Today that is 0.3.x on both registries, and it will not stay that way. 0.1.0 is also still published, and its `matra` is the separate Python implementation above. So is 0.2, whose surface 0.3.0 renamed throughout. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.
+An unpinned install line takes whatever the registry hands out. Today that is 0.3.x on crates.io and PyPI, and it will not stay that way. 0.1.0 is also still published, and its `matra` is the separate Python implementation above. So is 0.2, whose surface 0.3.0 renamed throughout. The failure an unpinned line risks is not an error: the install succeeds and gives you a program these pages do not describe, so its version banner and its output do not match theirs.
 
 The Python lines take a floor, `'matra>=0.3'`, because what they claim holds for 0.3.0 and every release after it, and an exact pin would still name 0.3.0 after a later release ships. The cargo lines take a caret requirement, `matra@0.3` and `--version '^0.3'`, which is how cargo states a version. Cargo reads a change in the first non-zero component as breaking, so the caret accepts 0.3.0 and later 0.3 releases and stops short of 0.4.0, which a floor would not.
 
 ## Same program, different builds
 
 The two banners differ, and both are correct. The CLI binary from `cargo install` is built with the features the command line needs, `udpipe` and `cli`. The wheel is built with `python` and `model2vec` on top, because the Python package also carries the library, embedding included. `matra --version` prints the version and then the features of the build that is running, so a report quoting it says which build produced a result. Every analysis command behaves the same in both.
+
+The npm package is a third build of the same core, and has no command. Its parser is UDPipe from the same source, compiled to WebAssembly, so a document it returns is the one the other routes return. It differs in one thing its caller sees: it never fetches the model, because a page cannot fetch it from its publisher and its license is not matra's to accept for you.
 
 Free-threaded CPython is the one interpreter the wheels do not reach, and the reason is a tag, not a platform. The wheels are built once per platform against the CPython stable ABI and tagged `abi3`, which every GIL-enabled CPython from 3.12 accepts. A free-threaded interpreter accepts `abi3t` instead, so it falls back to building from source even where a wheel exists.
 

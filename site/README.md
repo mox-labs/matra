@@ -76,9 +76,9 @@ one kind of need, in `SUMMARY.md` in this order, with the roadmap after them.
 | Part | Serves | Holds |
 |---|---|---|
 | Tutorials | learning by doing | a first analysis walked through on a short text |
-| How-to guides | a goal the reader already has | installing matra, the six worked examples, titled as goals, clustering sentences by meaning, handing matra to an agent, and installing the model behind a TLS-intercepting proxy |
+| How-to guides | a goal the reader already has | installing matra, the six worked examples, titled as goals, clustering sentences by meaning, analyzing text in Node.js or a page, handing matra to an agent, and installing the model behind a TLS-intercepting proxy |
 | Explanation | understanding | the introduction, concepts, situation model, programming model, the install routes, the clustering threshold, pragmatics, how matra runs, and how matra is maintained |
-| Reference | looking something up | what matra gives you, the domain model, platforms and models, semantic clusters, the Rust, Python and CLI surfaces, methodology, errors, boundary rules |
+| Reference | looking something up | what matra gives you, the domain model, platforms and models, semantic clusters, the Rust, Python, TypeScript and CLI surfaces, methodology, errors, boundary rules |
 
 Where a page was not obviously one kind, the call and its reason:
 

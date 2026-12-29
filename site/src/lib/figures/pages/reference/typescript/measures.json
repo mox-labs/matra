@@ -1,0 +1,111 @@
+{
+  "generator": {
+    "matra": "0.3.0",
+    "udpipe_model": {
+      "name": "english-ewt-ud-2.5-191206",
+      "sha256": "784bd0fa85e3d831fd02a55290d0acfd05c953159dc38cc33d52e1b28add9957"
+    }
+  },
+  "page": "reference/typescript.md",
+  "paragraphs": [
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.6,
+      "readability_grade": 5.2233,
+      "sentences": 3,
+      "text": "The npm package matra: its calls, types, errors, limits and tested runtimes. Analyze text in Node.js or a web page has the steps, from the install to a working page.",
+      "words": 31
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.625,
+      "readability_grade": 9.615,
+      "sentences": 2,
+      "text": "The package says what Rust and Python say, in TypeScript's case. Every call returns a promise, because the parser runs in a worker, and a Document is plain data: the JSON matra analyze --json prints as result, with no methods.",
+      "words": 41
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5294,
+      "readability_grade": 11.1694,
+      "sentences": 1,
+      "text": "clusters, a file or directory input, and configuration are in Rust, Python and the command line only.",
+      "words": 17
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.6,
+      "readability_grade": 4.4533,
+      "sentences": 2,
+      "text": "A closed engine does not reopen. In Node.js an open engine keeps the process running.",
+      "words": 15
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5526,
+      "readability_grade": 6.1184,
+      "sentences": 3,
+      "text": "format is markdown, plain_text or blocks. Pass a file's bytes rather than its decoded text, so that text that is not UTF-8 is reported and not replaced. Spans count UTF-8 bytes, not the units of a JavaScript string.",
+      "words": 42
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5217,
+      "readability_grade": 5.3124,
+      "sentences": 4,
+      "text": "doc may come from anywhere matra wrote it: this package, a file of matra analyze --json, a server running Python. The result's provenance is what that document says of itself. Both run on the calling thread. A document may be at most 64 MiB of JSON.",
+      "words": 47
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.54,
+      "readability_grade": 8.61,
+      "sentences": 3,
+      "text": "A panic, or a stop inside the parser, closes the engine: the call that met it rejects with that error, and every later call with a MatraClosedError. An ordinary failure leaves the engine working. Each class sets its own name, for a program that holds two copies of the package.",
+      "words": 50
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.7059,
+      "readability_grade": 7.4435,
+      "sentences": 2,
+      "text": "limits holds the bounds Rust's domain::limits holds, in TypeScript's case: limits.maxInputBytes is 8,388,608. No setting changes one.",
+      "words": 20
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.551,
+      "readability_grade": 4.1414,
+      "sentences": 3,
+      "text": "The parser needs a WebAssembly instruction for exceptions that is recent, so an older runtime fails to load it with a CompileError. Node.js 24.0.0 does; 24.24.0 and 22.24.0 ran the guide's first program when tried by hand. Safari itself, phones, other bundlers, Deno, Bun and edge runtimes are untested.",
+      "words": 50
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5172,
+      "readability_grade": 6.0834,
+      "sentences": 2,
+      "text": "The model is by ÚFAL, Charles University, under CC BY-NC-SA 4.0, which does not permit commercial use; Model licenses has its source. The package holds no copy of it.",
+      "words": 31
+    },
+    {
+      "compression_ratio": 0.5947,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": 5.9386,
+      "sentences": 6,
+      "text": "The compiled JavaScript and its type declarations in src/, and in wasm/ the two modules, matra_bg.wasm and udpipe.wasm, each with the notices of what is compiled into it. It has no dependencies. package.json exports one entry, which is Node.js's in Node.js and the browser's elsewhere. npm shows the build each version came from; Verifying a release has the check to run yourself.",
+      "words": 64
+    }
+  ]
+}

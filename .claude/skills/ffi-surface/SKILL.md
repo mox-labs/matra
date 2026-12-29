@@ -165,8 +165,18 @@ When pyo3 releases 0.30, bump both pyo3 and pythonize together. The migration ar
 
 `just typescript` builds it and runs `typescript/test/` in Node.js and three browser engines.
 
+### The npm package
+
+`scripts/build-npm.sh` writes `target/npm/matra-VERSION.tgz` from it, and `just npm-package` also installs and uses it.
+
+- **Compiled, not bundled.** `tsc` writes a `.js` and a `.d.ts` per file, so the caller's bundler sees each `new URL('…', import.meta.url)` whole and serves the worker and both `.wasm` files. Keep those literals: a computed name is a file a bundler does not find.
+- **What is not public is `@internal`**, and `stripInternal` drops it from the declarations. An internal type in a public signature is a compile error in a strict caller, which `typescript/test/tarball.ts` catches because it does not skip checking the package's declarations.
+- **One entry, two conditions**: `node` for Node.js, `default` for everything else. The Node.js worker starts without the program's own flags.
+- **Notices are generated**: `scripts/build-udpipe.sh` writes the parser's, `scripts/crate-notices.ts` the crates' that `Cargo.lock` resolves for this build. A new crate needs nothing here unless it ships no licence file, which fails the build.
+- **Never the model**: the build fails if the tarball has room for it.
+
 ## What this skill won't tell you
 
 - General Rust design — that's `rust-craft`.
 - Test strategy for FFI code — that's `testing` (CI builds the wheel and imports it).
-- What the TypeScript package becomes: that is EPR-0007.
+- What follows the TypeScript package, the component and the playground: that is EPR-0007.
