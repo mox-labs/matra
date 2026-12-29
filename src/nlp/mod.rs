@@ -11,8 +11,14 @@
 //! [`Token`]: domain::Token
 //! [`Identity`]: domain::Identity
 
+// What every build of UDPipe shares, so compiled without `udpipe`, which
+// is the only build that uses it today.
+#[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
+mod pin;
 #[cfg(feature = "udpipe")]
 pub(crate) mod udpipe;
+#[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
+mod words;
 
 use crate::domain;
 

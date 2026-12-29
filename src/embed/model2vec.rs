@@ -119,7 +119,7 @@ fn potion_dir(models_dir: &Path) -> PathBuf {
 /// A pinned artifact set: what it is called, how many bytes it is, the
 /// digest it must satisfy, where its three files come from in
 /// [`ARTIFACT_FILES`] order, and the terms it is published under. A test
-/// pins a fixture of its own through the same shape, as `nlp/udpipe.rs`
+/// pins a fixture of its own through the same shape, as `nlp/pin.rs`
 /// does with its own `Pin`.
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Debug, Clone, Copy)]

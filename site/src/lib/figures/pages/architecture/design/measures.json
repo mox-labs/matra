@@ -117,12 +117,12 @@
       "words": 87
     },
     {
-      "compression_ratio": 0.5574,
+      "compression_ratio": 0.5567,
       "kind": "paragraph",
       "lexical_density": 0.5679,
-      "readability_grade": 8.0306,
+      "readability_grade": 7.7392,
       "sentences": 5,
-      "text": "The cached file is then checked against a size constant, 16,309,608 bytes, and a SHA-256 constant pinned in nlp/udpipe.rs. A size mismatch fails before the file is hashed. A mismatch downloads the model, and a download that also fails the digest is retried once, so a call makes at most two downloads. The file is replaced only if downloaded bytes verify; if both downloads fail, the call returns Error::ModelInvalid and leaves the old file untouched. An unverified model is never loaded.",
+      "text": "The cached file is then checked against a size constant, 16,309,608 bytes, and a SHA-256 constant pinned in nlp/pin.rs. A size mismatch fails before the file is hashed. A mismatch downloads the model, and a download that also fails the digest is retried once, so a call makes at most two downloads. The file is replaced only if downloaded bytes verify; if both downloads fail, the call returns Error::ModelInvalid and leaves the old file untouched. An unverified model is never loaded.",
       "words": 83
     },
     {

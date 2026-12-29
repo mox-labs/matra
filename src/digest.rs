@@ -14,6 +14,44 @@ pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
     hex(&Sha256::digest(bytes))
 }
 
+/// Whether bytes fed in pieces are a pinned artifact: its size, then its
+/// digest. Pieces, so a build that cannot hold a whole model beside its
+/// loader's copy can still check it.
+#[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
+pub(crate) struct Check<'a> {
+    size: u64,
+    sha256: &'a str,
+    seen: u64,
+    hasher: Sha256,
+}
+
+#[cfg_attr(not(feature = "udpipe"), allow(dead_code))]
+impl<'a> Check<'a> {
+    /// A check against a size in bytes and a SHA-256 in hex.
+    pub(crate) fn new(size: u64, sha256: &'a str) -> Self {
+        Self {
+            size,
+            sha256,
+            seen: 0,
+            hasher: Sha256::new(),
+        }
+    }
+
+    /// Take the next piece. Bytes past the pinned size are counted and
+    /// not hashed, since the check has already failed.
+    pub(crate) fn update(&mut self, piece: &[u8]) {
+        self.seen += piece.len() as u64;
+        if self.seen <= self.size {
+            self.hasher.update(piece);
+        }
+    }
+
+    /// Whether everything fed is the pinned artifact.
+    pub(crate) fn passes(self) -> bool {
+        self.seen == self.size && hex(&self.hasher.finalize()).eq_ignore_ascii_case(self.sha256)
+    }
+}
+
 /// Lowercase hex of a digest, two characters per byte, leading zeros
 /// kept, so a pin written from `sha256sum` output compares equal.
 ///
@@ -31,6 +69,25 @@ pub(crate) fn hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// However the bytes are cut, the answer is about the whole.
+    #[test]
+    fn a_check_reads_pieces_as_the_whole() {
+        let passes = |size, pieces: &[&[u8]]| {
+            let sha256 = sha256_hex(b"abc");
+            let mut check = Check::new(size, &sha256);
+            for piece in pieces {
+                check.update(piece);
+            }
+            check.passes()
+        };
+        assert!(passes(3, &[b"abc"]));
+        assert!(passes(3, &[b"a", b"", b"bc"]));
+        assert!(!passes(3, &[b"ab"]), "short");
+        assert!(!passes(3, &[b"abc", b"d"]), "long");
+        assert!(!passes(3, &[b"abd"]), "same size, other bytes");
+        assert!(!passes(4, &[b"abc"]), "right digest, wrong size");
+    }
 
     /// The vector is the FIPS 180-2 SHA-256 of "abc".
     #[test]

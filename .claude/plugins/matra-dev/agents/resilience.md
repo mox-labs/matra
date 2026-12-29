@@ -68,7 +68,7 @@ The previous magic `< 20` ceiling on tree depth was a covered-up bug; do not rei
 
 ### Hash pinning
 
-`ENGLISH_MODEL_SHA256` in `nlp/udpipe.rs` is the hash of the trusted model. `scripts/fetch-model-hash.sh` refreshes it when the model version changes. The hash is the trust anchor; never relax this gate.
+`ENGLISH_MODEL_SHA256` in `nlp/pin.rs` is the hash of the trusted model. `scripts/fetch-model-hash.sh` refreshes it when the model version changes. The hash is the trust anchor; never relax this gate.
 
 ## The Taleb principles you internalize
 
