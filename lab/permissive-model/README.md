@@ -206,16 +206,68 @@ the shipped model on UDPipe 1.4.0 it gives 78.60, 80.41 and 77.22. By that
 scorer the trained model is 0.83 lower on sentence splitting, the largest
 difference either scorer finds, and 0.13 and 0.24 higher on UAS and LAS.
 
+### Field by field
+
+On 2026-12-29 the trained model's output was compared with the shipped
+parser's on every field matra returns, by resampling the 316 test documents
+for both at once ([method](../field-accuracy/README.md#comparing-two-parsers)):
+
+    d=~/.cache/matra-lab/permissive-model/en_ewt-ud2.5-udpipe1.4.0-20261130
+    lab/field-accuracy/run.sh $d/trained.test.conllu
+    lab/field-accuracy/run.sh $d/trained.test.conllu $d/shipped.test.conllu
+
+**The cut.** The trained output was made by the UDPipe command line over the
+whole file (`whole`), while matra gives the parser one document at a time
+(`plain`), so the first command mixes a change of model with a change of cut.
+The second command removes that: its baseline is the shipped model's output
+from the same command line and the same cut. Comparing the shipped model's two
+cuts with each other shows what the cut does alone: no token or sentence field
+is told apart, but the sentence boundary moves by 0.05, `passive` by 0.91,
+and three rows for single relations and one document number are told apart.
+The second command is the fair comparison of the models. Neither says what matra would return with the
+trained model, since matra has not run it.
+
+Change in F1, trained less shipped, with its 95% interval:
+
+| Field | Same cut (`whole`) | Against matra's `plain` |
+|---|---|---|
+| sentence boundary | -0.60 (-2.02 to 0.75) | -0.65 (-2.12 to 0.80) |
+| `head and dep` | +0.21 (-0.42 to 0.86) | +0.24 (-0.35 to 0.86) |
+| `lemma` | +0.07 (-0.09 to 0.22) | +0.06 (-0.08 to 0.21) |
+| `pos` | +0.09 (-0.06 to 0.24) | +0.11 (-0.04 to 0.27) |
+| `negations` | -0.59 (-2.66 to 1.18) | -0.59 (-2.66 to 1.18) |
+| `modals` | +0.25 (-0.76 to 1.42) | +0.25 (-0.76 to 1.42) |
+| `passive` | -3.64 (-8.34 to 0.65) | -2.73 (-7.61 to 2.81) |
+| `clausal_complements` | -0.06 (-4.43 to 4.35) | -0.24 (-4.78 to 3.96) |
+
+- **No token field and no sentence field is told apart**, on either
+  comparison, so the overall scores in the table above do not show that either
+  model is better.
+- Told apart on both: `NumType` (+3.10), the relation `parataxis` (+8.76 alone
+  and +7.49 with its head, same cut) and `obl` (+1.92), all better. Told apart
+  on one only: `ccomp` better and the error of `sentence_length_std` worse on
+  the same cut, `discourse` with its head worse against `plain`. These are a
+  few of the 104 rows with enough cases to judge, where some are expected by
+  chance.
+- `passive` is the one to watch. It is not shown worse, but the interval
+  reaches a loss of 8 points.
+
+By the acceptance [suggested there](../field-accuracy/README.md#what-acceptance-could-look-like),
+this model would not pass yet: it has not been run through matra on the `plain`
+cut, and the sentence boundary could be lower by 2 points, where the
+suggestion allows 1.
+
 **What this does not show.**
 
-- Whether any difference in the table is more than one run's luck. This is
-  one run, and whether a second run of the same command gives the same model
+- Whether a second training run would do the same. This is one run, the
+  intervals above cover the choice of test documents and not the luck of
+  training, and whether a second run of the same command gives the same model
   was not tried.
 - Whether the trained model is good enough to ship. No threshold was set
   before the run, so the table is a measurement and not a passed test.
-- How the trained model scores through matra. The comparison above is made
-  by the UDPipe command line, not by `run.sh`, and it is the `whole` cut,
-  not the `plain` one a caller gets.
+- How the trained model scores through matra. Its parse was made by the
+  UDPipe command line on the `whole` cut, not the `plain` one a caller gets.
+  matra derived the fields from that parse and did not run the model.
 
 ## Not established
 
