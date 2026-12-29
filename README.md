@@ -6,7 +6,7 @@
 
 NLP library. Text in, structured analysis out.
 
-UDPipe-based structured parse (full CoNLL-U: tokens, lemmas, POS, dependency trees), base text metrics (readability, lexical density, compression), summarization (TF-IDF, TextRank), and keyphrase extraction (RAKE, YAKE). Rust core with Python bindings via PyO3.
+UDPipe-based structured parse (full CoNLL-U: tokens, lemmas, POS, dependency trees), base text metrics (readability, lexical density, compression), summarization (TF-IDF, TextRank), and keyphrase extraction (RAKE, YAKE). Rust core with Python bindings via PyO3, and the same core and parser in WebAssembly for Node.js and the browser.
 
 If you are an agent, run `uvx 'matra>=0.3' --skill`, which needs nothing installed, or `matra --skill` if you already have the binary. Either way the program prints [`skills/matra/SKILL.md`](https://github.com/mox-labs/matra/blob/main/skills/matra/SKILL.md) out of its own binary, so the text always matches the version you are running. Keep the version floor: 0.2's command line spells its commands and its JSON differently, and 0.1.0's has no `--skill` at all.
 
@@ -45,6 +45,9 @@ cargo install matra --version '^0.3' --features cli
 
 # Python library and the matra command
 pip install 'matra>=0.3'
+
+# TypeScript library, for Node.js and the browser
+npm install matra@0.4
 ```
 
 Each command names a version for the reason the `uvx` line above does. A bare `cargo add matra` or `pip install matra` takes whatever the registry hands out, which is 0.3.x today and will not stay that way, and 0.1.0 and 0.2 are still there for anything already pinned to them: that route does not fail, it succeeds and gives you a different program. The Python routes take a floor, and `uv add 'matra>=0.3'` is that same floor for uv. The cargo routes take a caret requirement, which is how cargo states a version, so they accept 0.3.0 or a later release semver-compatible with it and stop short of 0.4.0. Coming from 0.2, read [Migrate from 0.2 to 0.3](https://mox-labs.github.io/matra/guides/migrate-to-0-3.html) first: nothing keeps its old name.
@@ -102,6 +105,19 @@ for item in engine.analyze_all(dir="docs/"):   # lazily, one item per file
 ```
 
 A `Document` is read-only and reads as its JSON (`doc.to_dict()` for the whole). Python spells every word Rust spells: `analyze(text=, file=, bytes=, blocks=, format=)` for the `Input` constructors, and `method=` for the `_with` forms.
+
+## Usage (TypeScript)
+
+```ts
+import { Engine, Input, summarize } from 'matra';
+
+const engine = await Engine.load({ model: '/english-ewt-ud-2.5-191206.udpipe' });
+const doc = await engine.analyze(Input.text('The report was filed without comment.'));
+const summary = await summarize(doc);
+engine.close();
+```
+
+The npm package neither holds nor downloads the parsing model: you serve the file, or pass its bytes. It is 16 MB and licensed for non-commercial use. [Analyze text in Node.js or a web page](https://mox-labs.github.io/matra/guides/typescript.html) goes from an empty directory to both.
 
 ## Usage (CLI)
 

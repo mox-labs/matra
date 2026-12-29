@@ -14,7 +14,8 @@
 #                            in the built SvelteKit site, fragments included.
 #   2. Orphan detect:       every page under site/content/ is referenced in SUMMARY.md.
 #   3. Type-name parity:    every backtick-inline PascalCase identifier in site/content/
-#                            and skills/ either exists as an identifier in src/,
+#                            and skills/ either exists as an identifier in src/
+#                            or typescript/src/,
 #                            or is on the external-types allowlist below. Catches
 #                            rename drift. blueprints/ is exempt, explicitly
 #                            (gate3_exempt below), although the docsite renders
@@ -139,12 +140,14 @@ echo "=== Gate 3: type-name parity ==="
 # probably miscalibrated.
 external_allowlist=$(cat <<'EOF'
 Arc
+ArrayBuffer
 AttributeError
 BaseException
 Edit
 Bound
 Box
 Clone
+CompileError
 Copy
 Debug
 Default
@@ -187,6 +190,7 @@ TryFrom
 TryInto
 TypeError
 TypedDict
+Uint8Array
 ValueError
 Vec
 Write
@@ -358,9 +362,9 @@ while IFS=' ' read -r scope name; do
     if grep -Fxq -- "$name" <<<"$planned_allowlist"; then
         continue
     fi
-    # Word-boundary grep across src/. If the name appears anywhere as a word,
+    # Word-boundary grep across src/ and the TypeScript package's. If the name appears anywhere as a word,
     # we accept it (struct, enum, variant, fn, const, pyclass, doc-comment).
-    if rg -q --word-regexp --fixed-strings -e "$name" src/; then
+    if rg -q --word-regexp --fixed-strings -e "$name" src/ typescript/src/; then
         continue
     fi
     unknown+=("$name")

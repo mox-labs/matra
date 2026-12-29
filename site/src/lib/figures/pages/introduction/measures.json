@@ -92,11 +92,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.6667,
+      "lexical_density": 0.7,
       "readability_grade": null,
       "sentences": 2,
-      "text": "Get it running. Installation, then Rust, Python, or CLI.",
-      "words": 9
+      "text": "Get it running. Installation, then Rust, Python, TypeScript, or CLI.",
+      "words": 10
     },
     {
       "compression_ratio": null,
