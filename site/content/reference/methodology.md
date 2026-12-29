@@ -8,7 +8,7 @@ Related pages: [Domain types](domain-types.md) for the fields these values live 
 
 ### Model identity
 
-The English model is pinned in `src/nlp/udpipe.rs`.
+The English model is pinned in `src/nlp/pin.rs`.
 
 | Property | Value |
 |---|---|

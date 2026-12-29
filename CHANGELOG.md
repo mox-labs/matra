@@ -52,6 +52,7 @@ those by hand.
 - `python/matra/types.py` is generated from `spec/schema/v2/`, by the step that writes the TypeScript types (`just types`), and `just check` and CI fail when either differs from what the schemas generate. Its prose moved into the schemas' `description`s, so `matra --schema` prints it too. Every name keeps its import and its runtime shape. One annotation widens: `HearstPair["pattern"]` is `HearstPattern | str`, because the schema calls the patterns an open set.
 - `ReadBlock::paragraph` is refused with `paragraph_text_mismatch` when its text is not everything its span covers. A text that was only the start of the span passed the check, against the documented contract. No reader matra ships did this.
 - The schemas gained the names the types need: `ErrorKind`, `ErrorDetails` and `DocumentError` in the error schema, `HearstPattern` in the document schema, and `HeadingBlock` and `ParagraphBlock` where the blocks schema said `Heading` and `Paragraph`. They accept and refuse what they did before. The document and error schemas now reserve two names: no 2.x minor adds a top-level `kind` to a document or a `provenance` to a failed item.
+- The mapping from UDPipe's words to matra's tokens, and the pinned model's name, size, digest and licence, moved out of the UDPipe adapter into crate-private modules that compile without the `udpipe` feature, so a second build of the parser can use the same ones (EPR-0007, milestone 3).
 
 ### Fixed
 
