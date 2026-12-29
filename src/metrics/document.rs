@@ -25,7 +25,7 @@ pub(crate) fn compute(analysis: &mut Document) {
     let paragraph_count = analysis.paragraphs().count();
 
     let mean_sentence_length =
-        (total_sentences > 0).then(|| total_words as f64 / total_sentences as f64);
+        (total_sentences > 0).then_some(total_words as f64 / total_sentences as f64);
     let sentence_length_std = sample_std(&lengths);
     let passive_ratio = (total_sentences > 0).then(|| {
         analysis.sentences().filter(|s| s.passive).count() as f64 / total_sentences as f64
