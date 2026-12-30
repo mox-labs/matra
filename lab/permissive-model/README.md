@@ -3,11 +3,12 @@
 The parsing model matra ships, `english-ewt-ud-2.5-191206`, is licensed CC
 BY-NC-SA 4.0, so a parse made with it cannot go into commercial work. The
 roadmap plans a model trained on the same treebank under terms that allow
-that. One model has been trained, by the publisher's recipe: it scores
-within one point of the shipped model on every metric. It is not shipped,
-and no licence has been chosen for it. This page holds what was established
-before that run, each fact beside the page it was read on, and then
-[the run](#the-first-run), so the proposal that adds a model can cite both.
+that. Five have been trained, by the publisher's recipe: they
+[score about the same as the shipped model](#five-runs). None is shipped,
+and no licence has been chosen. This page holds what was established
+before the runs, each fact beside the page it was read on, and then
+[the first run](#the-first-run) and [the repeats](#five-runs), so the
+proposal that adds a model can cite both.
 
 Every quoted line was read at its address on 2026-11-29. None of this is
 legal advice, and the licence a trained model is released under is the
@@ -250,7 +251,8 @@ Change in F1, trained less shipped, with its 95% interval:
   few of the 104 rows with enough cases to judge, where some are expected by
   chance.
 - `passive` is the one to watch. It is not shown worse, but the interval
-  reaches a loss of 8 points.
+  reaches a loss of 8 points. [Five runs](#five-runs) later, it is not a
+  pattern.
 
 By the acceptance [suggested there](../field-accuracy/README.md#what-acceptance-could-look-like),
 this model would not pass yet: it has not been run through matra on the `plain`
@@ -259,22 +261,65 @@ suggestion allows 1.
 
 **What this does not show.**
 
-- Whether a second training run would do the same. This is one run, the
-  intervals above cover the choice of test documents and not the luck of
-  training, and whether a second run of the same command gives the same model
-  was not tried.
 - Whether the trained model is good enough to ship. No threshold was set
   before the run, so the table is a measurement and not a passed test.
 - How the trained model scores through matra. Its parse was made by the
   UDPipe command line on the `whole` cut, not the `plain` one a caller gets.
   matra derived the fields from that parse and did not run the model.
 
+## Five runs
+
+On 2026-12-30 the recipe was run five times at once, one thread each, to
+separate the model from the luck of training. One run used the recipe's own
+random seeds; four set both the tokenizer's and the parser's generator to
+43, 44, 45 and 46, through a two-line change to UDPipe's source that reads
+the seed from the environment. Everything else was as in the first run. The
+five took 7 to 8 hours together.
+
+**Training repeats exactly.** The run on the recipe's own seeds gave the first
+run's model byte for byte (`d4fa82eb...`).
+
+Here each of the 316 test documents is parsed on its own, as matra does it.
+Made this way, the shipped model's parse equals matra's own in every token,
+so this is the `plain` cut. F1 in percent:
+
+| Field | Shipped | Recipe | 43 | 44 | 45 | 46 |
+|---|---|---|---|---|---|---|
+| `head and dep` | 77.04 | 77.26 | **78.05** | **77.86** | 77.55 | 77.20 |
+| `head` | 80.41 | 80.54 | **81.32** | **81.24** | 80.85 | 80.47 |
+| `pos` | 93.30 | 93.42 | 93.43 | **93.50** | 93.36 | 93.40 |
+| `lemma` | 95.45 | 95.54 | 95.52 | **95.60** | 95.46 | 95.52 |
+| sentence boundary | 78.60 | 77.77 | 79.06 | 77.70 | 77.81 | 78.43 |
+| `passive` | 79.09 | 78.18 | 80.18 | 78.73 | 80.00 | 77.68 |
+| `negations` | 92.90 | 92.31 | 91.19 | 92.28 | 92.90 | 92.13 |
+| `modals` | 94.12 | 94.37 | 94.37 | 94.62 | 94.25 | 94.50 |
+
+Bold is told apart from the shipped model by the
+[document resampling](../field-accuracy/README.md#comparing-two-parsers).
+In this table nothing is told apart as worse. Among the other rows, four of
+the five runs have one to three that are, and different ones each time,
+except `mark`, which two runs share.
+
+- **The seed moves a score about as much as the change of model does.** The
+  five span 0.85 points on `head and dep` and 2.5 on `passive`.
+- **The loss on `passive` was one run on one cut.** Two runs are above the
+  shipped model and three below.
+- `negations` is never above the shipped model and is 1.71 lower at worst.
+  No run is told apart, but this is the field to watch now.
+- On the development set the order is less kind: by LAS the shipped model has
+  77.92 and the five have 77.55, 78.03, 77.73, 77.72 and 77.45. Better on one
+  set and level or lower on the other is what equal models look like.
+
+**Which one would be kept.** Choosing by the test scores above would inflate
+them, so the rule was set before the development scores were read: the highest
+development LAS from raw text. That is run 43, 16,318,664 bytes, SHA-256
+`d011e09ebebff11e69ef3c4d979bd898bc5537e4d3e49ab5d0559d1b92e43077`. It is in
+no repository and published nowhere.
+
 ## Not established
 
 - Whether the trained model loads in matra. It loads in the UDPipe 1.4.0
   command line, and matra's binding compiles UDPipe 1.4.1-dev, so it is
   expected to. Not run: matra loads only the model whose digest it pins.
-- Whether training is repeatable: the same command, run twice, giving the
-  same model or the same scores.
 - Which licence the trained model is released under. That is the owner's
   decision.
