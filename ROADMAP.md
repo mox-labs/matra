@@ -120,7 +120,7 @@ The pattern across all of these: capability waits for the caller that justifies 
 
 **Where it lands.** As a pin, like the first: a URL, a SHA-256 and a licence compiled into the adapter, and an id a caller names. Every document already records the parser and its model's digest in `provenance.parser`, so a reader sees which model produced a parse rather than discovering it as a shift in the numbers. Choosing by id is an addition; 0.3.0 removed loading a model file by path so that this would not be a break.
 
-**Trigger condition. FIRED.** EPR-0006 decided it. It is planned for 0.5.0. [Five models trained by the publisher's recipe](https://github.com/mox-labs/matra/tree/main/lab/permissive-model) parse about as well as the one that ships, and find negations slightly less well. None is shipped, and the licence is not chosen.
+**Trigger condition. FIRED.** EPR-0006 decided it. It is planned for 0.5.0. [Five models trained by the publisher's recipe](https://github.com/mox-labs/matra/tree/main/lab/permissive-model) parse about as well as the one that ships, and may find negations slightly less well. None is shipped, and the licence is not chosen.
 
 ## Browser playground
 

@@ -4,10 +4,9 @@ The parsing model matra ships, `english-ewt-ud-2.5-191206`, is licensed CC
 BY-NC-SA 4.0, so a parse made with it cannot go into commercial work. The
 roadmap plans a model trained on the same treebank under terms that allow
 that. Five have been trained, by the publisher's recipe: they
-[parse about as well as the shipped model](#five-runs), and find negations
-slightly less well. None is shipped,
-and no licence has been chosen. This page holds what was established
-before the runs, each fact beside the page it was read on, and then
+[parse about as well as the shipped model](#five-runs), and may find
+negations slightly less well. None is shipped, and no licence has been
+chosen. This page holds what was established before the runs, each fact beside the page it was read on, and then
 [the first run](#the-first-run) and [the repeats](#five-runs), so the
 proposal that adds a model can cite both.
 
@@ -301,19 +300,25 @@ In this table nothing is told apart as worse. Among the other rows `ccomp` is
 better in all five runs, by 3.59 to 5.95, and four runs have one to three
 rows that are worse, `mark` in two of them.
 
-The development set, scored the same way, is the check on that. Change in F1
-from the shipped model:
+The development set, scored the same way, is a second reading. It is not
+unseen: every run, the shipped model's by the same recipe, kept its best pass
+on it. Change in F1 from the shipped model:
 
 | Field, development set | Shipped | Recipe | 43 | 44 | 45 | 46 |
 |---|---|---|---|---|---|---|
 | `head and dep` | 77.71 | -0.36 | +0.12 | -0.19 | -0.18 | -0.49 |
+| `pos` | 93.75 | -0.06 | -0.06 | **-0.10** | -0.10 | **-0.11** |
 | sentence boundary | 82.48 | +0.10 | +0.17 | -0.25 | -0.86 | +0.17 |
 | `passive` | 78.06 | -1.78 | -1.14 | +1.30 | -0.50 | +0.78 |
 | `negations` | 90.58 | -1.20 | -0.62 | +0.22 | -2.00 | **-2.63** |
 | `modals` | 93.24 | **-0.82** | 0.00 | -0.41 | +0.56 | +0.28 |
+| `root_mood` | 84.05 | -0.42 | -1.10 | -0.97 | **-1.63** | **-1.49** |
 
 - **The gain on the test set does not repeat.** `head and dep` is higher in
-  all five runs on the test set, and lower in four of five here.
+  all five runs on the test set, and lower in four of five here. `pos` and
+  `root_mood` are lower in all five here, each told apart as worse twice;
+  on the test set they are higher in five and in four. `ccomp` is higher in
+  all five on both sets, told apart here only in 43.
 - **`negations` is probably a small loss.** It is lower in eight of the ten
   comparisons, level in one and higher in one, and told apart as worse once.
 - **The loss on `passive` was one run on one cut.** Across the ten it is
