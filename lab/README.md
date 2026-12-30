@@ -11,15 +11,14 @@ matra runs it: a prediction, a method, the result and one command that
 reruns it. Beside it,
 [a permissively licensed parsing model](https://github.com/mox-labs/matra/tree/main/lab/permissive-model)
 holds what was established before one was trained (the licences and the
-publisher's training recipe) and the first training run, whose model scores
-within one point of the shipped one and is not shipped. All are kept as
-plain files and are not yet set as cards on this page.
+publisher's training recipe) and five training runs, whose models parse about
+as well as the shipped one and are not shipped. All are kept as plain files and are not yet set as cards on this page.
 
 [Field accuracy](https://github.com/mox-labs/matra/tree/main/lab/field-accuracy)
 asks the question a caller has: how often is each fact matra returns right.
 It runs matra on its own parse and on the human one and compares every
-field, from a token's lemma to a sentence's negations. The strongest is
-punctuation, at 98 F1; the weakest are tree depth and clausal complements,
+field, from a token's lemma to a sentence's negations. The strongest are
+a token's place in the text and punctuation, at 98 F1 or more; the weakest are tree depth and clausal complements,
 both under 60.
 
 The Lab sits apart from the documentation on purpose. The pages under Docs

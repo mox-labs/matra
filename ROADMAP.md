@@ -25,10 +25,9 @@ matra is the first tier, deliberately. Everything it ships is deterministic and 
 
 0.4.0 shipped matra for TypeScript: an npm package that analyzes text in Node.js and in the browser. It also records which reader read a document, gives a reader of your own what matra's readers use, and answers an unreadable format the same way on every surface. [Migrate from 0.3 to 0.4](https://mox-labs.github.io/matra/guides/migrate-to-0-4.html) lists what a caller has to change.
 
-Two things are planned for 0.5.0:
+One thing is planned for 0.5.0:
 
 - **A permissively licensed parsing model**, as a second pinned model chosen by id. See [A permissively licensed parsing model](#a-permissively-licensed-parsing-model).
-- **A score for every field**: a harness that compares each field matra reports with annotations made by people. See [Accuracy of every field](#accuracy-of-every-field).
 
 Four things are planned with no version:
 
@@ -121,15 +120,7 @@ The pattern across all of these: capability waits for the caller that justifies 
 
 **Where it lands.** As a pin, like the first: a URL, a SHA-256 and a licence compiled into the adapter, and an id a caller names. Every document already records the parser and its model's digest in `provenance.parser`, so a reader sees which model produced a parse rather than discovering it as a shift in the numbers. Choosing by id is an addition; 0.3.0 removed loading a model file by path so that this would not be a break.
 
-**Trigger condition. FIRED.** EPR-0006 decided it. It is planned for 0.5.0. [A first model, trained by the publisher's recipe](https://github.com/mox-labs/matra/tree/main/lab/permissive-model), scores within one point of the one that ships on every metric. It is not shipped, and its licence is not chosen.
-
-## Accuracy of every field
-
-**What it is.** A harness that scores every field matra reports against gold annotations, which are the answers people marked by hand on the same text. Today [one measurement](https://github.com/mox-labs/matra/tree/main/lab/parser-accuracy) scores the parse on a standard test set. The fields matra derives from the parse, such as negations, modals and the passive, have tests and no accuracy score.
-
-**Where it lands.** In the Lab, beside that measurement, planned for 0.5.0. It changes no public name.
-
-**Trigger condition. FIRED.** The permissively licensed model needs it: a second model is chosen by what it does to every field a caller reads, not by its parsing score alone.
+**Trigger condition. FIRED.** EPR-0006 decided it. It is planned for 0.5.0. [Five models trained by the publisher's recipe](https://github.com/mox-labs/matra/tree/main/lab/permissive-model) parse about as well as the one that ships, and find negations slightly less well. None is shipped, and the licence is not chosen.
 
 ## Browser playground
 

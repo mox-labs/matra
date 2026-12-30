@@ -84,7 +84,8 @@ parse I expect the rule to agree with `MD` at 97 or above.
   `fetch.sh`: 316 documents, 2,077 sentences, 25,096 tokens. No development
   set was on the machine, so the code was written against small hand-made
   cases (the tests in `examples/field_accuracy.rs`) and then run on the test
-  set. It was not changed after that except to print the parser's name.
+  set. It was later rewritten to compare two parsers, and gives the same
+  scores, apart from `negations`, whose rule changed (see the result).
 - **Two documents.** `examples/field_accuracy.rs` gives each of the 316 texts
   to `Engine::analyze` under both parsers. The judged parse is the shipped
   parser's, or any CoNLL-U file. The replay is checked on every default run:
@@ -176,7 +177,8 @@ Against the prediction:
 11. Holds. `readability_grade` and `compression_ratio` are each present on one
     side only in one document, which is the word count gate.
 12. Half holds: the two weakest are as named. `pos` is not among the three
-    strongest, which are `is_punct`, `lemma` and `features`.
+    strongest in the table, which are `is_punct`, `lemma` and `features`.
+    A token's `span`, not in the table, is above them at 98.90.
 
 Every miss on a derived field was in one direction: the fields are better than
 the overall attachment score suggested. I had reasoned from the average
@@ -215,7 +217,9 @@ Each field gets the change, its 95% interval and a word:
   and the interval says how large a loss could be hidden in it.
 
 The document numbers are compared the same way on the mean size of their
-error, where less is better. The same-boundary rows are left out, since each
+error, where less is better. A document where a parser gives no value is left
+out of that parser's mean only, so the two means can differ by a document or
+two. The same-boundary rows are left out, since each
 parser has its own sentences there. A row marked `few` is not to be judged.
 A parser compared with itself gives zero in every row, and a test holds that.
 
@@ -264,7 +268,7 @@ The first use of it, on the one trained model, is in the
   it will likely score lower, by an amount not measured.
 - **Anything about the `few` rows**, `hearst_pairs` first among them.
 - **That two parsers differ**, by laying two result tables side by side. The
-  intervals there are for one parser each. Use the comparison below.
+  intervals there are for one parser each. Use the comparison above.
 - **The outcome functions.** Summaries, keyphrases and clusters are not
   scored.
 - **Why** a field is wrong, or which errors a caller would mind most.

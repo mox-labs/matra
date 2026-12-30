@@ -104,7 +104,7 @@
       "lexical_density": 0.5,
       "readability_grade": null,
       "sentences": 1,
-      "text": "Two things are planned for 0.5.0:",
+      "text": "One thing is planned for 0.5.0:",
       "words": 6
     },
     {
@@ -115,15 +115,6 @@
       "sentences": 2,
       "text": "A permissively licensed parsing model, as a second pinned model chosen by id. See A permissively licensed parsing model.",
       "words": 19
-    },
-    {
-      "compression_ratio": null,
-      "kind": "list_item",
-      "lexical_density": 0.6522,
-      "readability_grade": 8.3907,
-      "sentences": 2,
-      "text": "A score for every field: a harness that compares each field matra reports with annotations made by people. See Accuracy of every field.",
-      "words": 23
     },
     {
       "compression_ratio": null,
@@ -488,38 +479,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.5366,
-      "readability_grade": 3.677,
+      "lexical_density": 0.5952,
+      "readability_grade": 3.3146,
       "sentences": 6,
-      "text": "Trigger condition. FIRED. EPR-0006 decided it. It is planned for 0.5.0. A first model, trained by the publisher's recipe, scores within one point of the one that ships on every metric. It is not shipped, and its licence is not chosen.",
-      "words": 43
-    },
-    {
-      "compression_ratio": 0.5488,
-      "kind": "paragraph",
-      "lexical_density": 0.5614,
-      "readability_grade": 7.564,
-      "sentences": 4,
-      "text": "What it is. A harness that scores every field matra reports against gold annotations, which are the answers people marked by hand on the same text. Today one measurement scores the parse on a standard test set. The fields matra derives from the parse, such as negations, modals and the passive, have tests and no accuracy score.",
-      "words": 57
-    },
-    {
-      "compression_ratio": null,
-      "kind": "paragraph",
-      "lexical_density": 0.4706,
-      "readability_grade": 1.7007,
-      "sentences": 3,
-      "text": "Where it lands. In the Lab, beside that measurement, planned for 0.5.0. It changes no public name.",
-      "words": 17
-    },
-    {
-      "compression_ratio": null,
-      "kind": "paragraph",
-      "lexical_density": 0.5667,
-      "readability_grade": 7.5833,
-      "sentences": 3,
-      "text": "Trigger condition. FIRED. The permissively licensed model needs it: a second model is chosen by what it does to every field a caller reads, not by its parsing score alone.",
-      "words": 30
+      "text": "Trigger condition. FIRED. EPR-0006 decided it. It is planned for 0.5.0. Five models trained by the publisher's recipe parse about as well as the one that ships, and find negations slightly less well. None is shipped, and the licence is not chosen.",
+      "words": 44
     },
     {
       "compression_ratio": null,
