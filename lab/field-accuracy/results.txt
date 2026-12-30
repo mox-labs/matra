@@ -1,7 +1,7 @@
 # Field accuracy on UD English EWT 2.5 test
 # Written by lab/field-accuracy/run.sh; do not edit by hand.
 
-matra_commit: 40967e6d6d27f5f171b7942d83c63b408651484c
+matra_commit: aca348be84b49fac8c5ed1bf7d2736b3097cd1e5
 uncommitted_changes: 0
 matra: 0.4.0
 parser: udpipe
