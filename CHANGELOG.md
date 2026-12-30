@@ -31,6 +31,10 @@ those by hand.
 
 ## [Unreleased]
 
+### Removed
+
+- The Python wheel for Intel Macs (macOS x86_64). On an Intel Mac, use the Linux wheel in a container, or build from source.
+
 ## [0.4.0] - 2026-12-29
 
 ### Highlights
