@@ -479,11 +479,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.5952,
-      "readability_grade": 3.3146,
+      "lexical_density": 0.5814,
+      "readability_grade": 3.2458,
       "sentences": 6,
-      "text": "Trigger condition. FIRED. EPR-0006 decided it. It is planned for 0.5.0. Five models trained by the publisher's recipe parse about as well as the one that ships, and find negations slightly less well. None is shipped, and the licence is not chosen.",
-      "words": 44
+      "text": "Trigger condition. FIRED. EPR-0006 decided it. It is planned for 0.5.0. Five models trained by the publisher's recipe parse about as well as the one that ships, and may find negations slightly less well. None is shipped, and the licence is not chosen.",
+      "words": 45
     },
     {
       "compression_ratio": null,

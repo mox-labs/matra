@@ -12,7 +12,8 @@ reruns it. Beside it,
 [a permissively licensed parsing model](https://github.com/mox-labs/matra/tree/main/lab/permissive-model)
 holds what was established before one was trained (the licences and the
 publisher's training recipe) and five training runs, whose models parse about
-as well as the shipped one and are not shipped. All are kept as plain files and are not yet set as cards on this page.
+as well as the shipped one and are not shipped. All are kept as plain files
+and are not yet set as cards on this page.
 
 [Field accuracy](https://github.com/mox-labs/matra/tree/main/lab/field-accuracy)
 asks the question a caller has: how often is each fact matra returns right.
