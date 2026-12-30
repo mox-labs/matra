@@ -4,7 +4,8 @@ The parsing model matra ships, `english-ewt-ud-2.5-191206`, is licensed CC
 BY-NC-SA 4.0, so a parse made with it cannot go into commercial work. The
 roadmap plans a model trained on the same treebank under terms that allow
 that. Five have been trained, by the publisher's recipe: they
-[score about the same as the shipped model](#five-runs). None is shipped,
+[parse about as well as the shipped model](#five-runs), and find negations
+slightly less well. None is shipped,
 and no licence has been chosen. This page holds what was established
 before the runs, each fact beside the page it was read on, and then
 [the first run](#the-first-run) and [the repeats](#five-runs), so the
@@ -296,30 +297,59 @@ so this is the `plain` cut. F1 in percent:
 
 Bold is told apart from the shipped model by the
 [document resampling](../field-accuracy/README.md#comparing-two-parsers).
-In this table nothing is told apart as worse. Among the other rows, four of
-the five runs have one to three that are, and different ones each time,
-except `mark`, which two runs share.
+In this table nothing is told apart as worse. Among the other rows `ccomp` is
+better in all five runs, by 3.59 to 5.95, and four runs have one to three
+rows that are worse, `mark` in two of them.
 
-- **The seed moves a score about as much as the change of model does.** The
-  five span 0.85 points on `head and dep` and 2.5 on `passive`.
-- **The loss on `passive` was one run on one cut.** Two runs are above the
-  shipped model and three below.
-- `negations` is never above the shipped model and is 1.71 lower at worst.
-  No run is told apart, but this is the field to watch now.
-- On the development set the order is less kind: by LAS the shipped model has
-  77.92 and the five have 77.55, 78.03, 77.73, 77.72 and 77.45. Better on one
-  set and level or lower on the other is what equal models look like.
+The development set, scored the same way, is the check on that. Change in F1
+from the shipped model:
 
-**Which one would be kept.** Choosing by the test scores above would inflate
-them, so the rule was set before the development scores were read: the highest
-development LAS from raw text. That is run 43, 16,318,664 bytes, SHA-256
+| Field, development set | Shipped | Recipe | 43 | 44 | 45 | 46 |
+|---|---|---|---|---|---|---|
+| `head and dep` | 77.71 | -0.36 | +0.12 | -0.19 | -0.18 | -0.49 |
+| sentence boundary | 82.48 | +0.10 | +0.17 | -0.25 | -0.86 | +0.17 |
+| `passive` | 78.06 | -1.78 | -1.14 | +1.30 | -0.50 | +0.78 |
+| `negations` | 90.58 | -1.20 | -0.62 | +0.22 | -2.00 | **-2.63** |
+| `modals` | 93.24 | **-0.82** | 0.00 | -0.41 | +0.56 | +0.28 |
+
+- **The gain on the test set does not repeat.** `head and dep` is higher in
+  all five runs on the test set, and lower in four of five here.
+- **`negations` is probably a small loss.** It is lower in eight of the ten
+  comparisons, level in one and higher in one, and told apart as worse once.
+- **The loss on `passive` was one run on one cut.** Across the ten it is
+  higher in four and lower in six, never told apart.
+- **The seed matters.** The five runs span 0.85 points on `head and dep` and
+  2.5 on `passive` on the test set, so one run says little about a recipe.
+
+**Which one would be kept.** Choosing by the test scores would inflate them,
+so the rule is the highest development LAS from raw text, set before those
+scores were read. The shipped model has 77.92 and the five, in the order of
+the table, 77.55, 78.03, 77.73, 77.72 and 77.45. That is run 43, 16,318,664
+bytes, SHA-256
 `d011e09ebebff11e69ef3c4d979bd898bc5537e4d3e49ab5d0559d1b92e43077`. It is in
 no repository and published nowhere.
+
+It does not pass the suggested acceptance yet: it has not been run through
+matra, and its sentence boundary could be lower by 1.35, where the suggestion
+allows 1.
+
+**To repeat it.** UDPipe 1.4.0 (`a0e72fc`) with these two lines changed, and
+`UDPIPE_SEED` set for each run:
+
+```
+src/morphodita/tokenizer/gru_tokenizer_network_trainer.h:92
+  mt19937 generator{getenv("UDPIPE_SEED") ? mt19937::result_type(atoi(getenv("UDPIPE_SEED"))) : mt19937::default_seed};
+src/parsito/parser/parser_nn_trainer.cpp:36
+  mt19937 generator(getenv("UDPIPE_SEED") ? atoi(getenv("UDPIPE_SEED")) : 42);
+```
+
+Then split the raw text at blank lines, parse each document as its own file,
+join the output and pass it to `lab/field-accuracy/run.sh`.
 
 ## Not established
 
 - Whether the trained model loads in matra. It loads in the UDPipe 1.4.0
   command line, and matra's binding compiles UDPipe 1.4.1-dev, so it is
   expected to. Not run: matra loads only the model whose digest it pins.
-- Which licence the trained model is released under. That is the owner's
+- Which licence the trained model is released under. That is the principal's
   decision.
