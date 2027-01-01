@@ -41,6 +41,7 @@ those by hand.
 
 ### Fixed
 
+- The Rust guide's error-handling example compiles again: it matched `Error::ParseFailed` in its 0.2 shape. The docsite floor now compiles the Rust in the pages and the README and runs the Python, except a block marked `unchecked` with its reason (#179).
 - A configuration file that is a FIFO or a device no longer hangs matra. A path that is not a regular file is `invalid_input` with the reason `config_not_regular_file`. That includes `/dev/null` and a shell's `<(...)`, which were read before, and a directory, which was `io`. A symlink to a regular file is still followed (#223).
 - A file replaced by a symlink between matra's check of its path and the open is refused, not followed, and one replaced by a FIFO no longer blocks, on Linux, macOS and every other Unix. On Windows the symlink is still followed, and on every platform so is a symlink in place of a parent directory (#223).
 - `Sentence.negations` reports the `neither` of "neither ... nor" when the parse links it as `cc:preconj`. Only the `nor` was reported before.

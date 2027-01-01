@@ -70,7 +70,7 @@ uvx 'matra>=0.3' --skill                              # the skill for 0.3
 
 `Engine::new` takes no arguments and builds the pinned parser itself. It reads no configuration file. `Engine::with_defaults` is gone, because it read one under a name that did not say so.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 let engine = Engine::with_defaults()?;
 let engine = Engine::new(Box::new(Udpipe::english(dir)?), standard_decomposers());
@@ -87,7 +87,7 @@ There is no provider to construct and no reader table to pass for the standard p
 
 A parser, reader or source of your own still plugs in, through the engine rather than a table:
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 let engine = Engine::new(Box::new(MyParser), standard_decomposers().with(Format::Markdown, Box::new(MyReader)));
 ```
@@ -105,7 +105,7 @@ The traits changed shape. `NlpProvider::parse` returns one `Vec<Token>` per sent
 
 `Input` is one document. `Engine::analyze` returns its `Document` or the error. There is no stream to unwrap and no `CorpusEntry` around the document.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 let analysis = engine
     .analyze(Ingest::path("essay.md")?)
@@ -131,7 +131,7 @@ let doc = engine.analyze(Input::text(text, Format::Markdown))?;
 
 `Ingest::path` on a directory is `Inputs::dir`, and `analyze_all` streams one result per file. A failed file is an `Err` item carrying its path. The path of a document that analyzed is `doc.provenance.source.path`.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 for item in engine.analyze(Ingest::path("docs/")?) {
     match item {
@@ -157,7 +157,7 @@ for item in engine.analyze_all(Inputs::dir("docs/")?) {
 
 The aggregate methods are fields now, so they reach Python and the JSON too. The paragraph measures moved into `Paragraph.metrics`, and the document measures into `Document.metrics`.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 doc.total_words();
 doc.passive_ratio();            // 0.0 on a document with no sentences
@@ -185,7 +185,7 @@ sentence.tree_depth;            // None on a cycle
 
 The facts on a sentence are named for what the detector finds. `ClausalComplement` is a verb governing a clausal complement. Which of those verbs report speech is your lexicon, as before.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 sentence.reportings;
 sentence.reportings_in(&["say", "claim"]);
@@ -195,7 +195,7 @@ token.feats;                    // "Mood=Ind|Tense=Past"
 
 ```rust
 // 0.3
-sentence.clausal_complements;
+&sentence.clausal_complements;
 sentence.clausal_complements_in(&["say", "claim"]);
 sentence.root_mood;             // Option<RootMood { root_id, mood }>
 token.features;                 // BTreeMap: {"Mood": "Ind", "Tense": "Past"}
@@ -207,7 +207,7 @@ The 0.2 `bare_assertion` flag is `root_mood.mood == "Ind"` with no modal whose `
 
 The outcomes are free functions at the crate root. They take the analysed `&Document`, not a slice of its sentences, and need no engine, so they run in a build without UDPipe. The method is optional and never in the name. Each returns a record whose `provenance` names the method that ran and its parameters.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 let sentences: Vec<Sentence> = doc.sentences().cloned().collect();
 let top = extraction::tfidf_summarize(&sentences, 3)?;          // Vec<ScoredSentence>
@@ -236,7 +236,7 @@ What moved inside the results:
 
 `Error` keeps its variants and `kind()`. Three shapes changed.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 Error::UnsupportedFormat(format)
 Error::InvalidInput(message)
@@ -244,7 +244,7 @@ Error::ParseFailed(message)
 domain::MAX_INPUT_BYTES
 ```
 
-```rust
+```rust unchecked: the shapes, not statements
 // 0.3
 Error::UnsupportedFormat { format, feature }   // both Option
 Error::InvalidInput { reason, message }       // reason: "threshold_not_finite", ...
@@ -264,7 +264,7 @@ These modules and items are private to the crate in 0.3: the `Udpipe` adapter, `
 
 `Config` reads the renamed sections, so its accessors follow them.
 
-```rust
+```rust unchecked: 0.2 code
 // 0.2
 cfg.summarize_n();
 cfg.summarize_algorithm();
@@ -289,7 +289,7 @@ cfg.clusters_threshold();   // f64
 
 `Matra` is `Engine`. A model directory is named by `MATRA_MODEL_DIR`, or by a config file you pass to `Engine.from_config`. `Matra.from_path` is gone: no surface loads a model file of your choosing.
 
-```python
+```python unchecked: 0.2 code
 # 0.2
 from matra import Matra
 
@@ -310,7 +310,7 @@ engine = matra.Engine.from_config()                      # the config file the e
 
 `engine.analyze` takes exactly one input. A `str` alone is text, never a path, and reads as plain text unless you name a `format`. It returns a `matra.Document`, not a dict.
 
-```python
+```python unchecked: 0.2 code
 # 0.2
 doc = m.analyze(text)
 doc = m.analyze_markdown(text)
@@ -329,7 +329,7 @@ for item in engine.analyze_all(dir="docs/"):    # lazy, one item per file
 
 `analyze_path` returned `CorpusEntry` dicts (`{"path", "analysis"}`) and `DocumentError` dicts (`{"path", "error": {"kind", "message"}}`). `analyze_all` yields a `matra.Document` or a `DocumentError` dict, `{"path", "kind", "message", "details"}`. Tell them apart with `isinstance(item, matra.Document)`. The path of a document is `item["provenance"]["source"]["path"]`.
 
-```python
+```python unchecked: 0.2 code
 # 0.2
 for item in m.analyze_path("docs/"):
     if "error" in item:
@@ -351,7 +351,7 @@ for item in engine.analyze_all(dir="docs/"):
 
 A `matra.Document` reads like the dict it replaced: `doc["metrics"]["total_words"]`, `list(doc)` and `len(doc)` work. It is read-only. Call `doc.to_dict()` where your code needs a dict, changes the result, or pickles it. The keys follow the schema 2.0 record, so the measures moved:
 
-```python
+```python unchecked: 0.2 code
 # 0.2
 doc["passive_ratio"]
 doc["sections"][0]["paragraphs"][0]["readability_grade"]
@@ -369,7 +369,7 @@ doc["sections"][0]["paragraphs"][0]["kind"] == "quote"
 
 The four algorithm-named methods and `semantic_clusters` are module functions over a `Document`. A text is parsed once however many outcomes you ask of it, and in the format you analysed it in: 0.2's methods read every text as plain text, so a README's headings could land in its summary. Analyse a markdown file with `file=`, or a markdown string with `format="markdown"`, and its headings stay headings. `max_phrases` is `n`. Each returns a dict whose `provenance` names the method and its parameters.
 
-```python
+```python unchecked: 0.2 code
 # 0.2
 top = m.tfidf_summarize(text, 3)                   # [{"text", "score", "position"}]
 ranked = m.textrank_summarize(text, 3)
@@ -392,7 +392,7 @@ The vectors-in `matra.semantic_clusters(vectors, threshold, model_hash)` is gone
 
 Every exception is a `matra.MatraError` subclass with `kind` and `details`. Each also derives from the builtin class 0.2 raised, so `except ValueError` and `except OSError` catch what they caught.
 
-```python
+```python unchecked: 0.2 code
 # 0.2
 try:
     m.analyze(text)

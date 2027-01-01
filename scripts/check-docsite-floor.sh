@@ -61,7 +61,10 @@
 #  11. Examples run:        every worked example in site/examples/ is run in
 #                            Rust, Python and the CLI, and what each prints
 #                            is compared with the committed output
-#                            (site/scripts/check-examples.ts).
+#                            (site/scripts/check-examples.ts). Then the Rust
+#                            on every page and the README is compiled and the
+#                            Python run, a block marked `unchecked: why` aside
+#                            (site/scripts/check-snippets.ts).
 #  12. Responsive:          every docsite page in site/urls.txt (rustdoc's
 #                            api/ pages excepted), loaded from the build
 #                            in Chromium at 320, 390, 768 and 1280px wide,
@@ -547,8 +550,9 @@ elif ! rustfmt --edition 2024 --check site/examples/*/main.rs >"$ex_log" 2>&1; t
     echo "FAIL (gate 11): a Rust tab is not formatted; run rustfmt --edition 2024 site/examples/*/main.rs"
     sed 's/^/  /' "$ex_log" | head -20
     fail=$((fail + 1))
-elif ! { cargo build --quiet --example docsite_examples && cargo build --quiet --features cli --bin matra; } >"$ex_log" 2>&1; then
-    echo "FAIL (gate 11): the examples runner or the matra binary did not build"
+elif ! { cargo build --quiet --example docsite_examples && cargo build --quiet --features cli --bin matra \
+    && cargo build --quiet --features model2vec --lib; } >"$ex_log" 2>&1; then
+    echo "FAIL (gate 11): the examples runner, the matra binary or the library did not build"
     sed 's/^/  /' "$ex_log" | tail -30
     fail=$((fail + 1))
 else
@@ -559,6 +563,9 @@ else
         fail=$((fail + 1))
     elif grep -q "Python calls skipped" "$ex_log"; then
         skipped=$((skipped + 1))
+    fi
+    if ! (cd site && MATRA_RLIB="$target/debug/libmatra.rlib" bun scripts/check-snippets.ts) 2>&1; then
+        fail=$((fail + 1))
     fi
 fi
 rm -f "$ex_log"
