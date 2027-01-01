@@ -14,9 +14,7 @@
  * What a page leaves to its reader (a text, a file, a parser) is in ASSUMES
  * and in the files written below, and nowhere else.
  *
- * Environment:
- *   MATRA_RLIB         libmatra.rlib, built with `--features model2vec` (required)
- *   EXAMPLES_PYTHON, EXAMPLES_REQUIRED   as in check-examples.ts
+ * Environment: EXAMPLES_PYTHON and EXAMPLES_REQUIRED, as in check-examples.ts.
  *
  * Usage: bun scripts/check-snippets.ts
  */
@@ -174,10 +172,22 @@ for (const page of ['README.md', ...pages].sort()) {
 	}
 }
 
-const rlib = resolve(process.env.MATRA_RLIB ?? '');
-const crate = save('rust/main.rs', `#![allow(warnings)]\nfn any<T>() -> T { unimplemented!() }\n${modules.join('\n')}\nfn main() {}\n`);
-run('rustc', ['--edition=2024', '--emit=metadata', '--out-dir', scratch, '--extern', `matra=${rlib}`,
-	'-L', `dependency=${join(dirname(rlib), 'deps')}`, crate], ROOT);
+// A package outside the repository that depends on matra, at the versions the
+// repository locks, built where the other gates have already built both.
+save('rust/main.rs', `#![allow(warnings)]\nfn any<T>() -> T { unimplemented!() }\n${modules.join('\n')}\nfn main() {}\n`);
+const manifest = save('rust/Cargo.toml', `[package]
+name = "snippets"
+edition = "2024"
+[[bin]]
+name = "snippets"
+path = "main.rs"
+[dependencies]
+matra = { path = ${JSON.stringify(ROOT)}, features = ["model2vec"] }
+[workspace]
+`);
+copyFileSync(join(ROOT, 'Cargo.lock'), join(scratch, 'rust/Cargo.lock'));
+run('cargo', ['build', '--quiet', '--offline', '--manifest-path', manifest,
+	'--target-dir', resolve(ROOT, process.env.CARGO_TARGET_DIR || 'target')], ROOT);
 await Promise.all(runs);
 
 for (const language of ['rust', 'python'] as const)
