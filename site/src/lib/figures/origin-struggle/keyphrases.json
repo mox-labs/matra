@@ -8,24 +8,8 @@
           "score": 7.3571
         },
         "yake": {
-          "rank": 2176,
-          "score": 0.3772
-        }
-      },
-      {
-        "phrase": "beetle dive water",
-        "rake": null,
-        "yake": {
-          "rank": 10,
-          "score": 1334.5044
-        }
-      },
-      {
-        "phrase": "cling hair quadruped",
-        "rake": null,
-        "yake": {
-          "rank": 7,
-          "score": 1679.6382
+          "rank": 1036,
+          "score": 0.3036
         }
       },
       {
@@ -35,8 +19,8 @@
           "score": 4.6364
         },
         "yake": {
-          "rank": 1547,
-          "score": 0.5904
+          "rank": 246,
+          "score": 1.8945
         }
       },
       {
@@ -46,32 +30,8 @@
           "score": 9.0
         },
         "yake": {
-          "rank": 1659,
-          "score": 0.5477
-        }
-      },
-      {
-        "phrase": "enter",
-        "rake": null,
-        "yake": {
-          "rank": 5,
-          "score": 2233.5002
-        }
-      },
-      {
-        "phrase": "enter subject",
-        "rake": null,
-        "yake": {
-          "rank": 3,
-          "score": 8986.9666
-        }
-      },
-      {
-        "phrase": "enter subject chapter",
-        "rake": null,
-        "yake": {
-          "rank": 4,
-          "score": 8544.3338
+          "rank": 931,
+          "score": 0.4952
         }
       },
       {
@@ -81,8 +41,8 @@
           "score": 9.0
         },
         "yake": {
-          "rank": 2421,
-          "score": 0.2414
+          "rank": 1165,
+          "score": 0.1455
         }
       },
       {
@@ -92,8 +52,8 @@
           "score": 6.9143
         },
         "yake": {
-          "rank": 2379,
-          "score": 0.2813
+          "rank": 1071,
+          "score": 0.2768
         }
       },
       {
@@ -103,32 +63,19 @@
           "score": 8.2
         },
         "yake": {
-          "rank": 1919,
-          "score": 0.459
+          "rank": 1175,
+          "score": 0.101
         }
       },
       {
-        "phrase": "hair quadruped feather",
-        "rake": null,
+        "phrase": "increase",
+        "rake": {
+          "rank": 124,
+          "score": 1.8571
+        },
         "yake": {
-          "rank": 8,
-          "score": 1615.4825
-        }
-      },
-      {
-        "phrase": "immaterial whether",
-        "rake": null,
-        "yake": {
-          "rank": 11,
-          "score": 1313.0735
-        }
-      },
-      {
-        "phrase": "immaterial whether multitude",
-        "rake": null,
-        "yake": {
-          "rank": 1,
-          "score": 45079.2939
+          "rank": 4,
+          "score": 31.5578
         }
       },
       {
@@ -140,14 +87,47 @@
         "yake": null
       },
       {
+        "phrase": "life",
+        "rake": {
+          "rank": 177,
+          "score": 1.0
+        },
+        "yake": {
+          "rank": 8,
+          "score": 27.7143
+        }
+      },
+      {
         "phrase": "mere theoretical calculation",
         "rake": {
           "rank": 4,
           "score": 8.5
         },
         "yake": {
-          "rank": 2245,
-          "score": 0.3517
+          "rank": 1192,
+          "score": 0.0493
+        }
+      },
+      {
+        "phrase": "nature",
+        "rake": {
+          "rank": 173,
+          "score": 1.1667
+        },
+        "yake": {
+          "rank": 7,
+          "score": 27.9666
+        }
+      },
+      {
+        "phrase": "number",
+        "rake": {
+          "rank": 136,
+          "score": 1.5385
+        },
+        "yake": {
+          "rank": 10,
+          "score": 24.1647
         }
       },
       {
@@ -157,8 +137,19 @@
           "score": 5.9722
         },
         "yake": {
-          "rank": 2361,
-          "score": 0.2916
+          "rank": 1044,
+          "score": 0.2931
+        }
+      },
+      {
+        "phrase": "plant",
+        "rake": {
+          "rank": 174,
+          "score": 1.1579
+        },
+        "yake": {
+          "rank": 2,
+          "score": 36.0258
         }
       },
       {
@@ -168,8 +159,8 @@
           "score": 7.6
         },
         "yake": {
-          "rank": 2307,
-          "score": 0.3226
+          "rank": 1177,
+          "score": 0.0899
         }
       },
       {
@@ -179,8 +170,27 @@
           "score": 4.3571
         },
         "yake": {
-          "rank": 1612,
-          "score": 0.5612
+          "rank": 134,
+          "score": 2.6633
+        }
+      },
+      {
+        "phrase": "say to struggle",
+        "rake": null,
+        "yake": {
+          "rank": 6,
+          "score": 29.4129
+        }
+      },
+      {
+        "phrase": "seed",
+        "rake": {
+          "rank": 176,
+          "score": 1.0909
+        },
+        "yake": {
+          "rank": 11,
+          "score": 21.5427
         }
       },
       {
@@ -190,40 +200,57 @@
           "score": 6.6667
         },
         "yake": {
-          "rank": 1810,
-          "score": 0.4964
+          "rank": 1152,
+          "score": 0.1818
         }
       },
       {
-        "phrase": "structure beetle dive",
+        "phrase": "species",
+        "rake": {
+          "rank": 171,
+          "score": 1.1875
+        },
+        "yake": {
+          "rank": 5,
+          "score": 31.422
+        }
+      },
+      {
+        "phrase": "struggle",
+        "rake": {
+          "rank": 170,
+          "score": 1.2
+        },
+        "yake": {
+          "rank": 1,
+          "score": 38.0646
+        }
+      },
+      {
+        "phrase": "struggle for existence",
+        "rake": null,
+        "yake": {
+          "rank": 3,
+          "score": 33.7555
+        }
+      },
+      {
+        "phrase": "struggle for life",
         "rake": null,
         "yake": {
           "rank": 9,
-          "score": 1383.7777
+          "score": 24.8072
         }
       },
       {
-        "phrase": "sub-specy varietie rank",
-        "rake": null,
-        "yake": {
-          "rank": 2,
-          "score": 26693.1238
-        }
-      },
-      {
-        "phrase": "whether multitude",
-        "rake": null,
+        "phrase": "year",
+        "rake": {
+          "rank": 160,
+          "score": 1.3333
+        },
         "yake": {
           "rank": 12,
-          "score": 1214.9268
-        }
-      },
-      {
-        "phrase": "whether multitude doubtful",
-        "rake": null,
-        "yake": {
-          "rank": 6,
-          "score": 1735.719
+          "score": 20.8202
         }
       }
     ],
@@ -292,68 +319,68 @@
     "shown": 12,
     "total": {
       "rake": 321,
-      "yake": 2430
+      "yake": 1202
     },
     "yake": [
       {
-        "phrase": "immaterial whether multitude",
+        "phrase": "struggle",
         "rank": 1,
-        "score": 45079.2939
+        "score": 38.0646
       },
       {
-        "phrase": "sub-specy varietie rank",
+        "phrase": "plant",
         "rank": 2,
-        "score": 26693.1238
+        "score": 36.0258
       },
       {
-        "phrase": "enter subject",
+        "phrase": "struggle for existence",
         "rank": 3,
-        "score": 8986.9666
+        "score": 33.7555
       },
       {
-        "phrase": "enter subject chapter",
+        "phrase": "increase",
         "rank": 4,
-        "score": 8544.3338
+        "score": 31.5578
       },
       {
-        "phrase": "enter",
+        "phrase": "species",
         "rank": 5,
-        "score": 2233.5002
+        "score": 31.422
       },
       {
-        "phrase": "whether multitude doubtful",
+        "phrase": "say to struggle",
         "rank": 6,
-        "score": 1735.719
+        "score": 29.4129
       },
       {
-        "phrase": "cling hair quadruped",
+        "phrase": "nature",
         "rank": 7,
-        "score": 1679.6382
+        "score": 27.9666
       },
       {
-        "phrase": "hair quadruped feather",
+        "phrase": "life",
         "rank": 8,
-        "score": 1615.4825
+        "score": 27.7143
       },
       {
-        "phrase": "structure beetle dive",
+        "phrase": "struggle for life",
         "rank": 9,
-        "score": 1383.7777
+        "score": 24.8072
       },
       {
-        "phrase": "beetle dive water",
+        "phrase": "number",
         "rank": 10,
-        "score": 1334.5044
+        "score": 24.1647
       },
       {
-        "phrase": "immaterial whether",
+        "phrase": "seed",
         "rank": 11,
-        "score": 1313.0735
+        "score": 21.5427
       },
       {
-        "phrase": "whether multitude",
+        "phrase": "year",
         "rank": 12,
-        "score": 1214.9268
+        "score": 20.8202
       }
     ]
   },

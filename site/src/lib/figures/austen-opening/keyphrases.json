@@ -2,14 +2,38 @@
   "data": {
     "phrases": [
       {
+        "phrase": "acknowledge",
+        "rake": null,
+        "yake": {
+          "rank": 11,
+          "score": 1.7958
+        }
+      },
+      {
+        "phrase": "bennet",
+        "rake": null,
+        "yake": {
+          "rank": 2,
+          "score": 4.5422
+        }
+      },
+      {
+        "phrase": "bennet reply",
+        "rake": null,
+        "yake": {
+          "rank": 10,
+          "score": 1.832
+        }
+      },
+      {
         "phrase": "daughter",
         "rake": {
           "rank": 8,
           "score": 1.0
         },
         "yake": {
-          "rank": 28,
-          "score": 1.8888
+          "rank": 16,
+          "score": 1.5288
         }
       },
       {
@@ -19,8 +43,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 97,
-          "score": 0.6322
+          "rank": 27,
+          "score": 1.4351
         }
       },
       {
@@ -30,8 +54,8 @@
           "score": 8.0
         },
         "yake": {
-          "rank": 116,
-          "score": 0.3922
+          "rank": 8,
+          "score": 1.9737
         }
       },
       {
@@ -41,8 +65,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 84,
-          "score": 0.7037
+          "rank": 16,
+          "score": 1.5288
         }
       },
       {
@@ -52,24 +76,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 16,
-          "score": 4.1885
-        }
-      },
-      {
-        "phrase": "feeling view",
-        "rake": null,
-        "yake": {
-          "rank": 3,
-          "score": 16.4679
-        }
-      },
-      {
-        "phrase": "feeling view man",
-        "rake": null,
-        "yake": {
-          "rank": 4,
-          "score": 14.0901
+          "rank": 31,
+          "score": 1.3384
         }
       },
       {
@@ -79,16 +87,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 72,
-          "score": 0.7897
-        }
-      },
-      {
-        "phrase": "know feeling view",
-        "rake": null,
-        "yake": {
-          "rank": 5,
-          "score": 13.5772
+          "rank": 48,
+          "score": 1.278
         }
       },
       {
@@ -98,8 +98,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 32,
-          "score": 1.7556
+          "rank": 44,
+          "score": 1.2785
         }
       },
       {
@@ -109,24 +109,16 @@
           "score": 1.5
         },
         "yake": {
-          "rank": 62,
-          "score": 0.8556
+          "rank": 4,
+          "score": 2.8088
         }
       },
       {
-        "phrase": "man possession",
+        "phrase": "mr.",
         "rake": null,
         "yake": {
-          "rank": 8,
-          "score": 8.2028
-        }
-      },
-      {
-        "phrase": "man possession good",
-        "rake": null,
-        "yake": {
-          "rank": 11,
-          "score": 7.3177
+          "rank": 3,
+          "score": 3.7019
         }
       },
       {
@@ -136,16 +128,16 @@
           "score": 5.0
         },
         "yake": {
-          "rank": 103,
-          "score": 0.6006
+          "rank": 1,
+          "score": 6.4073
         }
       },
       {
-        "phrase": "must want wife",
+        "phrase": "mr. bennet reply",
         "rake": null,
         "yake": {
-          "rank": 2,
-          "score": 25.4417
+          "rank": 9,
+          "score": 1.8729
         }
       },
       {
@@ -155,35 +147,16 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 118,
-          "score": 0.385
+          "rank": 7,
+          "score": 2.1405
         }
       },
       {
-        "phrase": "possession",
-        "rake": {
-          "rank": 8,
-          "score": 1.0
-        },
+        "phrase": "one",
+        "rake": null,
         "yake": {
           "rank": 6,
-          "score": 9.5871
-        }
-      },
-      {
-        "phrase": "possession good",
-        "rake": null,
-        "yake": {
-          "rank": 7,
-          "score": 8.5527
-        }
-      },
-      {
-        "phrase": "possession good fortune",
-        "rake": null,
-        "yake": {
-          "rank": 10,
-          "score": 7.571
+          "score": 2.6179
         }
       },
       {
@@ -193,8 +166,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 111,
-          "score": 0.4638
+          "rank": 58,
+          "score": 0.7914
         }
       },
       {
@@ -204,35 +177,30 @@
           "score": 3.5
         },
         "yake": {
-          "rank": 70,
-          "score": 0.8019
+          "rank": 51,
+          "score": 1.1197
         }
       },
       {
-        "phrase": "single man possession",
-        "rake": null,
-        "yake": {
-          "rank": 9,
-          "score": 7.6882
-        }
-      },
-      {
-        "phrase": "want",
+        "phrase": "truth",
         "rake": {
           "rank": 8,
           "score": 1.0
         },
         "yake": {
-          "rank": 12,
-          "score": 5.7534
+          "rank": 4,
+          "score": 2.8088
         }
       },
       {
-        "phrase": "want wife",
-        "rake": null,
+        "phrase": "wife",
+        "rake": {
+          "rank": 8,
+          "score": 1.0
+        },
         "yake": {
-          "rank": 1,
-          "score": 28.9606
+          "rank": 11,
+          "score": 1.7958
         }
       }
     ],
@@ -301,68 +269,68 @@
     "shown": 12,
     "total": {
       "rake": 20,
-      "yake": 120
+      "yake": 70
     },
     "yake": [
       {
-        "phrase": "want wife",
+        "phrase": "mr. bennet",
         "rank": 1,
-        "score": 28.9606
+        "score": 6.4073
       },
       {
-        "phrase": "must want wife",
+        "phrase": "bennet",
         "rank": 2,
-        "score": 25.4417
+        "score": 4.5422
       },
       {
-        "phrase": "feeling view",
+        "phrase": "mr.",
         "rank": 3,
-        "score": 16.4679
+        "score": 3.7019
       },
       {
-        "phrase": "feeling view man",
+        "phrase": "man",
         "rank": 4,
-        "score": 14.0901
+        "score": 2.8088
       },
       {
-        "phrase": "know feeling view",
-        "rank": 5,
-        "score": 13.5772
+        "phrase": "truth",
+        "rank": 4,
+        "score": 2.8088
       },
       {
-        "phrase": "possession",
+        "phrase": "one",
         "rank": 6,
-        "score": 9.5871
+        "score": 2.6179
       },
       {
-        "phrase": "possession good",
+        "phrase": "netherfield park",
         "rank": 7,
-        "score": 8.5527
+        "score": 2.1405
       },
       {
-        "phrase": "man possession",
+        "phrase": "dear mr. bennet",
         "rank": 8,
-        "score": 8.2028
+        "score": 1.9737
       },
       {
-        "phrase": "single man possession",
+        "phrase": "mr. bennet reply",
         "rank": 9,
-        "score": 7.6882
+        "score": 1.8729
       },
       {
-        "phrase": "possession good fortune",
+        "phrase": "bennet reply",
         "rank": 10,
-        "score": 7.571
+        "score": 1.832
       },
       {
-        "phrase": "man possession good",
+        "phrase": "acknowledge",
         "rank": 11,
-        "score": 7.3177
+        "score": 1.7958
       },
       {
-        "phrase": "want",
-        "rank": 12,
-        "score": 5.7534
+        "phrase": "wife",
+        "rank": 11,
+        "score": 1.7958
       }
     ]
   },

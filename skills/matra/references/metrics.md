@@ -132,7 +132,7 @@ score(i) at k+1  = (1 - d) / N + d * sum over j != i of ( similarity(j, i) / out
 
 Both take a sentence slice and a maximum, return highest score first, and cap at 200,000 tokens counted with punctuation included.
 
-The two scores live on unrelated scales and neither is a magnitude. A RAKE word score is at least 1, so a phrase of k words scores at least k, which sets a floor per length and not an order across lengths; a YAKE score is a reciprocal, unbounded above with no unit, and phrase length does not predict it. Order phrases within one document under one method, and do not put a RAKE number beside a YAKE one.
+The two scores live on unrelated scales and neither is a magnitude. A RAKE word score is at least 1, so a phrase of k words scores at least k, which sets a floor per length and not an order across lengths; a YAKE score is a reciprocal, unbounded above with no unit. Order phrases within one document under one method, and do not put a RAKE number beside a YAKE one.
 
 ### `rake`
 
@@ -151,19 +151,22 @@ phrase_score(p) = sum over w in p of word_score(w)
 ### `yake`
 
 ```text
-pos_score(t)         = ln( 1 + mean_position(t) / total_positions )
-freq_score(t)        = occurrences(t) / total_positions
-context_diversity(t) = distinct_neighbors(t) / neighbor_observations(t)
-term_score(t)        = ( pos_score(t) + context_diversity(t) ) / ( freq_score(t) + 1.0 )
-ngram_score(p)       = product over words w in p of term_score(w)
-output_score(p)      = 1.0 / ngram_score(p)
+casing(w)      = max( capitals(w), acronyms(w) ) / max( 1, log2( TF(w) ) )
+position(w)    = log2( log2( 2 + median( sentence numbers of w ) ) )
+frequency(w)   = TF(w) / ( mean_TF + stddev_TF )
+side(w)        = 0.5 + distinct / seen * TF(w) / max_TF + distinct / max_TF
+relatedness(w) = side(w) on the left + side(w) on the right
+spread(w)      = sentences containing w / sentences
+S(w) = relatedness * position / ( casing + frequency / relatedness + spread / relatedness )
+S(p) = product of S(w) / ( TF(p) * ( 1 + sum of S(w) ) )
+output_score(p) = 1.0 / S(p)
 ```
 
-Candidates are sliding windows of 1, 2 and 3 words over each sentence's term list after stop words and single-character tokens are removed, so an n-gram can join words that were not adjacent in the source. Candidates whose score is not strictly positive or not finite are dropped before inversion.
+Words are lowercased lemmas. `distinct` and `seen` count the words directly beside `w` on one side, without crossing punctuation. Candidates are 1, 2 and 3 words that stand together in the source with no punctuation between them. A stop word can be inside a candidate, not at either end.
 
-**Cite** Campos, Mangaravite, Pasquali, Jorge, Nunes and Jatowt (2020), *Information Sciences* 509.
+**Cite** Campos, Mangaravite, Pasquali, Jorge, Nunes and Jatowt (2018), ECIR, LNCS 10772. Not their 2020 article, which extends the method.
 
-**Does not mean** what published YAKE means. That version combines five features and deduplicates similar candidates; this one implements three features, no deduplication, and a different combination formula. Output scores are unbounded above and have no interpretable unit: use them for ordering, not as magnitudes.
+**Does not mean** what the reference implementation returns. matra scores lemmas, leaves stop words out of `mean_TF` and `stddev_TF`, and does not remove similar candidates. Output scores are unbounded above and have no interpretable unit: use them for ordering, not as magnitudes.
 
 ## Reproducibility
 

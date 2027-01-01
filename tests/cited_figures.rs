@@ -38,7 +38,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
     vec![
         (
             "site/content/guides/cli.md",
-            "27205:1dd5da463a9f58d8",
+            "27143:0fbc8ddf8b54db40",
             "the 0.8279 pair score in site/content/guides/semantic-clusters.md \
              and skills/matra/references/semantic.md, and the 0.5822 unrelated score",
         ),
@@ -56,7 +56,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
             "site/content/reference/errors.md",
             "43174:c37434903cedbaa8",
             "the RAKE and YAKE figures in site/content/guides/cli.md: 605 phrases, \
-             the one first at 12.116, 1.449 (317th), 236 at the floor, and YAKE's 2528.898",
+             the one first at 12.116, 1.449 (317th), 236 at the floor, and YAKE's 148.067",
         ),
         (
             "site/content/reference/domain-types.md",
@@ -72,7 +72,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/reference/methodology.md",
-            "25445:de6c44d3161a4f78",
+            "26407:0973606fd73f361e",
             "the RAKE length example in site/content/guides/cli.md: `lexical density` \
              at 5.667 over `model file name` at 5.200",
         ),

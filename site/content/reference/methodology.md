@@ -261,32 +261,44 @@ When the same phrase string occurs more than once, the highest score is kept. Ph
 
 ### YAKE
 
-**Terms.** Non-punctuation tokens whose lowercased lemma is not a stop word and is longer than one character. Position is a running index over every non-punctuation token, so stop words and single-character tokens occupy positions without becoming terms.
+**Words.** Every non-punctuation token, by its lowercased lemma, stop words included. Punctuation splits a sentence into runs of words, and a word's neighbors are the words directly before and after it in its run.
+
+matra implements the version of YAKE published at ECIR in 2018, equations 1 to 7:
 
 ```
-pos_score(t)         = ln( 1 + mean_position(t) / total_positions )
-freq_score(t)        = occurrences(t) / total_positions
-context_diversity(t) = distinct_neighbors(t) / neighbor_observations(t)
+casing(w)      = max( capitals(w), acronyms(w) ) / max( 1, log2( TF(w) ) )
+position(w)    = log2( log2( 2 + median( sentence numbers of w ) ) )
+frequency(w)   = TF(w) / ( mean_TF + stddev_TF )
+side(w)        = 0.5 + distinct / seen * TF(w) / max_TF + distinct / max_TF
+relatedness(w) = side(w) on the left + side(w) on the right
+spread(w)      = sentences containing w / sentences
 
-term_score(t) = ( pos_score(t) + context_diversity(t) ) / ( freq_score(t) + 1.0 )
+S(w) = relatedness * position / ( casing + frequency / relatedness + spread / relatedness )
 ```
 
-`total_positions` is the count of all non-punctuation tokens across the slice, floored at 1. A neighbor is the adjacent non-punctuation token on either side within the same sentence, recorded only when it is not a stop word; a term with no recorded neighbor gets a context diversity of 0.0. Lower `term_score` means more relevant at this stage.
+`TF` counts occurrences. `capitals` counts those that start with a capital and do not open their sentence, and `acronyms` those of two or more letters that are all capitals. Sentences are numbered from 1. `distinct` is how many different words were seen on that side of the word and `seen` how many in all; with none, the side is 0.5. Lower `S` means more relevant.
 
 ```
-ngram_score(p) = product over words w in p of term_score(w)
-output_score(p) = 1.0 / ngram_score(p)
+S(p) = product over words w in p of S(w) / ( TF(p) * ( 1 + sum over words w in p of S(w) ) )
+output_score(p) = 1.0 / S(p)
 ```
 
-Candidates are sliding windows of 1, 2, and 3 words over each sentence's term list, with stop words and single-character tokens already removed, so an n-gram can join words that were not adjacent in the source. A sentence with fewer than three terms yields correspondingly shorter windows. When a phrase string occurs more than once, the lowest `ngram_score` is kept.
-
-Candidates whose score is not strictly positive, or is not finite, are dropped before inversion. A term reaches a score of exactly 0 when it occurs only at position 0 and has no eligible neighbor, and any n-gram containing it is dropped with it. The remainder are sorted by `output_score` descending, so higher is more relevant in the returned `Keyphrase`.
+Candidates are windows of 1, 2, and 3 words inside a run, so a candidate is a stretch of the source. A stop word can be inside one (`struggle for existence`) but cannot start or end it, and neither can a single character, with or without an apostrophe before it. Candidates are sorted by `output_score` descending, so higher is more relevant in the returned `Keyphrase`.
 
 **Cap.** 200,000 tokens. Above it, `Error::InputTooLarge` with `what` set to `"yake"`.
 
-**Citation.** Campos, R., Mangaravite, V., Pasquali, A., Jorge, A., Nunes, C., & Jatowt, A. (2020). YAKE! Keyword extraction from single documents using multiple local features. *Information Sciences*, 509, 257-289.
+**Citation.** Campos, R., Mangaravite, V., Pasquali, A., Jorge, A. M., Nunes, C., & Jatowt, A. (2018). A Text Feature Based Automatic Keyword Extraction Method for Single Documents. In *Advances in Information Retrieval (ECIR 2018)*, LNCS 10772, 684-691. The same authors extended the method in 2020 (YAKE! Keyword extraction from single documents using multiple local features. *Information Sciences*, 509, 257-289); matra does not implement that version.
 
-**Limitations.** Published YAKE combines five features, including casing and sentence spread, and applies deduplication over similar candidates. matra implements three features, no deduplication, and a different combination formula. Scores are not comparable with the reference implementation, and the two will not agree on rankings. The inversion means output scores are unbounded above and have no interpretable unit; use them for ordering, not as magnitudes.
+**Where matra differs from the paper.**
+
+- Words are lemmas, not surface forms, so `citizen` and `citizens` are one word. Casing is read from the surface form.
+- The casing formula divides by `log2(TF)`, which is 0 for a word that occurs once. matra divides by 1 there.
+- The paper does not say which words the mean and standard deviation of the frequencies cover. matra takes them over words that can start a candidate, leaving stop words out. With stop words in, their counts are so high that phrases almost never rank near the top of a long text.
+- The paper leaves the width of the neighbor window open. matra uses one word on each side.
+- The paper drops candidates whose spelling is similar to a better one. matra keeps them, so `state` and `states` can both appear, as can a phrase and its parts.
+- matra returns the reciprocal of the paper's score.
+
+**Limitations.** Scores are not comparable with the reference implementation, and the two will not agree on rankings. On a long text most of the first results are single words. A frequent stop word scores well, so a phrase with one inside can rank high without naming a topic (`say to struggle`). The output is unbounded above and has no interpretable unit; use it for ordering, not as a magnitude.
 
 ## Determinism and reproducibility
 

@@ -8,16 +8,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 17,
-          "score": 1.8995
-        }
-      },
-      {
-        "phrase": "agency treasury",
-        "rake": null,
-        "yake": {
-          "rank": 10,
-          "score": 3.2791
+          "rank": 11,
+          "score": 1.4099
         }
       },
       {
@@ -25,15 +17,7 @@
         "rake": null,
         "yake": {
           "rank": 5,
-          "score": 11.2541
-        }
-      },
-      {
-        "phrase": "approve budget",
-        "rake": null,
-        "yake": {
-          "rank": 3,
-          "score": 86.2876
+          "score": 1.615
         }
       },
       {
@@ -43,8 +27,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 54,
-          "score": 0.3906
+          "rank": 38,
+          "score": 0.6241
         }
       },
       {
@@ -54,8 +38,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 6,
-          "score": 7.6672
+          "rank": 3,
+          "score": 1.9187
         }
       },
       {
@@ -65,8 +49,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 29,
-          "score": 0.7843
+          "rank": 16,
+          "score": 1.3362
         }
       },
       {
@@ -76,24 +60,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 4,
-          "score": 43.5099
-        }
-      },
-      {
-        "phrase": "committee approve",
-        "rake": null,
-        "yake": {
-          "rank": 2,
-          "score": 489.6667
-        }
-      },
-      {
-        "phrase": "committee approve budget",
-        "rake": null,
-        "yake": {
-          "rank": 1,
-          "score": 3754.3636
+          "rank": 5,
+          "score": 1.615
         }
       },
       {
@@ -103,16 +71,16 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 28,
-          "score": 0.8306
+          "rank": 12,
+          "score": 1.4086
         }
       },
       {
-        "phrase": "estimate friday",
+        "phrase": "estimate by friday",
         "rake": null,
         "yake": {
-          "rank": 11,
-          "score": 3.1535
+          "rank": 8,
+          "score": 1.5334
         }
       },
       {
@@ -122,8 +90,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 9,
-          "score": 3.7966
+          "rank": 2,
+          "score": 2.3882
         }
       },
       {
@@ -133,8 +101,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 24,
-          "score": 0.8871
+          "rank": 7,
+          "score": 1.6104
         }
       },
       {
@@ -144,8 +112,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 49,
-          "score": 0.4921
+          "rank": 36,
+          "score": 0.6854
         }
       },
       {
@@ -155,8 +123,16 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 52,
-          "score": 0.4549
+          "rank": 32,
+          "score": 0.8766
+        }
+      },
+      {
+        "phrase": "postpone",
+        "rake": null,
+        "yake": {
+          "rank": 9,
+          "score": 1.5023
         }
       },
       {
@@ -166,16 +142,24 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 53,
-          "score": 0.4233
+          "rank": 35,
+          "score": 0.7437
         }
       },
       {
-        "phrase": "report vote postpone",
+        "phrase": "report",
         "rake": null,
         "yake": {
-          "rank": 8,
-          "score": 4.7806
+          "rank": 1,
+          "score": 2.7365
+        }
+      },
+      {
+        "phrase": "reportedly",
+        "rake": null,
+        "yake": {
+          "rank": 4,
+          "score": 1.7365
         }
       },
       {
@@ -185,27 +169,16 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 19,
-          "score": 1.7263
+          "rank": 22,
+          "score": 1.2744
         }
       },
       {
-        "phrase": "vote",
-        "rake": {
-          "rank": 5,
-          "score": 1.0
-        },
-        "yake": {
-          "rank": 12,
-          "score": 2.7433
-        }
-      },
-      {
-        "phrase": "vote postpone",
+        "phrase": "week",
         "rake": null,
         "yake": {
-          "rank": 7,
-          "score": 6.9269
+          "rank": 10,
+          "score": 1.4455
         }
       }
     ],
@@ -274,68 +247,68 @@
     "shown": 12,
     "total": {
       "rake": 13,
-      "yake": 62
+      "yake": 48
     },
     "yake": [
       {
-        "phrase": "committee approve budget",
+        "phrase": "report",
         "rank": 1,
-        "score": 3754.3636
+        "score": 2.7365
       },
       {
-        "phrase": "committee approve",
+        "phrase": "friday",
         "rank": 2,
-        "score": 489.6667
+        "score": 2.3882
       },
       {
-        "phrase": "approve budget",
+        "phrase": "budget",
         "rank": 3,
-        "score": 86.2876
+        "score": 1.9187
       },
       {
-        "phrase": "committee",
+        "phrase": "reportedly",
         "rank": 4,
-        "score": 43.5099
+        "score": 1.7365
       },
       {
         "phrase": "approve",
         "rank": 5,
-        "score": 11.2541
+        "score": 1.615
       },
       {
-        "phrase": "budget",
-        "rank": 6,
-        "score": 7.6672
+        "phrase": "committee",
+        "rank": 5,
+        "score": 1.615
       },
       {
-        "phrase": "vote postpone",
+        "phrase": "member",
         "rank": 7,
-        "score": 6.9269
+        "score": 1.6104
       },
       {
-        "phrase": "report vote postpone",
+        "phrase": "estimate by friday",
         "rank": 8,
-        "score": 4.7806
+        "score": 1.5334
       },
       {
-        "phrase": "friday",
+        "phrase": "postpone",
         "rank": 9,
-        "score": 3.7966
+        "score": 1.5023
       },
       {
-        "phrase": "agency treasury",
+        "phrase": "week",
         "rank": 10,
-        "score": 3.2791
+        "score": 1.4455
       },
       {
-        "phrase": "estimate friday",
+        "phrase": "agency",
         "rank": 11,
-        "score": 3.1535
+        "score": 1.4099
       },
       {
-        "phrase": "vote",
+        "phrase": "estimate",
         "rank": 12,
-        "score": 2.7433
+        "score": 1.4086
       }
     ]
   },
