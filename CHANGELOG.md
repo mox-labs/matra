@@ -33,6 +33,7 @@ those by hand.
 
 ### Added
 
+- `matra.Engine(parser=p)` in Python: an engine that parses with your own object, any with `parse(text)` and `identity()`, described by the `matra.Parser` protocol. Every sentence field, metric and outcome is computed from its tokens, and the model matra ships is not looked for, downloaded or loaded. matra finds each word's `span` when a token leaves it out. What the parser returns is checked as every parser's output is, and an exception it raises arrives as the `__cause__` of a `ParseFailedError` (#264).
 - `lab/field-accuracy/run.sh` scores every field matra returns, from a token's lemma to a sentence's negations, against the human annotation of the UD English EWT 2.5 test set, for the shipped parser or for any CoNLL-U file over the same text (`examples/field_accuracy.rs`).
 
 ### Removed

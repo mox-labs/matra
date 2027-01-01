@@ -2,10 +2,12 @@
 # uses the public surface (Engine, Input, Inputs, Block, the outcome functions
 # summarize, summarize_with, keyphrases, keyphrases_with and clusters, and their
 # method selectors SummaryMethod and KeyphraseMethod), config, domain, embed
-# (the one port open to outside implementers, with the Model2Vec adapter it
-# publishes) and the command line's cli::run, and never another port module,
-# a reader or parser adapter, or a crate-private module (extraction, metrics,
-# hearst). It is rule7-cli.yml with cli added to the allowlist.
+# (with the Model2Vec adapter it publishes), the parser port by its trait,
+# nlp::NlpProvider, which Engine(parser=...) wraps a Python object as, and the
+# command line's cli::run, and never another port module, a reader or parser
+# adapter (nlp::udpipe among them), or a crate-private module (extraction,
+# metrics, hearst). It is rule7-cli.yml with cli and nlp::NlpProvider added to
+# the allowlist.
 #
 # This is an allowlist, not a list of forbidden modules, so a crate-root
 # re-export of an adapter (`crate::Udpipe`) is caught as well as
@@ -25,11 +27,11 @@ rules:
       crate::Engine, crate::Input, crate::Inputs, crate::Block, the outcome
       functions (crate::summarize, summarize_with, keyphrases, keyphrases_with,
       clusters) and their selectors (crate::SummaryMethod, KeyphraseMethod),
-      crate::config, crate::domain, crate::embed, crate::cli and its own
-      crate::python. Another port module (crate::nlp, crate::source,
-      crate::decompose), a reader or parser adapter, a crate-private module
-      (crate::extraction, crate::metrics, crate::hearst), or anything else at
-      the crate root is out of bounds, by use line, brace group,
+      crate::config, crate::domain, crate::embed, crate::nlp::NlpProvider,
+      crate::cli and its own crate::python. Another port module (crate::source,
+      crate::decompose), anything else in crate::nlp, a reader or parser
+      adapter, a crate-private module (crate::extraction, crate::metrics,
+      crate::hearst), or anything else at the crate root is out of bounds, by use line, brace group,
       `use crate as`, super::super::, or an inline path in a function body.
       Why: the binding translates and decides nothing; a binding that picked
       its own adapter or reached past the outcome functions would be a second
@@ -40,7 +42,7 @@ rules:
       site/content/reference/boundary-rules.md#rule-7-the-composition-root-knows-the-whole
     patterns:
       - pattern-either:
-          - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K(?(DEFINE)(?<nest>\{(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*+\}))\bcrate\s*::\s*(?:\{(?:(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*?,)?(?:\s|//[^\n]*\n)*)?(?!(?:Engine|Input|Inputs|Block|summarize|summarize_with|keyphrases|keyphrases_with|clusters|SummaryMethod|KeyphraseMethod|config|domain|embed|cli|python)\b)(?:[A-Za-z_]\w*|\*)'
+          - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K(?(DEFINE)(?<nest>\{(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*+\}))\bcrate\s*::\s*(?:\{(?:(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*?,)?(?:\s|//[^\n]*\n)*)?(?!(?:Engine|Input|Inputs|Block|summarize|summarize_with|keyphrases|keyphrases_with|clusters|SummaryMethod|KeyphraseMethod|config|domain|embed|nlp\s*::\s*NlpProvider|cli|python)\b)(?:[A-Za-z_]\w*|\*)'
           - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K\bcrate\s+as\b'
           - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K\bsuper\s*::\s*super\b'
       - pattern-not-regex: '#\[cfg\(test\)\](?:\s*#\[[^\]]*\])*\s*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+\w+\s*(\{(?:[^{}"''/r]++|r(#*)"[\s\S]*?"\2|r|"(?:[^"\\]|\\[\s\S])*+"|''(?:[^''\\]|\\[\s\S])''|''|//[^\n]*+|/|(?1))*+\})'
@@ -54,11 +56,11 @@ rules:
       Boundary rule 7 (the composition root knows the whole): in
       src/python/mod.rs `super::` is the crate root, and it reaches an item
       outside Engine, Input, Inputs, Block, the outcome functions and their
-      selectors, config, domain, embed and cli. Why: the binding translates
-      and decides nothing, and one that picked its own adapter would be a
-      second place that knows the wiring. Fix: go through Engine, the Input
-      constructors and the outcome functions. Read:
+      selectors, config, domain, embed, nlp::NlpProvider and cli. Why: the
+      binding translates and decides nothing, and one that picked its own
+      adapter would be a second place that knows the wiring. Fix: go through
+      Engine, the Input constructors and the outcome functions. Read:
       site/content/reference/boundary-rules.md#rule-7-the-composition-root-knows-the-whole
     patterns:
-      - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K(?(DEFINE)(?<nest>\{(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*+\}))\bsuper\s*::\s*(?:\{(?:(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*?,)?(?:\s|//[^\n]*\n)*)?(?!(?:Engine|Input|Inputs|Block|summarize|summarize_with|keyphrases|keyphrases_with|clusters|SummaryMethod|KeyphraseMethod|config|domain|embed|cli)\b)(?:[A-Za-z_]\w*|\*)'
+      - pattern-regex: '(?m)^(?![ \t]*//)[^\n]*?\K(?(DEFINE)(?<nest>\{(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*+\}))\bsuper\s*::\s*(?:\{(?:(?://[^\n]*\n|[^{};/]|/(?!/)|(?&nest))*?,)?(?:\s|//[^\n]*\n)*)?(?!(?:Engine|Input|Inputs|Block|summarize|summarize_with|keyphrases|keyphrases_with|clusters|SummaryMethod|KeyphraseMethod|config|domain|embed|nlp\s*::\s*NlpProvider|cli)\b)(?:[A-Za-z_]\w*|\*)'
       - pattern-not-regex: '#\[cfg\(test\)\](?:\s*#\[[^\]]*\])*\s*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+\w+\s*(\{(?:[^{}"''/r]++|r(#*)"[\s\S]*?"\2|r|"(?:[^"\\]|\\[\s\S])*+"|''(?:[^''\\]|\\[\s\S])''|''|//[^\n]*+|/|(?1))*+\})'

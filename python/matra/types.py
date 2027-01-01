@@ -19,6 +19,7 @@ from matra._types import (
     Embedder,
     FormatName,
     KeyphraseMethodName,
+    Parser,
     SummaryMethodName,
 )
 
@@ -617,6 +618,7 @@ __all__ = [
     "ParagraphBlock",
     "ParagraphMetrics",
     "Parameters",
+    "Parser",
     "Provenance",
     "ProvenanceSource",
     "RootAdverbial",

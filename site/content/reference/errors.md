@@ -49,6 +49,13 @@ A parser or a reader reports its own failure with `reason` `None`. The UDPipe ad
 - A token id or head value cannot be represented as `usize`. The cause names the token and its sentence.
 - A token's form cannot be found in the paragraph text the parser was given, at or after the previous token, so the token has no span. The cause names the token, its sentence and the byte the search began at. The adapter reports this rather than a guessed span.
 
+From a parser of your own in Python, `Engine(parser=...)`, it has no `reason` when:
+
+- `parse()` raises. The exception it raised is the `__cause__`. One that is not an `Exception`, such as `KeyboardInterrupt` or `SystemExit`, is raised as it is instead, out of `analyze` and out of the `analyze_all` iterator.
+- What it returned is not a sequence of sentences, each a sequence of token dicts, or a token has a missing key, an unknown one or a value of the wrong type. The cause names the sentence, the token and the key.
+- A token without a `span` is not the next thing in the paragraph.
+- `parse()` analyzes with an engine that calls it again, 16 calls deep.
+
 In the WebAssembly binding, a C++ exception and a trap inside the parser are both this error. The engine is usable after the first and closed by the second.
 
 The engine trusts no parser and no reader, matra's own included. Before anything a reader returns becomes a section, and before anything the parser returns for a paragraph becomes a sentence, the engine checks it against the contract its trait states (`matra::decompose::Decomposer`, `matra::nlp::NlpProvider`), and a break fails the document with `reason` naming the check and `cause` naming the block, or the paragraph, sentence and token:
@@ -105,7 +112,7 @@ A metric has no gate of its own. The compression ratio skips any paragraph over 
 
 ### InvalidInput
 
-The call cannot be honored as made, and making it again as it is will fail the same way. The remedy is to change something the caller controls: the arguments, the configuration, the data handed in, or the embedder passed to `clusters`. Nothing about analysed text produces it.
+The call cannot be honored as made, and making it again as it is will fail the same way. The remedy is to change something the caller controls: the arguments, the configuration, the data handed in, or the parser or embedder passed in. Nothing about analysed text produces it.
 
 One kind covers every such check, because they share that remedy, and `reason` says which check failed: a stable snake_case name, in `details["reason"]` on every channel, to branch on where the remedy differs. `message` names the values that failed it, for a person. A reader treats the set of reasons as open, since a later version can add a check.
 
@@ -132,6 +139,8 @@ One kind covers every such check, because they share that remedy, and `reason` s
 | `method_unknown` | A `method` name matra does not know | `summarize` and `keyphrases` in Python and in the WebAssembly binding |
 | `count_invalid` | `n` is negative, a fraction, not a number or past 4,294,967,295 | the WebAssembly binding's `summarize` and `keyphrases` |
 | `document_unreadable` | The document does not read back as one matra wrote: a field is missing, has the wrong type, or holds an integer over 2^32 - 1 | the WebAssembly binding's `summarize` and `keyphrases` |
+| `parser_identity_failed` | The parser has no `identity()`, or it raised | Python's `Engine(parser=...)` |
+| `parser_identity_shape` | `identity()` returned something other than an `Identity` dict | Python's `Engine(parser=...)` |
 | `embedder_identity_failed` | The embedder has no `identity()`, or it raised | Python's `clusters` |
 | `embedder_identity_shape` | `identity()` returned something other than an `Identity` dict | Python's `clusters` |
 | `embedder_raised` | The embedder's `embed()` raised | Python's `clusters` |

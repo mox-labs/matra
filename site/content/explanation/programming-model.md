@@ -76,7 +76,7 @@ A missing config file is not an error; the built-in defaults stand. A malformed 
 
 ## `annotate` is the only route to the parser
 
-The engine's reading stage, `annotate`, runs the size check on every `Input`, then hands each paragraph that is not a quote to the parser (`NlpProvider::parse`, a crate-private trait), and maps the token and sentence spans the parser reports against the paragraph's text into the analysed text. Nothing else in the library calls the parser. That is what makes the 8 MiB cap a property of the pipeline rather than of each entry point: no text over `MAX_INPUT_BYTES` can reach the parser, whichever call or constructor you started from.
+The engine's reading stage, `annotate`, runs the size check on every `Input`, then hands each paragraph that is not a quote to the parser (`NlpProvider::parse`), and maps the token and sentence spans the parser reports against the paragraph's text into the analysed text. Nothing else in the library calls the parser. That is what makes the 8 MiB cap a property of the pipeline rather than of each entry point: no text over `MAX_INPUT_BYTES` can reach the parser, whichever call or constructor you started from.
 
 It is also why the outcomes are cheap. Analyze once, and hand the same document to every outcome function: none of them parses anything. Nothing is parsed twice.
 
@@ -86,9 +86,9 @@ The pipeline depends on port traits, and adapters implement them. The domain dep
 
 | Port | Trait | Adapters this build ships | Feature |
 |---|---|---|---|
-| `source/` | `Source` (crate-private) | `FileSource`; `DirectorySource` lists a directory for it and reads nothing | none |
-| `decompose/` | `Decomposer` (crate-private) | the markdown, plain-text and block-input readers | none |
-| `nlp/` | `NlpProvider` (crate-private) | `Udpipe` | `udpipe` (default) |
+| `source/` | `Source` | `FileSource`; `DirectorySource` lists a directory for it and reads nothing | none |
+| `decompose/` | `Decomposer` | the markdown, plain-text and block-input readers | none |
+| `nlp/` | `NlpProvider` | `Udpipe` | `udpipe` (default) |
 | `embed/` | `Embedder` | `Model2Vec` | `model2vec` |
 
 Features are additive. Enabling `udpipe` adds UDPipe; disabling it removes UDPipe and nothing else. `cargo check --no-default-features` compiles. The other features are `model2vec` (the embedder behind semantic clusters), `cli` (the command line, which implies `udpipe`), `python` (the PyO3 bindings, which implies `cli` so that a wheel carries the command) and `wasm` (the WebAssembly binding, which adds nothing to a build without it).
@@ -129,6 +129,7 @@ The same words Rust has, in Python's syntax: `Engine`, the read-only `Document`,
 | Python | Rust equivalent |
 |---|---|
 | `Engine()`, `Engine.from_config(config_file=None)` | `Engine::new()`, and `Engine::from_config` over `Config::from_file(path)`, or over `Config::resolve()` with no file named |
+| `Engine(parser=p)`, `p` any object with `parse` and `identity` | `Engine::with_parser`, `p` wrapped as an `NlpProvider` by an adapter in the binding |
 | `engine.analyze(text, format=)` | `analyze(Input::text(text, format))`, plain text when no format is named |
 | `engine.analyze(file=)`, `bytes=`, `blocks=` | `analyze` on `Input::file` (`Input::file_as` with `format=`), `Input::bytes` or block input |
 | `engine.analyze_all(dir=)`, `texts=` | `analyze_all` over `Inputs::dir`, or over `Input::text` per text, lazily |
@@ -144,6 +145,6 @@ The same words Rust has, in Python's syntax: `Engine`, the read-only `Document`,
 
 A stream crosses item by item: `analyze_all` yields a `Document` or a `DocumentError` dict per input, so a failure on one file is one item rather than an exception that ends the walk. And `clusters` takes any object with `embed` and `identity`: the `Embedder` port was always the extension point, and the binding now reaches it. `Model2Vec` carries both methods too, so it satisfies the same protocol a caller's own object does rather than sitting beside it as a second accepted type. In the extension module that arm needs no embedding adapter compiled in. The `matra` package itself still requires an extension built with `model2vec`: its `__init__` imports `Model2Vec` and raises `ImportError` naming the feature when it is absent, and every published wheel includes it.
 
-An outcome takes a document you already analyzed, in both languages, so a text is parsed once however many outcomes are asked of it. Python's outcome functions take only a `Document`, never a dict: a dict could carry provenance no matra run produced. Parsing is the one thing no caller substitutes, in either language, because the size cap and the panic boundary live behind it. The Python binding lives in `src/python/` and uses only the public surface, which boundary rule 7 holds it to.
+An outcome takes a document you already analyzed, in both languages, so a text is parsed once however many outcomes are asked of it. Python's outcome functions take only a `Document`, never a dict: a dict could carry provenance no matra run produced. A parser of your own goes inside the engine, in either language, so the size cap and the check on what it returns hold for it too. The Python binding lives in `src/python/` and uses only the public surface, which boundary rule 7 holds it to.
 
 `Engine` is `unsendable` in Python, because the UDPipe model holds C-side state that is not thread safe. Multi-process Python is fine; sharing one engine across threads is not.

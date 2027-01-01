@@ -31,6 +31,7 @@ from matra.types import (
     Identity,
     KeyphraseMethodName,
     Keyphrases,
+    Parser,
     Provenance,
     Section,
     Skipped,
@@ -141,9 +142,9 @@ class IoPermissionError(IoError, PermissionError):
 
 @final
 class Engine:
-    """The analysis pipeline: the pinned English parser and the readers
-    this build ships. Build one and reuse it; loading the model is the
-    slow part, and the first one downloads it.
+    """The analysis pipeline: the pinned English parser, or one of your
+    own, and the readers this build ships. Build one and reuse it; loading
+    the model is the slow part, and the first one downloads it.
 
     Final: the extension class cannot be subclassed at runtime.
 
@@ -154,8 +155,11 @@ class Engine:
     `ProcessPoolExecutor`) is fine; multi-thread is not.
     """
 
-    def __new__(cls) -> Engine:
-        """The model located from the environment alone:
+    def __new__(cls, *, parser: Parser | None = None) -> Engine:
+        """With `parser`, an engine that parses with your object: see
+        `matra.types.Parser`. No model is looked for, downloaded or loaded.
+
+        Without one, the pinned model, located from the environment alone:
         `MATRA_MODEL_DIR`, else the `models` subdirectory of the data root
         (`MATRA_DATA_DIR`, else `$XDG_DATA_HOME/matra`, else
         `~/.local/share/matra`), except that a pre-existing
@@ -173,7 +177,8 @@ class Engine:
 
         Raises:
             InvalidInputError: the environment names no home directory
-                at all.
+                at all, or the parser's `identity()` is missing, raised, or
+                returned something other than an `Identity`.
             InputTooLargeError: the download exceeded its 64 MiB cap.
             IoError: the model directory could not be created or written,
                 or the download did not arrive (DNS, TLS, a timeout, or a

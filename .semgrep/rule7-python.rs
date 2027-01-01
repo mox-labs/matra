@@ -24,6 +24,10 @@ use crate::python::document::PyDocument;
 use super::config::Config;
 // ok: boundary-rule7-python-imports, boundary-rule7-python-root-super
 use super::embed::Embedder;
+// ok: boundary-rule7-python-imports, boundary-rule7-python-root-super
+use crate::nlp::NlpProvider;
+// ok: boundary-rule7-python-imports, boundary-rule7-python-root-super
+use super::nlp::NlpProvider;
 
 // ruleid: boundary-rule7-python-imports
 use crate::extraction::cluster;
@@ -36,7 +40,9 @@ use crate::hearst;
 // ruleid: boundary-rule7-python-imports
 use crate::nlp::udpipe::Udpipe;
 // ruleid: boundary-rule7-python-imports
-use crate::nlp::NlpProvider;
+use crate::nlp::{NlpProvider, udpipe::Udpipe};
+// ruleid: boundary-rule7-python-imports
+use crate::decompose::Decomposer;
 // ruleid: boundary-rule7-python-imports
 use crate::source::file::FileSource;
 // ruleid: boundary-rule7-python-imports

@@ -1,6 +1,6 @@
 ---
 name: python
-summary: The Python API when the agent writes Python: Engine, analyze and analyze_all, the read-only Document, summarize, keyphrases and clusters, the Embedder protocol, and exception mapping.
+summary: The Python API when the agent writes Python: Engine, analyze and analyze_all, the read-only Document, summarize, keyphrases and clusters, the Parser and Embedder protocols, and exception mapping.
 ---
 
 # The Python API
@@ -26,6 +26,7 @@ The loaded pipeline. Create it once and reuse it; loading the model is the expen
 | Member | Signature | Returns |
 |---|---|---|
 | `Engine()` | `() -> Engine` | The engine, downloading the pinned English model if it is absent, with two lines on `sys.stderr` first, as the command line prints. The directory comes from the environment (`MATRA_MODEL_DIR`, else the data root's `models`); no configuration file is read |
+| `Engine(parser=p)` | `(*, parser: Parser) -> Engine` | An engine that parses with your object; no model is downloaded or loaded. See below |
 | `Engine.from_config` | `(config_file=None) -> Engine` | The same, with a configuration file read and checked: the one named, which must exist, else the one the environment names |
 | `analyze` | `(text=None, *, file=None, bytes=None, blocks=None, format=None) -> Document` | One document |
 | `analyze_all` | `(*, dir=None, texts=None, format=None) -> Iterator[Document \| DocumentError]` | Many, lazily, in input order |
@@ -40,6 +41,28 @@ The loaded pipeline. Create it once and reuse it; loading the model is the expen
 `format` applies to `text`, `bytes` and `file`, and a PDF or DOCX signature in the bytes outranks it, for a `str` (in `texts=` too) as for a file: a `str` that opens with `%PDF` is a PDF decoded as text, and raises `matra.UnsupportedFormatError` as the PDF's bytes do. Every input passes the 8 MiB cap on its way to the parser.
 
 **Threading.** The engine is unsendable: the loaded model holds C-side state that is not thread-safe, so touching one engine from a thread other than the one that created it fails at runtime. Multi-process is fine. Use `ProcessPoolExecutor`, not `ThreadPoolExecutor`, and return `doc.to_dict()` from a worker, since a `Document` does not pickle.
+
+## Your own parser
+
+`parse` plus `identity` is the whole `Parser` protocol. `parse` takes one paragraph and returns its sentences, each a list of token dicts.
+
+```python
+import matra
+
+class Fixed:
+    def parse(self, text: str) -> list[list[dict[str, object]]]:
+        return [[
+            {"id": 1, "text": "Nobody", "lemma": "nobody", "pos": "PRON", "head": 2, "dep": "nsubj"},
+            {"id": 2, "text": "agreed", "lemma": "agree", "pos": "VERB", "head": 0, "dep": "root"},
+        ]]
+
+    def identity(self) -> matra.types.Identity:
+        return {"name": "fixed", "model": None, "sha256": None, "license": None}
+
+own = matra.Engine(parser=Fixed()).analyze("Nobody agreed")
+```
+
+Those six keys are required. Ids run from 1 in each sentence; `head` is an id in the same sentence, `0` for its one root. Leave out `span` and matra finds the word, which must come next in the text; `is_punct` is then `pos == "PUNCT"`, `misc` is `SpaceAfter=No` where two tokens touch, and `xpos`, `features` and `deps` are empty. Use Universal Dependencies labels, or `negations`, `modals` and `passive` find nothing. A broken token, and an exception raised in `parse` (its `__cause__`), raise `matra.ParseFailedError` naming the sentence and token; a bad `identity()` raises `matra.InvalidInputError` from `Engine(...)`.
 
 ## `analyze_all`
 
