@@ -113,7 +113,7 @@ Each sentence is its own document for document frequency. A sentence with no ter
 
 **Cite** Luhn (1958), Spärck Jones (1972), Salton and Buckley (1988).
 
-**Does not mean** informativeness. Treating sentences as documents adapts a corpus-level weighting scheme, so the weights are not the ones a real collection would give. Selected sentences are not guaranteed to read coherently together, and nothing checks for redundancy between them. Scores are not bit-stable between runs, because the per-sentence sum walks a hash map and floating-point addition is not associative.
+**Does not mean** informativeness. Treating sentences as documents adapts a corpus-level weighting scheme, so the weights are not the ones a real collection would give. Selected sentences are not guaranteed to read coherently together, and nothing checks for redundancy between them.
 
 ### `textrank`
 
@@ -170,9 +170,9 @@ Words are lowercased lemmas. `distinct` and `seen` count the words directly besi
 
 ## Reproducibility
 
-No random numbers, no seeds, no sampling, one thread on the analysis path, and the model pinned by SHA-256. Given the same model and input, the parse is the same, and every metric, every TextRank score, and every RAKE and YAKE score is reproducible bit for bit on one machine.
+No random numbers, no seeds, no sampling, one thread on the analysis path, and the model pinned by SHA-256. Given the same model and input, the parse is the same, and every metric, every TF-IDF and TextRank score, and every RAKE and YAKE score is reproducible bit for bit on one machine.
 
-One thing is not bit-stable: TF-IDF sentence scores carry hash map iteration order into a floating-point sum, so low bits can differ between runs. RAKE and YAKE order exactly tied scores the same way on every run, by the order the phrases are first met, so which phrase survives truncation at the requested count is stable too, though a tie at the cut is still decided by that order and not by merit.
+RAKE and YAKE order exactly tied scores the same way on every run, by the order the phrases are first met, so which phrase survives truncation at the requested count is stable too, though a tie at the cut is still decided by that order and not by merit.
 
 Natural logarithms come from the platform math library, so cross-platform values can differ by an ulp; compare with a tolerance. The compression ratio depends on the brotli encoder version.
 

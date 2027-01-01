@@ -693,40 +693,13 @@
       "words": 51
     },
     {
-      "compression_ratio": 0.5761,
+      "compression_ratio": 0.5776,
       "kind": "paragraph",
-      "lexical_density": 0.6818,
-      "readability_grade": 18.1982,
+      "lexical_density": 0.6765,
+      "readability_grade": 18.32,
       "sentences": 2,
-      "text": "Given the same parse, these are reproducible bit for bit on one machine: every paragraph metric, every document metric, every derived method on Document, TextRank scores and selection, RAKE word and phrase scores, YAKE term and n-gram scores, and the order of keyphrases with equal scores. TextRank in particular is order-stable because its shared-term counts are integer sums and its iteration walks sentence indices in order.",
-      "words": 69
-    },
-    {
-      "compression_ratio": null,
-      "kind": "paragraph",
-      "lexical_density": 0.8,
-      "readability_grade": null,
-      "sentences": 1,
-      "text": "One place carries hash map iteration order into the result.",
-      "words": 10
-    },
-    {
-      "compression_ratio": null,
-      "kind": "list_item",
-      "lexical_density": 0.6,
-      "readability_grade": 7.5029,
-      "sentences": 3,
-      "text": "TF-IDF sentence scores. The per-sentence score sums over a hash map whose iteration order is not fixed between runs. Floating-point addition is not associative, so the low bits of a score can differ between runs.",
-      "words": 37
-    },
-    {
-      "compression_ratio": null,
-      "kind": "list_item",
-      "lexical_density": 0.6154,
-      "readability_grade": 10.3569,
-      "sentences": 1,
-      "text": "Selection changes only when two sentences differ by less than that rounding difference.",
-      "words": 13
+      "text": "Given the same parse, these are reproducible bit for bit on one machine: every paragraph metric, every document metric, every derived method on Document, TF-IDF and TextRank scores and selection, RAKE word and phrase scores, YAKE term and n-gram scores, and the order of keyphrases with equal scores. TextRank in particular is order-stable because its shared-term counts are integer sums and its iteration walks sentence indices in order.",
+      "words": 72
     },
     {
       "compression_ratio": 0.6131,
@@ -740,11 +713,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.6667,
-      "readability_grade": 8.7567,
+      "lexical_density": 0.6,
+      "readability_grade": 10.7133,
       "sentences": 1,
-      "text": "Two further sources of variation are worth recording in a methods section.",
-      "words": 12
+      "text": "Two sources of variation between machines or versions are worth recording in a methods section.",
+      "words": 15
     },
     {
       "compression_ratio": null,

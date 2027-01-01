@@ -306,19 +306,13 @@ Candidates are windows of 1, 2, and 3 words inside a run, so a candidate is a st
 
 matra draws no random numbers, sets no seeds, samples nothing, and runs the analysis path on one thread. The model is pinned by SHA-256, and the bytes that pass verification are the bytes that get loaded. Given the same model file and the same input, the parse is the same.
 
-Given the same parse, these are reproducible bit for bit on one machine: every paragraph metric, every document metric, every derived method on `Document`, TextRank scores and selection, RAKE word and phrase scores, YAKE term and n-gram scores, and the order of keyphrases with equal scores. TextRank in particular is order-stable because its shared-term counts are integer sums and its iteration walks sentence indices in order.
-
-### What is not bit-stable
-
-One place carries hash map iteration order into the result.
-
-1. **TF-IDF sentence scores.** The per-sentence score sums over a hash map whose iteration order is not fixed between runs. Floating-point addition is not associative, so the low bits of a score can differ between runs.
-
-   Selection changes only when two sentences differ by less than that rounding difference.
+Given the same parse, these are reproducible bit for bit on one machine: every paragraph metric, every document metric, every derived method on `Document`, TF-IDF and TextRank scores and selection, RAKE word and phrase scores, YAKE term and n-gram scores, and the order of keyphrases with equal scores. TextRank in particular is order-stable because its shared-term counts are integer sums and its iteration walks sentence indices in order.
 
 RAKE and YAKE collect their candidates in the order each phrase is first met and sort them by score with a stable sort, so phrases with exactly equal scores come out in the same order on every run, and a tie straddling the truncation point is decided the same way each time.
 
-Two further sources of variation are worth recording in a methods section.
+### What is not bit-stable
+
+Two sources of variation between machines or versions are worth recording in a methods section.
 
 - Natural logarithms come from the platform's math library. Values can differ by an ulp across operating systems and toolchains, so compare cross-platform results with a tolerance rather than for equality.
 - The compression ratio depends on the brotli encoder. A change in the encoder version can change the value for unchanged text.
