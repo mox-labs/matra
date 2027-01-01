@@ -13,6 +13,7 @@ mod extraction;
 mod hearst;
 mod metrics;
 pub mod nlp;
+mod open;
 pub mod source;
 mod stopwords;
 mod structure;

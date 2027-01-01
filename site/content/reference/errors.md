@@ -125,6 +125,7 @@ One kind covers every such check, because they share that remedy, and `reason` s
 | `config_method_unknown` | `summary.method` or `keyphrases.method` names a method this build does not know | `Config::resolve`, `Config::from_file` |
 | `config_threshold_not_finite` | `clusters.threshold` is NaN or infinite | `Config::resolve`, `Config::from_file` |
 | `config_not_path_component` | `models.embedding` is not a single directory name | `Config::resolve`, `Config::from_file` |
+| `config_not_regular_file` | The config path is a directory, a FIFO, a socket or a device, `/dev/null` included; a symlink to a regular file is followed | `Config::resolve`, `Config::from_file` |
 | `config_not_utf8` | The config file is not valid UTF-8 | `Config::resolve`, `Config::from_file` |
 | `config_default_missing` | The built-in defaults lack a key: a defect in this build, to report | `Config::resolve`, `Config::from_file` |
 | `no_data_directory` | None of `MATRA_DATA_DIR`, `XDG_DATA_HOME` or `HOME` is set | `Config::resolve`, `Engine::new` |
