@@ -5,6 +5,7 @@ use std::path::Path;
 
 use crate::domain::limits::MAX_INPUT_BYTES;
 use crate::domain::{self, Error, IoContext};
+use crate::open::{self, Links};
 
 use super::Source;
 
@@ -24,56 +25,64 @@ use super::Source;
 ///    itself stops one byte past the cap, so a file that grows after the
 ///    check is refused too.
 ///
+/// Both guards run on the path and again on the open file, so they hold
+/// for the file that is read even if it replaced another in between,
+/// except that on Windows a symlink put there is followed. Only the last
+/// component of the path is guarded: a symlink in place of a parent
+/// directory is followed on every platform.
+///
 /// The bytes are returned unread: which format they are is detection's
 /// decision, not the source's.
 pub(crate) struct FileSource;
 
 impl Source for FileSource {
     fn read(&self, input: &Path) -> domain::Result<Vec<u8>> {
-        let metadata = std::fs::symlink_metadata(input)
-            .map_err(|e| Error::Io(IoContext::cannot("read", input, &e)))?;
-        let file_type = metadata.file_type();
-
-        if file_type.is_dir() {
-            return Err(Error::InvalidInput {
-                reason: "is_a_directory",
-                message: format!(
-                    "{} is a directory; read a directory with Inputs::dir",
-                    input.display()
-                ),
-            });
-        }
-
-        if file_type.is_symlink() {
-            return Err(Error::Io(IoContext::at_path(
-                std::io::ErrorKind::Unsupported,
-                input,
-                format!("refusing to read symlink: {}", input.display()),
-            )));
-        }
-
-        // Files only — directories and other non-regular entries are not our concern.
-        if !file_type.is_file() {
-            return Err(Error::Io(IoContext::at_path(
-                std::io::ErrorKind::InvalidInput,
-                input,
-                format!("not a regular file: {}", input.display()),
-            )));
-        }
-
-        let len = metadata.len();
-        if len > MAX_INPUT_BYTES as u64 {
-            return Err(Error::InputTooLarge {
-                limit: MAX_INPUT_BYTES,
-                actual: usize::try_from(len).unwrap_or(usize::MAX),
-                what: "file_read",
-            });
-        }
-
-        let file = std::fs::File::open(input)
-            .map_err(|e| Error::Io(IoContext::cannot("read", input, &e)))?;
+        let file = open::checked(input, Links::Refuse, |metadata| check(metadata, input))?;
         read_bounded(file, input)
     }
+}
+
+/// The guards [`FileSource`] documents, as one answer about `metadata`.
+fn check(metadata: &std::fs::Metadata, input: &Path) -> domain::Result<()> {
+    let file_type = metadata.file_type();
+
+    if file_type.is_dir() {
+        return Err(Error::InvalidInput {
+            reason: "is_a_directory",
+            message: format!(
+                "{} is a directory; read a directory with Inputs::dir",
+                input.display()
+            ),
+        });
+    }
+
+    if file_type.is_symlink() {
+        return Err(Error::Io(IoContext::at_path(
+            std::io::ErrorKind::Unsupported,
+            input,
+            format!("refusing to read symlink: {}", input.display()),
+        )));
+    }
+
+    // Files only — directories and other non-regular entries are not our concern.
+    if !file_type.is_file() {
+        return Err(Error::Io(IoContext::at_path(
+            std::io::ErrorKind::InvalidInput,
+            input,
+            format!("not a regular file: {}", input.display()),
+        )));
+    }
+
+    let len = metadata.len();
+    if len > MAX_INPUT_BYTES as u64 {
+        return Err(Error::InputTooLarge {
+            limit: MAX_INPUT_BYTES,
+            actual: usize::try_from(len).unwrap_or(usize::MAX),
+            what: "file_read",
+        });
+    }
+
+    Ok(())
 }
 
 /// Read `source` to its end, refusing more than [`MAX_INPUT_BYTES`].

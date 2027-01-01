@@ -194,7 +194,8 @@ class Engine:
         it.
 
         Raises:
-            InvalidInputError: the config file is malformed or not UTF-8.
+            InvalidInputError: the config file is malformed, not UTF-8 or
+                not a regular file.
             InputTooLargeError: the config file exceeds 64 KiB.
             IoError: `config_file` does not exist or cannot be read; and
                 whatever `Engine()` raises.
@@ -375,7 +376,8 @@ class Model2Vec:
         configured model directory, under the `models.embedding` name.
 
         Raises:
-            InvalidInputError: the config file is malformed or not UTF-8.
+            InvalidInputError: the config file is malformed, not UTF-8 or
+                not a regular file.
             InputTooLargeError: the config file exceeds 64 KiB.
             IoError: `config_file` does not exist or cannot be read; and
                 whatever `potion_base_8m()` raises.

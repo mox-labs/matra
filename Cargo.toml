@@ -103,6 +103,12 @@ wasm-bindgen = { version = "=0.2.130", optional = true }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 ureq = { version = "3.3", optional = true }
 
+# `O_NONBLOCK` and `O_NOFOLLOW`, which the standard library does not name,
+# for opening a file without waiting on a FIFO or following a symlink
+# (src/open.rs). Constants only, so no unsafe.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 tempfile = "3"
 serde_json = "1"

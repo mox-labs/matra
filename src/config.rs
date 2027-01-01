@@ -38,6 +38,7 @@ use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use crate::domain::{self, Error, limits};
+use crate::open::{self, Links};
 use crate::{KeyphraseMethod, SummaryMethod};
 
 /// The defaults compiled into the crate. This is the last rung of the
@@ -136,7 +137,8 @@ impl Config {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] for a malformed config file, a key 0.3.0
+    /// [`Error::InvalidInput`] for a config file that is malformed or is
+    /// not a regular file (a symlink to one is followed), a key 0.3.0
     /// renamed or removed (the message names its replacement), an unknown
     /// method name, a threshold that is not finite, or an environment
     /// with none of `MATRA_DATA_DIR`,
@@ -750,22 +752,10 @@ fn read_config_file(path: &Path) -> domain::Result<Option<String>> {
     // A config file under the user's own home is routinely a symlink into
     // a dotfiles repository, so unlike `source/file.rs` (which reads paths
     // chosen by whoever calls matra) this path does not reject symlinks.
-    let metadata = match std::fs::metadata(path) {
-        Ok(m) => m,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(Error::Io(domain::IoContext::cannot("read", path, &e))),
-    };
-    if metadata.len() > MAX_CONFIG_BYTES {
-        return Err(Error::InputTooLarge {
-            limit: limits::MAX_CONFIG_FILE_BYTES,
-            actual: usize::try_from(metadata.len()).unwrap_or(usize::MAX),
-            what: "config_file_read",
-        });
-    }
-    let file = match std::fs::File::open(path) {
+    let file = match open::checked(path, Links::Follow, |metadata| check(metadata, path)) {
         Ok(f) => f,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(Error::Io(domain::IoContext::cannot("read", path, &e))),
+        Err(Error::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(e),
     };
     match String::from_utf8(read_capped(file, path)?) {
         Ok(text) => Ok(Some(text)),
@@ -776,10 +766,29 @@ fn read_config_file(path: &Path) -> domain::Result<Option<String>> {
     }
 }
 
+/// Refuse what is not a regular file, which may never end or never
+/// answer, and a file over the config cap.
+fn check(metadata: &std::fs::Metadata, path: &Path) -> domain::Result<()> {
+    if !metadata.is_file() {
+        return Err(Error::InvalidInput {
+            reason: "config_not_regular_file",
+            message: format!("{}: not a regular file", path.display()),
+        });
+    }
+    if metadata.len() > MAX_CONFIG_BYTES {
+        return Err(Error::InputTooLarge {
+            limit: limits::MAX_CONFIG_FILE_BYTES,
+            actual: usize::try_from(metadata.len()).unwrap_or(usize::MAX),
+            what: "config_file_read",
+        });
+    }
+    Ok(())
+}
+
 /// Read `source` to its end, refusing more than the config cap.
 ///
-/// The recorded size can be stale or, for a path that is not a regular
-/// file, say nothing, so the read itself stops one byte past the cap.
+/// The recorded size can be stale, so the read itself stops one byte past
+/// the cap.
 fn read_capped(source: impl Read, path: &Path) -> domain::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     source
@@ -1359,6 +1368,37 @@ algorithm = "rake"
         let dir = tempfile::tempdir().unwrap();
         let missing = dir.path().join("nothing").join("config.toml");
         assert_eq!(read_config_file(&missing).unwrap(), None);
+    }
+
+    /// Regression (#223): the open of a FIFO blocked until something
+    /// wrote to it, so resolving a configuration hung.
+    #[cfg(unix)]
+    #[test]
+    fn a_config_file_that_is_a_fifo_or_a_device_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        for path in [crate::open::tests::fifo(dir.path()), "/dev/zero".into()] {
+            let named = path.clone();
+            let read = crate::open::tests::within_ten_seconds(move || Config::from_file(named));
+            match read {
+                Err(Error::InvalidInput { reason, message }) => {
+                    assert_eq!(reason, "config_not_regular_file");
+                    assert!(message.contains(&path.display().to_string()), "{message}");
+                }
+                other => panic!("expected InvalidInput, got {other:?}"),
+            }
+        }
+    }
+
+    /// A config file is often a symlink into a dotfiles repository.
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_config_file_is_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("dotfiles.toml");
+        std::fs::write(&real, "[summary]\nn = 7\n").unwrap();
+        let link = dir.path().join("config.toml");
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        assert_eq!(Config::from_file(&link).unwrap().summary_n(), 7);
     }
 
     #[test]

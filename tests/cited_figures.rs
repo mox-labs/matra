@@ -54,7 +54,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/reference/errors.md",
-            "42977:52f7158bd2f48b15",
+            "43174:c37434903cedbaa8",
             "the RAKE and YAKE figures in site/content/guides/cli.md: 605 phrases, \
              the one first at 12.116, 1.449 (317th), 236 at the floor, and YAKE's 2528.898",
         ),

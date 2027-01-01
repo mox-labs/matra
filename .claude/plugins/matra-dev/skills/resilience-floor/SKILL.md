@@ -65,17 +65,15 @@ When adding a new gate, pick a distinct `what` discriminator and put its cap in 
 
 `FileSource` and `DirectorySource` use `symlink_metadata` (non-traversing): `FileSource` rejects any path whose file type is a symlink, and `DirectorySource` leaves every symlink out of the listing it returns. This prevents path-redirection attacks: an attacker who controls a path passed to matra cannot redirect to an arbitrary file via a symlink.
 
+The path can be replaced between a check and the open, so a file is opened through `open::checked` (`src/open.rs`), which asks the check about the path and again about the open file, and on Unix opens without following a symlink or waiting on a FIFO:
+
 ```rust
-let metadata = std::fs::symlink_metadata(input)?;
-if metadata.file_type().is_symlink() {
-    return Err(Error::Io(std::io::Error::new(
-        std::io::ErrorKind::Unsupported,
-        format!("refusing to read symlink: {}", input.display()),
-    )));
-}
+let file = open::checked(input, Links::Refuse, |metadata| check(metadata, input))?;
 ```
 
-When adding a new `Source` adapter, follow the same pattern.
+The configuration file goes through it with `Links::Follow`, since it is often a symlink into a dotfiles repository. Two things stay open: on Windows a symlink swapped in between the two checks is followed, and on every platform a symlink in place of a parent directory is.
+
+When adding a new `Source` adapter that reads a file, use it too.
 
 ### 3. Atomic file writes via per-process temp + rename
 
