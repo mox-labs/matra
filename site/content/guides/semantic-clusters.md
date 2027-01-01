@@ -12,7 +12,7 @@ Start around 0.85 with the reference model on sentences, and calibrate on your o
 
 Take the reference model, potion-base-8M. The first call downloads it (30.9 MB) and verifies it against a digest compiled into matra; every later call loads it from disk:
 
-```rust,ignore
+```rust
 use matra::config::Config;
 use matra::embed::model2vec::Model2Vec;
 
@@ -40,7 +40,7 @@ Nothing verifies files you load this way. To check that you have the reference m
 
 ## Rust
 
-```rust,ignore
+```rust
 use matra::config::Config;
 use matra::embed::model2vec::Model2Vec;
 use matra::{Engine, Input};

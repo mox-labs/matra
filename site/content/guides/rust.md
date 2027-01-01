@@ -184,7 +184,7 @@ for outcome in engine.analyze_all(matra::Inputs::dir("notes/")?) {
                 eprintln!("no reader for {format:?}");
             }
             Error::Io(e) => eprintln!("could not read the file: {e}"),
-            Error::ParseFailed(msg) => eprintln!("the parser failed: {msg}"),
+            Error::ParseFailed { cause, .. } => eprintln!("the parser failed: {cause}"),
             e => eprintln!("analysis failed: {e}"),
         },
     }
@@ -344,6 +344,9 @@ The contract is on the trait. In short: ids run `1..=n` in each sentence; every 
 A reader takes a format's bytes and returns a `Read`: its blocks, built with `ReadBlock::heading(level, text, span)` and `ReadBlock::paragraph(kind, text, span)`, and the constructs it skipped. A paragraph's text is the analysed text at its span. When it is not, because the reader drops markup or decodes entities, `ReadBlock::assembled(kind, span, pieces)` takes the text as pieces in source order: `TextPiece::verbatim(text, from)` is the analysed text at `from`, and `TextPiece::whole(text, from)` stands for all of `from`. The parser reads the pieces joined, and every token still lands on its bytes in the source. The paragraph of `<p>Wind &amp; <b>rain</b></p>`:
 
 ```rust
+use matra::decompose::{ReadBlock, TextPiece};
+use matra::domain::{ParagraphKind, Span};
+
 ReadBlock::assembled(ParagraphKind::Paragraph, Span::new(0, 29), [
     TextPiece::verbatim("Wind ", Span::new(3, 8)),
     TextPiece::whole("&", Span::new(8, 13)),

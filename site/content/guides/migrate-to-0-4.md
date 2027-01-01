@@ -58,8 +58,8 @@ Code that writes a CoNLL-U file now writes the `_` itself, or column 9 comes out
 Affects code that compares `provenance.schema` with `"2.0"`, or refuses a key it does not know. The schema is `"2.1"`, and `provenance` gains `reader`, which names what read the input. Compare the major only, and ignore unknown keys.
 
 ```rust
-doc.provenance.schema == "2.0"            // 0.3
-doc.provenance.schema.starts_with("2.")   // 0.4
+doc.provenance.schema == "2.0";            // 0.3
+doc.provenance.schema.starts_with("2.");   // 0.4
 ```
 
 ```python
@@ -108,7 +108,7 @@ Affects Python and the command line, where code handles the failure. A format na
 
 An `except matra.InvalidInputError` no longer catches it. `except ValueError` still does, and the command line still exits 2.
 
-```python
+```python unchecked: two except clauses without their try
 except matra.InvalidInputError as e:        # 0.3
     print(e.details["reason"])              # format_unknown
 except matra.UnsupportedFormatError as e:   # 0.4
@@ -137,7 +137,7 @@ Affects markdown close to 8 MiB made mostly of character references. The text re
 
 `Config::summary_method()` and `Config::keyphrases_method()` return the method, not its name. The error is `error[E0308]`, mismatched types. Drop your own match on the name, or call `.name()` for the string.
 
-```rust
+```rust unchecked: 0.3 code
 // 0.3
 let method = match cfg.summary_method() {
     "textrank" => SummaryMethod::TextRank,
@@ -158,7 +158,7 @@ A reader needs a new method, `identity`, or you see `error[E0046]`, missing `ide
 
 ```rust
 impl Decomposer for MyHtml {
-    fn decompose(&self, input: &[u8]) -> Result<Read> { /* as before */ }
+    fn decompose(&self, input: &[u8]) -> Result<Read> { todo!("as before") }
     fn identity(&self) -> Identity {                                // new in 0.4
         Identity::new("my-html 1.2", None, None, None)
     }
@@ -176,9 +176,14 @@ A parser of your own should also leave a column empty where it has no value, not
 
 `Provenance::new` takes the reader's identity second. The error is `error[E0061]`, wrong number of arguments.
 
+```rust unchecked: 0.3 code
+// 0.3
+Provenance::new(parser, format, source)
+```
+
 ```rust
-Provenance::new(parser, format, source)           // 0.3
-Provenance::new(parser, reader, format, source)   // 0.4
+// 0.4
+Provenance::new(parser, reader, format, source)
 ```
 
 ## Python types and schema names

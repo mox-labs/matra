@@ -400,6 +400,22 @@ importable from Python (`maturin develop`), or the Python calls are skipped
 locally; CI requires them. Then write the page under `content/examples/`, list
 it in `SUMMARY.md`, and add its paths to `urls.txt`.
 
+### Code in the pages
+
+Gate 11 also reads every `rust` and `python` block in `content/` and the
+repository's README, in page order, so a block may use what the blocks above it
+imported or built. `scripts/check-snippets.ts` compiles the Rust and runs the
+Python. What a page leaves to its reader, such as `text`, is in `ASSUMES` in
+that script. A block that is not meant to work says why on its fence, and the
+reason does not show on the page:
+
+````markdown
+```rust unchecked: 0.2 code
+````
+
+`typescript/test/tarball.ts` runs the TypeScript guide and type-checks the
+README's example. The `matra` command lines in `bash` blocks are not checked.
+
 ## Design rules, in brief
 
 The full reasoning is in EP-0012's Design section.
@@ -600,7 +616,7 @@ manifest (gate 7); and the twin test over the built HTML (gate 9). Gate 8
 regenerates the figure data into a temporary directory and diffs it against
 `src/lib/figures/` (the page measures and the specimen's parse included); gate
 10 checks every input's licence; gate 11 runs the
-worked examples; gate 12 loads every docsite page in `site/urls.txt` (rustdoc's `api/` pages excepted) in Chromium at four widths
+worked examples and the pages' Rust and Python; gate 12 loads every docsite page in `site/urls.txt` (rustdoc's `api/` pages excepted) in Chromium at four widths
 and taps the parse figure on an emulated touch screen. The other gates read
 `content/`. In CI the UDPipe and
 embedding models are cached under the digests matra pins them to, and fetched
