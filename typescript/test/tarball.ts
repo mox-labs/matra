@@ -36,8 +36,9 @@ assert.deepEqual(
 );
 assert.equal(guide.match(/^ *```(type|java)script/gm)?.length, 3, 'a program in the guide has no file name, so nothing runs it');
 const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
-files.push(['', 'readme.ts', /^```ts\n(.*?)^```$/ms.exec(readme)![1]!]);
-for (const [, name, text] of files) await writeFile(join(project, name!), text!);
+const typed = [...readme.matchAll(/^```(?:ts|typescript)\n(.*?)^```$/gms)].map(([, text], n) => ['', `readme${n}.ts`, text!]);
+assert.ok(typed.length > 0, 'the README has no TypeScript example');
+for (const [, name, text] of [...files, ...typed]) await writeFile(join(project, name!), text!);
 const printed = [...guide.matchAll(/^It prints:\n\n```text\n(.*?)^```$/gms)].map(([, text]) => text);
 const name = 'english-ewt-ud-2.5-191206.udpipe';
 await mkdir(join(project, 'public'));
@@ -49,7 +50,7 @@ assert.equal(node('analyze.mjs'), printed[0]);
 node('--input-type=module', '--eval', files[0]![2]!);
 node(tsc);
 assert.equal(node('failures.js'), printed[1]);
-node(tsc, '--noEmit', '--strict', '--ignoreConfig', '--module', 'preserve', '--target', 'es2024', '--lib', 'es2024,dom', 'main.ts', 'readme.ts');
+node(tsc, '--noEmit', '--strict', '--ignoreConfig', '--module', 'preserve', '--target', 'es2024', '--lib', 'es2024,dom', 'main.ts', ...typed.map(([, name]) => name!));
 console.log(`node ${process.version}: a program, and a strict TypeScript one, from ${tarball}`);
 
 const vite = join(tools, 'vite/bin/vite.js');
