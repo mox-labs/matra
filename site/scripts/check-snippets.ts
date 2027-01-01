@@ -173,7 +173,8 @@ for (const page of ['README.md', ...pages].sort()) {
 }
 
 // A package outside the repository that depends on matra, at the versions the
-// repository locks, built where the other gates have already built both.
+// repository locks. `check` and not `build`: cargo gives every feature set's
+// libmatra.rlib one name, so a build can link the one another gate left there.
 save('rust/main.rs', `#![allow(warnings)]\nfn any<T>() -> T { unimplemented!() }\n${modules.join('\n')}\nfn main() {}\n`);
 const manifest = save('rust/Cargo.toml', `[package]
 name = "snippets"
@@ -186,7 +187,7 @@ matra = { path = ${JSON.stringify(ROOT)}, features = ["model2vec"] }
 [workspace]
 `);
 copyFileSync(join(ROOT, 'Cargo.lock'), join(scratch, 'rust/Cargo.lock'));
-run('cargo', ['build', '--quiet', '--offline', '--manifest-path', manifest,
+run('cargo', ['check', '--quiet', '--offline', '--manifest-path', manifest,
 	'--target-dir', resolve(ROOT, process.env.CARGO_TARGET_DIR || 'target')], ROOT);
 await Promise.all(runs);
 
