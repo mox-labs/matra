@@ -163,7 +163,10 @@ impl<'a> Reader<'a> {
             return;
         }
         match event {
-            Event::Start(Tag::Table(_)) => self.skip_block(SkippedKind::Table, range),
+            Event::Start(Tag::Table(_)) => {
+                let start = self.table_start(range.start);
+                self.skip_block(SkippedKind::Table, start..range.end);
+            }
             Event::Start(Tag::CodeBlock(_)) => self.skip_block(SkippedKind::Code, range),
             Event::Start(Tag::HtmlBlock) => self.skip_block(SkippedKind::Html, range),
             Event::Start(Tag::MetadataBlock(_)) => {
@@ -368,6 +371,16 @@ impl<'a> Reader<'a> {
     fn trimmed(&self, start: usize, end: usize) -> Span {
         let kept = self.input[start..end].trim_end().len();
         Span::new(start, start + kept)
+    }
+
+    /// Where the table at `start` begins, with the task list marker on its
+    /// first line: pulldown-cmark drops that marker's event, and nothing else
+    /// before a table on its line has a `[`.
+    fn table_start(&self, start: usize) -> usize {
+        let line = self.input[..start].rfind('\n').map_or(0, |i| i + 1);
+        self.input[line..start]
+            .find('[')
+            .map_or(start, |i| line + i)
     }
 
     /// Record a construct skipped whole and ignore its events.
@@ -827,6 +840,21 @@ mod tests {
         let s = shape(md);
         let skipped: Vec<&str> = s.skipped.iter().map(|k| slice(md, k.1)).collect();
         assert_eq!(skipped, ["[a]: u", "[a]: v", "> - \t  [a]: w"]);
+    }
+
+    /// Regression: pulldown-cmark reports no event for a task list marker on
+    /// the line a table starts on, so the marker was in no span.
+    #[test]
+    fn a_task_marker_on_a_tables_line_joins_the_table() {
+        for md in [
+            "- [ ] | a |\n    |---|",
+            "> 1. - [x]\t| a |\r\n>       |---|\r\n>       | [b] |",
+        ] {
+            let s = shape(md);
+            assert!(s.paragraphs.is_empty(), "{md:?}");
+            let skipped: Vec<_> = s.skipped.iter().map(|k| (k.0, slice(md, k.1))).collect();
+            assert_eq!(skipped, [(SkippedKind::Table, md)]);
+        }
     }
 
     #[test]

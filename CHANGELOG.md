@@ -45,6 +45,7 @@ those by hand.
 - A file replaced by a symlink between matra's check of its path and the open is refused, not followed, and one replaced by a FIFO no longer blocks, on Linux, macOS and every other Unix. On Windows the symlink is still followed, and on every platform so is a symlink in place of a parent directory (#223).
 - `yake` follows the published method (Campos and others, ECIR 2018), and every YAKE phrase is now a stretch of the source. Candidates used to be built after stop words and punctuation were removed, so a top phrase such as `tendency break`, from "tendency to break", might not occur in the text. A phrase can now have a stop word inside, such as `struggle for existence`, and not at either end. Words are scored from all five of the paper's features, where matra used three and its own formula. Every YAKE ranking and score changes; the call does not. [Methodology](https://mox-labs.github.io/matra/reference/methodology.html) has the formulas and where matra differs (#110).
 - `Sentence.negations` reports the `neither` of "neither ... nor" when the parse links it as `cc:preconj`. Only the `nor` was reported before.
+- In Markdown, a task list marker on the line a table starts on (`- [ ] | a |`, then `|---|`) was in no heading, paragraph or skipped span. It is now in the table's skipped span, as the list marker before it is (#247).
 
 ## [0.4.0] - 2026-12-29
 
