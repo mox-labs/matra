@@ -276,7 +276,7 @@ spread(w)      = sentences containing w / sentences
 S(w) = relatedness * position / ( casing + frequency / relatedness + spread / relatedness )
 ```
 
-`TF` counts occurrences. `capitals` counts those that start with a capital and do not open their sentence, and `acronyms` those of two or more letters that are all capitals. Sentences are numbered from 1. `distinct` is how many different words were seen on that side of the word and `seen` how many in all; with none, the side is 0.5. Lower `S` means more relevant.
+`TF` counts occurrences, and `max_TF` is the highest over all words, stop words included, as the paper defines it. `mean_TF` and `stddev_TF` leave stop words out (see below). `capitals` counts those that start with a capital and do not open their sentence, and `acronyms` those of two or more letters that are all capitals. Sentences are numbered from 1. `distinct` is how many different words were seen on that side of the word and `seen` how many in all; with none, the side is 0.5. Lower `S` means more relevant.
 
 ```
 S(p) = product over words w in p of S(w) / ( TF(p) * ( 1 + sum over words w in p of S(w) ) )
