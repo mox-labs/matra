@@ -2,19 +2,11 @@
   "data": {
     "phrases": [
       {
-        "phrase": "blessing liberty",
+        "phrase": "blessing of liberty",
         "rake": null,
         "yake": {
-          "rank": 10,
-          "score": 30.4766
-        }
-      },
-      {
-        "phrase": "blessing liberty ourselves",
-        "rake": null,
-        "yake": {
-          "rank": 5,
-          "score": 155.3577
+          "rank": 6,
+          "score": 8.1061
         }
       },
       {
@@ -24,8 +16,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 137,
-          "score": 0.7883
+          "rank": 44,
+          "score": 2.2521
         }
       },
       {
@@ -35,8 +27,27 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 145,
-          "score": 0.7599
+          "rank": 17,
+          "score": 4.5541
+        }
+      },
+      {
+        "phrase": "house",
+        "rake": {
+          "rank": 14,
+          "score": 1.0
+        },
+        "yake": {
+          "rank": 12,
+          "score": 6.0195
+        }
+      },
+      {
+        "phrase": "house of representatives",
+        "rake": null,
+        "yake": {
+          "rank": 2,
+          "score": 18.4542
         }
       },
       {
@@ -46,8 +57,8 @@
           "score": 9.0
         },
         "yake": {
-          "rank": 146,
-          "score": 0.7578
+          "rank": 13,
+          "score": 5.6582
         }
       },
       {
@@ -57,16 +68,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 173,
-          "score": 0.617
-        }
-      },
-      {
-        "phrase": "liberty ourselves posterity",
-        "rake": null,
-        "yake": {
-          "rank": 6,
-          "score": 129.7914
+          "rank": 38,
+          "score": 2.3704
         }
       },
       {
@@ -76,32 +79,19 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 184,
-          "score": 0.4361
+          "rank": 63,
+          "score": 1.8611
         }
       },
       {
-        "phrase": "order form",
-        "rake": null,
+        "phrase": "people",
+        "rake": {
+          "rank": 14,
+          "score": 1.0
+        },
         "yake": {
-          "rank": 2,
-          "score": 363.3185
-        }
-      },
-      {
-        "phrase": "order form perfect",
-        "rake": null,
-        "yake": {
-          "rank": 3,
-          "score": 339.7541
-        }
-      },
-      {
-        "phrase": "ourselves posterity ordain",
-        "rake": null,
-        "yake": {
-          "rank": 7,
-          "score": 109.5731
+          "rank": 8,
+          "score": 7.1157
         }
       },
       {
@@ -111,8 +101,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 128,
-          "score": 0.87
+          "rank": 17,
+          "score": 4.5541
         }
       },
       {
@@ -122,8 +112,19 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 182,
-          "score": 0.451
+          "rank": 63,
+          "score": 1.8611
+        }
+      },
+      {
+        "phrase": "representatives",
+        "rake": {
+          "rank": 14,
+          "score": 1.0
+        },
+        "yake": {
+          "rank": 11,
+          "score": 6.2815
         }
       },
       {
@@ -133,24 +134,16 @@
           "score": 3.3333
         },
         "yake": {
-          "rank": 181,
-          "score": 0.4623
+          "rank": 40,
+          "score": 2.3507
         }
       },
       {
-        "phrase": "secure blessing",
+        "phrase": "senate and house",
         "rake": null,
         "yake": {
-          "rank": 9,
-          "score": 34.181
-        }
-      },
-      {
-        "phrase": "secure blessing liberty",
-        "rake": null,
-        "yake": {
-          "rank": 4,
-          "score": 183.5412
+          "rank": 10,
+          "score": 6.3349
         }
       },
       {
@@ -160,8 +153,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 113,
-          "score": 0.9319
+          "rank": 26,
+          "score": 3.6963
         }
       },
       {
@@ -171,8 +164,8 @@
           "score": 1.3333
         },
         "yake": {
-          "rank": 169,
-          "score": 0.6501
+          "rank": 9,
+          "score": 7.0044
         }
       },
       {
@@ -182,24 +175,32 @@
           "score": 3.3333
         },
         "yake": {
-          "rank": 186,
-          "score": 0.4248
+          "rank": 20,
+          "score": 4.1784
         }
       },
       {
-        "phrase": "states order",
+        "phrase": "states",
         "rake": null,
         "yake": {
-          "rank": 12,
-          "score": 28.6316
+          "rank": 4,
+          "score": 16.8438
         }
       },
       {
-        "phrase": "states order form",
+        "phrase": "states of america",
         "rake": null,
         "yake": {
-          "rank": 1,
-          "score": 489.5463
+          "rank": 5,
+          "score": 11.029
+        }
+      },
+      {
+        "phrase": "united",
+        "rake": null,
+        "yake": {
+          "rank": 3,
+          "score": 17.4229
         }
       },
       {
@@ -209,24 +210,19 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 79,
-          "score": 2.3576
+          "rank": 1,
+          "score": 54.6936
         }
       },
       {
-        "phrase": "united states order",
-        "rake": null,
+        "phrase": "year",
+        "rake": {
+          "rank": 12,
+          "score": 1.3333
+        },
         "yake": {
-          "rank": 8,
-          "score": 50.0961
-        }
-      },
-      {
-        "phrase": "welfare secure blessing",
-        "rake": null,
-        "yake": {
-          "rank": 11,
-          "score": 29.7284
+          "rank": 7,
+          "score": 7.2106
         }
       }
     ],
@@ -295,68 +291,68 @@
     "shown": 12,
     "total": {
       "rake": 32,
-      "yake": 199
+      "yake": 103
     },
     "yake": [
       {
-        "phrase": "states order form",
+        "phrase": "united states",
         "rank": 1,
-        "score": 489.5463
+        "score": 54.6936
       },
       {
-        "phrase": "order form",
+        "phrase": "house of representatives",
         "rank": 2,
-        "score": 363.3185
+        "score": 18.4542
       },
       {
-        "phrase": "order form perfect",
+        "phrase": "united",
         "rank": 3,
-        "score": 339.7541
+        "score": 17.4229
       },
       {
-        "phrase": "secure blessing liberty",
+        "phrase": "states",
         "rank": 4,
-        "score": 183.5412
+        "score": 16.8438
       },
       {
-        "phrase": "blessing liberty ourselves",
+        "phrase": "states of america",
         "rank": 5,
-        "score": 155.3577
+        "score": 11.029
       },
       {
-        "phrase": "liberty ourselves posterity",
+        "phrase": "blessing of liberty",
         "rank": 6,
-        "score": 129.7914
+        "score": 8.1061
       },
       {
-        "phrase": "ourselves posterity ordain",
+        "phrase": "year",
         "rank": 7,
-        "score": 109.5731
+        "score": 7.2106
       },
       {
-        "phrase": "united states order",
+        "phrase": "people",
         "rank": 8,
-        "score": 50.0961
+        "score": 7.1157
       },
       {
-        "phrase": "secure blessing",
+        "phrase": "state",
         "rank": 9,
-        "score": 34.181
+        "score": 7.0044
       },
       {
-        "phrase": "blessing liberty",
+        "phrase": "senate and house",
         "rank": 10,
-        "score": 30.4766
+        "score": 6.3349
       },
       {
-        "phrase": "welfare secure blessing",
+        "phrase": "representatives",
         "rank": 11,
-        "score": 29.7284
+        "score": 6.2815
       },
       {
-        "phrase": "states order",
+        "phrase": "house",
         "rank": 12,
-        "score": 28.6316
+        "score": 6.0195
       }
     ]
   },

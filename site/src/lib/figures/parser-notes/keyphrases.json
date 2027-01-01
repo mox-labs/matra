@@ -2,14 +2,30 @@
   "data": {
     "phrases": [
       {
+        "phrase": "english",
+        "rake": null,
+        "yake": {
+          "rank": 2,
+          "score": 3.837
+        }
+      },
+      {
         "phrase": "english prose",
         "rake": {
           "rank": 2,
           "score": 4.5
         },
         "yake": {
-          "rank": 75,
-          "score": 0.3797
+          "rank": 9,
+          "score": 1.6567
+        }
+      },
+      {
+        "phrase": "english web",
+        "rake": null,
+        "yake": {
+          "rank": 6,
+          "score": 2.3037
         }
       },
       {
@@ -19,8 +35,8 @@
           "score": 8.5
         },
         "yake": {
-          "rank": 76,
-          "score": 0.2515
+          "rank": 3,
+          "score": 2.8574
         }
       },
       {
@@ -30,8 +46,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 50,
-          "score": 0.7567
+          "rank": 4,
+          "score": 2.7798
         }
       },
       {
@@ -41,8 +57,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 29,
-          "score": 2.1344
+          "rank": 25,
+          "score": 1.2904
         }
       },
       {
@@ -52,24 +68,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 18,
-          "score": 3.9069
-        }
-      },
-      {
-        "phrase": "lemma part",
-        "rake": null,
-        "yake": {
-          "rank": 9,
-          "score": 13.983
-        }
-      },
-      {
-        "phrase": "lemma part speech",
-        "rake": null,
-        "yake": {
-          "rank": 3,
-          "score": 46.2552
+          "rank": 13,
+          "score": 1.5272
         }
       },
       {
@@ -79,8 +79,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 54,
-          "score": 0.675
+          "rank": 25,
+          "score": 1.2904
         }
       },
       {
@@ -90,8 +90,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 32,
-          "score": 1.8444
+          "rank": 29,
+          "score": 1.2576
         }
       },
       {
@@ -101,8 +101,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 6,
-          "score": 16.7527
+          "rank": 10,
+          "score": 1.5312
         }
       },
       {
@@ -112,16 +112,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 40,
-          "score": 1.0001
-        }
-      },
-      {
-        "phrase": "parser read paragraph",
-        "rake": null,
-        "yake": {
-          "rank": 7,
-          "score": 16.5085
+          "rank": 10,
+          "score": 1.5312
         }
       },
       {
@@ -131,32 +123,16 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 21,
-          "score": 3.5791
+          "rank": 17,
+          "score": 1.3529
         }
       },
       {
-        "phrase": "part speech",
+        "phrase": "read",
         "rake": null,
         "yake": {
           "rank": 10,
-          "score": 11.8394
-        }
-      },
-      {
-        "phrase": "part speech head",
-        "rake": null,
-        "yake": {
-          "rank": 12,
-          "score": 8.9583
-        }
-      },
-      {
-        "phrase": "read paragraph",
-        "rake": null,
-        "yake": {
-          "rank": 8,
-          "score": 16.5065
+          "score": 1.5312
         }
       },
       {
@@ -166,8 +142,8 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 31,
-          "score": 1.9074
+          "rank": 14,
+          "score": 1.4338
         }
       },
       {
@@ -177,48 +153,43 @@
           "score": 1.0
         },
         "yake": {
-          "rank": 35,
-          "score": 1.5546
+          "rank": 29,
+          "score": 1.2576
         }
       },
       {
-        "phrase": "split text",
+        "phrase": "treebank",
         "rake": null,
         "yake": {
-          "rank": 2,
-          "score": 49.4279
+          "rank": 7,
+          "score": 1.9525
         }
       },
       {
-        "phrase": "split text sentence",
+        "phrase": "web",
         "rake": null,
         "yake": {
-          "rank": 1,
-          "score": 271.4663
+          "rank": 8,
+          "score": 1.722
         }
       },
       {
-        "phrase": "text sentence",
-        "rake": null,
-        "yake": {
-          "rank": 4,
-          "score": 35.169
-        }
-      },
-      {
-        "phrase": "text sentence give",
+        "phrase": "web treebank",
         "rake": null,
         "yake": {
           "rank": 5,
-          "score": 29.5057
+          "score": 2.3622
         }
       },
       {
-        "phrase": "word lemma part",
-        "rake": null,
+        "phrase": "word",
+        "rake": {
+          "rank": 3,
+          "score": 1.0
+        },
         "yake": {
-          "rank": 11,
-          "score": 10.9167
+          "rank": 1,
+          "score": 3.8615
         }
       }
     ],
@@ -287,68 +258,68 @@
     "shown": 12,
     "total": {
       "rake": 16,
-      "yake": 77
+      "yake": 48
     },
     "yake": [
       {
-        "phrase": "split text sentence",
+        "phrase": "word",
         "rank": 1,
-        "score": 271.4663
+        "score": 3.8615
       },
       {
-        "phrase": "split text",
+        "phrase": "english",
         "rank": 2,
-        "score": 49.4279
+        "score": 3.837
       },
       {
-        "phrase": "lemma part speech",
+        "phrase": "english web treebank",
         "rank": 3,
-        "score": 46.2552
+        "score": 2.8574
       },
       {
-        "phrase": "text sentence",
+        "phrase": "head",
         "rank": 4,
-        "score": 35.169
+        "score": 2.7798
       },
       {
-        "phrase": "text sentence give",
+        "phrase": "web treebank",
         "rank": 5,
-        "score": 29.5057
+        "score": 2.3622
+      },
+      {
+        "phrase": "english web",
+        "rank": 6,
+        "score": 2.3037
+      },
+      {
+        "phrase": "treebank",
+        "rank": 7,
+        "score": 1.9525
+      },
+      {
+        "phrase": "web",
+        "rank": 8,
+        "score": 1.722
+      },
+      {
+        "phrase": "english prose",
+        "rank": 9,
+        "score": 1.6567
       },
       {
         "phrase": "paragraph",
-        "rank": 6,
-        "score": 16.7527
-      },
-      {
-        "phrase": "parser read paragraph",
-        "rank": 7,
-        "score": 16.5085
-      },
-      {
-        "phrase": "read paragraph",
-        "rank": 8,
-        "score": 16.5065
-      },
-      {
-        "phrase": "lemma part",
-        "rank": 9,
-        "score": 13.983
-      },
-      {
-        "phrase": "part speech",
         "rank": 10,
-        "score": 11.8394
+        "score": 1.5312
       },
       {
-        "phrase": "word lemma part",
-        "rank": 11,
-        "score": 10.9167
+        "phrase": "parser",
+        "rank": 10,
+        "score": 1.5312
       },
       {
-        "phrase": "part speech head",
-        "rank": 12,
-        "score": 8.9583
+        "phrase": "read",
+        "rank": 10,
+        "score": 1.5312
       }
     ]
   },

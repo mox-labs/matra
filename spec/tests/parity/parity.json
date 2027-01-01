@@ -1444,52 +1444,64 @@
             },
             "phrases": [
               {
-                "phrase": "close dawn",
-                "score": 28.14876569309629,
+                "phrase": "river",
+                "score": 3.023180852375922,
                 "occurrences": [
                   {
-                    "byte_start": 60,
-                    "byte_end": 74
+                    "byte_start": 19,
+                    "byte_end": 24
+                  },
+                  {
+                    "byte_start": 343,
+                    "byte_end": 348
                   }
                 ]
               },
               {
-                "phrase": "bridge close dawn",
-                "score": 21.604212665036894,
+                "phrase": "bridge",
+                "score": 3.023180852375922,
                 "occurrences": [
                   {
                     "byte_start": 49,
-                    "byte_end": 74
-                  }
-                ]
-              },
-              {
-                "phrase": "pier repair city",
-                "score": 11.631245567362418,
-                "occurrences": [
+                    "byte_end": 55
+                  },
                   {
-                    "byte_start": 251,
-                    "byte_end": 282
+                    "byte_start": 288,
+                    "byte_end": 294
                   }
                 ]
               },
               {
-                "phrase": "pier noon",
-                "score": 8.903858481661585,
+                "phrase": "pier",
+                "score": 3.023180852375922,
                 "occurrences": [
                   {
                     "byte_start": 100,
-                    "byte_end": 117
+                    "byte_end": 105
+                  },
+                  {
+                    "byte_start": 251,
+                    "byte_end": 256
                   }
                 ]
               },
               {
-                "phrase": "inspect pier noon",
-                "score": 7.285023576928603,
+                "phrase": "rise overnight",
+                "score": 2.0348258678008486,
                 "occurrences": [
                   {
-                    "byte_start": 86,
-                    "byte_end": 117
+                    "byte_start": 25,
+                    "byte_end": 39
+                  }
+                ]
+              },
+              {
+                "phrase": "friday",
+                "score": 1.9375787885805331,
+                "occurrences": [
+                  {
+                    "byte_start": 307,
+                    "byte_end": 313
                   }
                 ]
               }

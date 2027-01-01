@@ -18,7 +18,7 @@ Rare-in-this-document against central-to-this-document is the whole difference. 
 
 **RAKE** (`KeyphraseMethod::Rake`, the default) splits at stop words and punctuation, keeps runs of `NOUN`, `ADJ`, and `PROPN` tokens as candidates, and scores each by the co-occurrence degree over frequency ratio. Multi-word phrases are what it is built to find, and it needs no corpus.
 
-**YAKE** (`KeyphraseMethod::Yake`) scores individual terms on position, frequency, and context diversity, then assembles 1-word to 3-word candidates. YAKE's own score is lower-is-better, and matra inverts it so higher is more relevant in the returned values.
+**YAKE** (`KeyphraseMethod::Yake`) scores each word on its capitals, position, frequency, neighbors, and spread over sentences, then assembles candidates of 1 to 3 adjacent words, which can have a stop word inside (`struggle for existence`). On a long text most of its first results are single words. YAKE's own score is lower-is-better, and matra inverts it so higher is more relevant in the returned values.
 
 Their caps differ from the summarizers': both are bounded on total tokens rather than sentence count, because a corpus of many one-token sentences costs them nothing.
 

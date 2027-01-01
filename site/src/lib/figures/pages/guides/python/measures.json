@@ -270,13 +270,13 @@
       "words": 60
     },
     {
-      "compression_ratio": 0.4885,
+      "compression_ratio": 0.5237,
       "kind": "paragraph",
-      "lexical_density": 0.4766,
-      "readability_grade": 11.0799,
+      "lexical_density": 0.4672,
+      "readability_grade": 10.3686,
       "sentences": 5,
-      "text": "The score on a Keyphrase is an ordering key and nothing more. RAKE's is a sum of per-word ratios that are each at least 1, so a phrase of k words scores at least k, which is a floor per length and not an order across lengths; YAKE's is the reciprocal of a product of per-word scores, so it is unbounded above, carries no unit, and does not track phrase length in either direction. The two scales are unrelated to each other, and neither is comparable across documents or with another tool's. Do not surface either number to a reader as a strength without saying which method produced it. The CLI guide works through what the ranking does and does not tell you, and Methodology carries the formulas.",
-      "words": 131
+      "text": "The score on a Keyphrase is an ordering key and nothing more. RAKE's is a sum of per-word ratios that are each at least 1, so a phrase of k words scores at least k, which is a floor per length and not an order across lengths; YAKE's is the reciprocal of a score built from its words' scores, so it is unbounded above and carries no unit. The two scales are unrelated to each other, and neither is comparable across documents or with another tool's. Do not surface either number to a reader as a strength without saying which method produced it. The CLI guide works through what the ranking does and does not tell you, and Methodology carries the formulas.",
+      "words": 126
     },
     {
       "compression_ratio": null,

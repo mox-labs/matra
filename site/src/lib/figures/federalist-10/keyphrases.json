@@ -8,8 +8,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 2426,
-          "score": 0.5199
+          "rank": 1219,
+          "score": 0.5778
         }
       },
       {
@@ -19,8 +19,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 1486,
-          "score": 0.8225
+          "rank": 1363,
+          "score": 0.2915
         }
       },
       {
@@ -30,16 +30,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 1793,
-          "score": 0.7025
-        }
-      },
-      {
-        "phrase": "annihilation air essential",
-        "rake": null,
-        "yake": {
-          "rank": 11,
-          "score": 218.1722
+          "rank": 416,
+          "score": 2.2009
         }
       },
       {
@@ -49,16 +41,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 2849,
-          "score": 0.4042
-        }
-      },
-      {
-        "phrase": "break control violence",
-        "rake": null,
-        "yake": {
-          "rank": 10,
-          "score": 362.1871
+          "rank": 1424,
+          "score": 0.1885
         }
       },
       {
@@ -68,16 +52,19 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 1465,
-          "score": 0.8399
+          "rank": 1363,
+          "score": 0.2915
         }
       },
       {
-        "phrase": "character fate contemplate",
-        "rake": null,
+        "phrase": "citizen",
+        "rake": {
+          "rank": 271,
+          "score": 1.0769
+        },
         "yake": {
-          "rank": 6,
-          "score": 3038.7512
+          "rank": 10,
+          "score": 26.3635
         }
       },
       {
@@ -87,32 +74,8 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 2136,
-          "score": 0.6153
-        }
-      },
-      {
-        "phrase": "complaint foundation evidence",
-        "rake": null,
-        "yake": {
-          "rank": 7,
-          "score": 1730.7585
-        }
-      },
-      {
-        "phrase": "contemplate propensity",
-        "rake": null,
-        "yake": {
-          "rank": 8,
-          "score": 463.1344
-        }
-      },
-      {
-        "phrase": "contemplate propensity dangerous",
-        "rake": null,
-        "yake": {
-          "rank": 9,
-          "score": 455.4617
+          "rank": 1403,
+          "score": 0.2183
         }
       },
       {
@@ -122,32 +85,19 @@
           "score": 4.0
         },
         "yake": {
-          "rank": 1294,
-          "score": 0.9668
+          "rank": 1239,
+          "score": 0.5329
         }
       },
       {
-        "phrase": "develop tendency break",
-        "rake": null,
-        "yake": {
-          "rank": 3,
-          "score": 22609.3013
-        }
-      },
-      {
-        "phrase": "fate contemplate",
-        "rake": null,
+        "phrase": "faction",
+        "rake": {
+          "rank": 269,
+          "score": 1.1333
+        },
         "yake": {
           "rank": 5,
-          "score": 4523.1362
-        }
-      },
-      {
-        "phrase": "fate contemplate propensity",
-        "rake": null,
-        "yake": {
-          "rank": 1,
-          "score": 32553.5666
+          "score": 36.7538
         }
       },
       {
@@ -157,8 +107,41 @@
           "score": 6.4286
         },
         "yake": {
-          "rank": 2983,
-          "score": 0.3351
+          "rank": 1142,
+          "score": 0.7614
+        }
+      },
+      {
+        "phrase": "government",
+        "rake": {
+          "rank": 254,
+          "score": 1.2941
+        },
+        "yake": {
+          "rank": 4,
+          "score": 38.6551
+        }
+      },
+      {
+        "phrase": "greater",
+        "rake": {
+          "rank": 187,
+          "score": 1.9231
+        },
+        "yake": {
+          "rank": 11,
+          "score": 25.2683
+        }
+      },
+      {
+        "phrase": "interest",
+        "rake": {
+          "rank": 211,
+          "score": 1.5417
+        },
+        "yake": {
+          "rank": 2,
+          "score": 59.9185
         }
       },
       {
@@ -168,8 +151,8 @@
           "score": 4.0417
         },
         "yake": {
-          "rank": 1722,
-          "score": 0.7269
+          "rank": 168,
+          "score": 3.9201
         }
       },
       {
@@ -179,8 +162,8 @@
           "score": 7.8333
         },
         "yake": {
-          "rank": 2642,
-          "score": 0.4676
+          "rank": 1434,
+          "score": 0.1255
         }
       },
       {
@@ -190,8 +173,76 @@
           "score": 5.875
         },
         "yake": {
-          "rank": 2273,
-          "score": 0.576
+          "rank": 568,
+          "score": 1.3303
+        }
+      },
+      {
+        "phrase": "number",
+        "rake": {
+          "rank": 212,
+          "score": 1.5333
+        },
+        "yake": {
+          "rank": 6,
+          "score": 32.6014
+        }
+      },
+      {
+        "phrase": "number of citizen",
+        "rake": null,
+        "yake": {
+          "rank": 1,
+          "score": 62.7369
+        }
+      },
+      {
+        "phrase": "party",
+        "rake": {
+          "rank": 243,
+          "score": 1.35
+        },
+        "yake": {
+          "rank": 3,
+          "score": 48.9818
+        }
+      },
+      {
+        "phrase": "party and interest",
+        "rake": null,
+        "yake": {
+          "rank": 8,
+          "score": 26.6667
+        }
+      },
+      {
+        "phrase": "passion or interest",
+        "rake": null,
+        "yake": {
+          "rank": 9,
+          "score": 26.5468
+        }
+      },
+      {
+        "phrase": "public",
+        "rake": {
+          "rank": 190,
+          "score": 1.8571
+        },
+        "yake": {
+          "rank": 7,
+          "score": 30.4607
+        }
+      },
+      {
+        "phrase": "rights",
+        "rake": {
+          "rank": 255,
+          "score": 1.25
+        },
+        "yake": {
+          "rank": 12,
+          "score": 25.1453
         }
       },
       {
@@ -201,35 +252,8 @@
           "score": 9.0
         },
         "yake": {
-          "rank": 2694,
-          "score": 0.4513
-        }
-      },
-      {
-        "phrase": "tendency",
-        "rake": {
-          "rank": 272,
-          "score": 1.0
-        },
-        "yake": {
-          "rank": 12,
-          "score": 158.447
-        }
-      },
-      {
-        "phrase": "tendency break",
-        "rake": null,
-        "yake": {
-          "rank": 2,
-          "score": 22721.9898
-        }
-      },
-      {
-        "phrase": "tendency break control",
-        "rake": null,
-        "yake": {
-          "rank": 4,
-          "score": 16940.187
+          "rank": 1440,
+          "score": 0.0524
         }
       }
     ],
@@ -298,68 +322,68 @@
     "shown": 12,
     "total": {
       "rake": 466,
-      "yake": 3111
+      "yake": 1441
     },
     "yake": [
       {
-        "phrase": "fate contemplate propensity",
+        "phrase": "number of citizen",
         "rank": 1,
-        "score": 32553.5666
+        "score": 62.7369
       },
       {
-        "phrase": "tendency break",
+        "phrase": "interest",
         "rank": 2,
-        "score": 22721.9898
+        "score": 59.9185
       },
       {
-        "phrase": "develop tendency break",
+        "phrase": "party",
         "rank": 3,
-        "score": 22609.3013
+        "score": 48.9818
       },
       {
-        "phrase": "tendency break control",
+        "phrase": "government",
         "rank": 4,
-        "score": 16940.187
+        "score": 38.6551
       },
       {
-        "phrase": "fate contemplate",
+        "phrase": "faction",
         "rank": 5,
-        "score": 4523.1362
+        "score": 36.7538
       },
       {
-        "phrase": "character fate contemplate",
+        "phrase": "number",
         "rank": 6,
-        "score": 3038.7512
+        "score": 32.6014
       },
       {
-        "phrase": "complaint foundation evidence",
+        "phrase": "public",
         "rank": 7,
-        "score": 1730.7585
+        "score": 30.4607
       },
       {
-        "phrase": "contemplate propensity",
+        "phrase": "party and interest",
         "rank": 8,
-        "score": 463.1344
+        "score": 26.6667
       },
       {
-        "phrase": "contemplate propensity dangerous",
+        "phrase": "passion or interest",
         "rank": 9,
-        "score": 455.4617
+        "score": 26.5468
       },
       {
-        "phrase": "break control violence",
+        "phrase": "citizen",
         "rank": 10,
-        "score": 362.1871
+        "score": 26.3635
       },
       {
-        "phrase": "annihilation air essential",
+        "phrase": "greater",
         "rank": 11,
-        "score": 218.1722
+        "score": 25.2683
       },
       {
-        "phrase": "tendency",
+        "phrase": "rights",
         "rank": 12,
-        "score": 158.447
+        "score": 25.1453
       }
     ]
   },

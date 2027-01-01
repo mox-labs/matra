@@ -72,13 +72,13 @@
       "words": 45
     },
     {
-      "compression_ratio": null,
+      "compression_ratio": 0.6135,
       "kind": "paragraph",
-      "lexical_density": 0.6286,
-      "readability_grade": 14.835,
-      "sentences": 2,
-      "text": "YAKE (KeyphraseMethod::Yake) scores individual terms on position, frequency, and context diversity, then assembles 1-word to 3-word candidates. YAKE's own score is lower-is-better, and matra inverts it so higher is more relevant in the returned values.",
-      "words": 41
+      "lexical_density": 0.5313,
+      "readability_grade": 11.5363,
+      "sentences": 3,
+      "text": "YAKE (KeyphraseMethod::Yake) scores each word on its capitals, position, frequency, neighbors, and spread over sentences, then assembles candidates of 1 to 3 adjacent words, which can have a stop word inside (struggle for existence). On a long text most of its first results are single words. YAKE's own score is lower-is-better, and matra inverts it so higher is more relevant in the returned values.",
+      "words": 68
     },
     {
       "compression_ratio": null,

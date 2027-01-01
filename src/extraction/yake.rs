@@ -1,25 +1,118 @@
 //! YAKE keyphrase extraction.
 //!
-//! Yet Another Keyword Extractor. Unsupervised statistical approach that
-//! scores individual words by positional, frequency, and context features,
-//! then builds n-gram candidates. Lower YAKE score = more relevant.
-//! Output is normalized so higher score = more relevant (inverted).
+//! The method of Campos, Mangaravite, Pasquali, Jorge, Nunes and Jatowt,
+//! "A Text Feature Based Automatic Keyword Extraction Method for Single
+//! Documents", ECIR 2018; equation numbers here are that paper's. Each
+//! word is scored from five features of the text, and a candidate of one
+//! to three words from its words' scores. The paper's scores run lower for
+//! more relevant; the output is the reciprocal, so higher is more relevant.
+//! Where matra differs is listed in `site/content/reference/methodology.md`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-use crate::domain::{Error, Keyphrase, Result, Sentence, Span};
+use crate::domain::{Error, Keyphrase, Result, Sentence, Span, Token};
 use crate::stopwords::is_stop_word;
 
 /// YAKE's cap, on tokens rather than sentences, and its cost model:
 /// [`limits::MAX_YAKE_TOKENS`](crate::domain::limits::MAX_YAKE_TOKENS).
 use crate::domain::limits::MAX_YAKE_TOKENS as MAX_TOKENS;
 
+/// One word where it occurs, and what the features read from it.
+struct Word {
+    lemma: String,
+    span: Span,
+    /// Starts with a capital, and is not the sentence's first word.
+    capital: bool,
+    /// Two or more letters, all of them capitals.
+    acronym: bool,
+}
+
+impl Word {
+    fn new(token: &Token, first: bool) -> Self {
+        let lemma = token.lemma.to_lowercase();
+        let mut letters = token.text.chars().filter(|c| c.is_alphabetic());
+        Self {
+            span: token.span,
+            capital: !first && token.text.starts_with(char::is_uppercase),
+            acronym: letters.clone().count() > 1 && letters.all(char::is_uppercase),
+            lemma,
+        }
+    }
+}
+
+/// A stop word, or a single character such as the `s` of `'s`: it has a
+/// score, and can stand inside a candidate, but cannot start or end one.
+fn is_stop(lemma: &str) -> bool {
+    lemma.trim_start_matches(['\'', '’']).len() <= 1 || is_stop_word(lemma)
+}
+
+/// The words seen beside one word, on one side.
+#[derive(Default)]
+struct Neighbors<'a> {
+    distinct: HashSet<&'a str>,
+    seen: usize,
+}
+
+impl<'a> Neighbors<'a> {
+    fn add(&mut self, word: Option<&'a Word>) {
+        if let Some(word) = word {
+            self.distinct.insert(&word.lemma);
+            self.seen += 1;
+        }
+    }
+
+    /// One side of equation 4: `0.5 + (WL * TF / MaxTF + PL)`.
+    fn relatedness(&self, tf: f64, max_tf: f64) -> f64 {
+        let distinct = self.distinct.len() as f64;
+        0.5 + distinct / self.seen.max(1) as f64 * tf / max_tf + distinct / max_tf
+    }
+}
+
+/// What the document says of one word, over all its occurrences.
+#[derive(Default)]
+struct Term<'a> {
+    tf: usize,
+    capitals: usize,
+    acronyms: usize,
+    /// The sentences it occurs in, counted from 1, in order.
+    sentences: Vec<usize>,
+    left: Neighbors<'a>,
+    right: Neighbors<'a>,
+}
+
+/// The frequencies every word's score is read against.
+struct Frequencies {
+    max: f64,
+    /// The mean plus one standard deviation, equation 3's denominator.
+    spread: f64,
+    sentences: f64,
+}
+
+impl Term<'_> {
+    /// The word's score, equation 6. Lower is more relevant.
+    fn score(&self, all: &Frequencies) -> f64 {
+        let tf = self.tf as f64;
+        // Equation 1. It divides by log2(TF), which is 0 for a word that
+        // occurs once; that word is scored as one that occurs twice.
+        let casing = self.capitals.max(self.acronyms) as f64 / tf.log2().max(1.0);
+        // Equation 2, over the median of the sentence numbers.
+        let n = self.sentences.len();
+        let median = (self.sentences[(n - 1) / 2] + self.sentences[n / 2]) as f64 / 2.0;
+        let position = (2.0 + median).log2().log2();
+        let frequency = tf / all.spread;
+        let relatedness = self.left.relatedness(tf, all.max) + self.right.relatedness(tf, all.max);
+        let spread = n as f64 / all.sentences;
+        relatedness * position / (casing + frequency / relatedness + spread / relatedness)
+    }
+}
+
 /// At most `n` keyphrases ranked by YAKE, each with every place it
 /// occurs.
 ///
-/// Scores individual terms by position, frequency, and context diversity,
-/// then combines into n-gram candidates (1-3 words). Returns top phrases
-/// sorted by relevance (highest score first).
+/// A candidate is one to three words that stand together in the source,
+/// with no punctuation between them, and neither starts nor ends with a
+/// stop word. Returns top phrases sorted by relevance (highest score
+/// first).
 ///
 /// Returns [`Error::InputTooLarge`] when the total token count across all
 /// input sentences exceeds the per-extractor `MAX_TOKENS` cap.
@@ -36,147 +129,97 @@ pub(super) fn keyphrases(sentences: &[&Sentence], n: usize) -> Result<Vec<Keyphr
         });
     }
 
-    // Collect all content terms with position info.
-    let mut term_positions: HashMap<String, Vec<usize>> = HashMap::new();
-    let mut term_contexts: HashMap<String, Vec<String>> = HashMap::new();
-    let mut position = 0;
-
-    for sent in sentences {
-        let content: Vec<&str> = sent
-            .tokens
-            .iter()
-            .filter(|t| !t.is_punct)
-            .map(|t| t.lemma.as_str())
-            .collect();
-
-        for (i, &lemma) in content.iter().enumerate() {
-            let lower = lemma.to_lowercase();
-            if is_stop_word(&lower) || lower.len() <= 1 {
-                position += 1;
-                continue;
-            }
-
-            term_positions
-                .entry(lower.clone())
-                .or_default()
-                .push(position);
-
-            // Context: adjacent terms.
-            if i > 0 {
-                let prev = content[i - 1].to_lowercase();
-                if !is_stop_word(&prev) {
-                    term_contexts.entry(lower.clone()).or_default().push(prev);
-                }
-            }
-            if i + 1 < content.len() {
-                let next = content[i + 1].to_lowercase();
-                if !is_stop_word(&next) {
-                    term_contexts.entry(lower).or_default().push(next);
-                }
-            }
-
-            position += 1;
+    // The runs of words between punctuation, each with its sentence's
+    // number. Neighbours and candidates are both read inside one run.
+    let mut runs: Vec<(usize, Vec<Word>)> = Vec::new();
+    for (i, sentence) in sentences.iter().enumerate() {
+        let mut first = true;
+        for run in sentence.tokens.split(|t| t.is_punct) {
+            let words = run
+                .iter()
+                .map(|t| Word::new(t, std::mem::take(&mut first)))
+                .collect();
+            runs.push((i + 1, words));
         }
     }
 
-    if term_positions.is_empty() {
-        return Ok(Vec::new());
+    let mut terms: HashMap<&str, Term> = HashMap::new();
+    for (sentence, words) in &runs {
+        for (i, word) in words.iter().enumerate() {
+            let term = terms.entry(&word.lemma).or_default();
+            term.tf += 1;
+            term.capitals += usize::from(word.capital);
+            term.acronyms += usize::from(word.acronym);
+            if term.sentences.last() != Some(sentence) {
+                term.sentences.push(*sentence);
+            }
+            term.left.add(i.checked_sub(1).and_then(|i| words.get(i)));
+            term.right.add(words.get(i + 1));
+        }
     }
 
-    let total_positions = position.max(1) as f64;
-
-    // Score individual terms (lower = more relevant in YAKE).
-    let term_scores: HashMap<&str, f64> = term_positions
+    // Equation 3 compares a word with "the mean of the terms" and does not
+    // say whether stop words count. They do not here: theirs are so high
+    // that no other word would stand out. The sums are of integers, so the
+    // map's order does not reach the result.
+    let tfs: Vec<usize> = terms
         .iter()
-        .map(|(term, positions)| {
-            let tf = positions.len() as f64;
-
-            // Positional feature: terms appearing earlier are weighted higher.
-            let pos_mean = positions.iter().sum::<usize>() as f64 / tf;
-            let pos_score = (pos_mean / total_positions).ln_1p();
-
-            // Frequency feature.
-            let freq_score = tf / total_positions;
-
-            // Context diversity: number of unique neighbors.
-            let context_diversity = term_contexts
-                .get(term)
-                .map(|ctx| {
-                    let unique: std::collections::HashSet<&str> =
-                        ctx.iter().map(|s| s.as_str()).collect();
-                    unique.len() as f64 / ctx.len().max(1) as f64
-                })
-                .unwrap_or(0.0);
-
-            // Combine features. Lower = more relevant.
-            let score = (pos_score + context_diversity) / (freq_score + 1.0);
-            (term.as_str(), score)
-        })
+        .filter(|(lemma, _)| !is_stop(lemma))
+        .map(|(_, term)| term.tf)
+        .collect();
+    let count = tfs.len().max(1) as f64;
+    let mean = tfs.iter().sum::<usize>() as f64 / count;
+    let square = tfs.iter().map(|tf| tf * tf).sum::<usize>() as f64 / count;
+    let all = Frequencies {
+        max: terms.values().map(|t| t.tf).max().unwrap_or(1) as f64,
+        spread: mean + (square - mean * mean).max(0.0).sqrt(),
+        sentences: sentences.len() as f64,
+    };
+    let scores: HashMap<&str, f64> = terms
+        .iter()
+        .map(|(lemma, term)| (*lemma, term.score(&all)))
         .collect();
 
-    // Build n-gram candidates (1-3 words), in the order they are first
-    // met, with every window each one occurs in.
-    let mut candidates: Vec<(String, f64, Vec<Span>)> = Vec::new();
+    // Candidates in the order they are first met, each holding its words'
+    // product over one plus their sum until its frequency is known.
+    let mut phrases: Vec<Keyphrase> = Vec::new();
     let mut slot: HashMap<String, usize> = HashMap::new();
-
-    for sent in sentences {
-        let content: Vec<(String, Span)> = sent
-            .tokens
-            .iter()
-            .filter(|t| !t.is_punct)
-            .map(|t| (t.lemma.to_lowercase(), t.span))
-            .filter(|(l, _)| !is_stop_word(l) && l.len() > 1)
-            .collect();
-
-        for window in 1..=3.min(content.len()) {
-            for ngram in content.windows(window) {
-                let phrase = ngram
-                    .iter()
-                    .map(|(lemma, _)| lemma.as_str())
-                    .collect::<Vec<_>>()
-                    .join(" ");
-                // N-gram score: product of individual term scores.
-                let score: f64 = ngram
-                    .iter()
-                    .map(|(w, _)| term_scores.get(w.as_str()).copied().unwrap_or(f64::MAX))
-                    .product();
-                // A window spans its first word's start to its last
-                // word's end, stop words between them included.
-                let span = Span::new(ngram[0].1.byte_start, ngram[ngram.len() - 1].1.byte_end);
-                match slot.get(&phrase) {
-                    Some(&at) => {
-                        let entry = &mut candidates[at];
-                        if score < entry.1 {
-                            entry.1 = score;
-                        }
-                        entry.2.push(span);
-                    }
-                    None => {
-                        slot.insert(phrase.clone(), candidates.len());
-                        candidates.push((phrase, score.min(f64::MAX), vec![span]));
-                    }
+    for (_, words) in &runs {
+        for window in 1..=3 {
+            for ngram in words.windows(window) {
+                let (first, last) = (&ngram[0], &ngram[window - 1]);
+                if is_stop(&first.lemma) || is_stop(&last.lemma) {
+                    continue;
                 }
+                let lemmas: Vec<&str> = ngram.iter().map(|w| w.lemma.as_str()).collect();
+                let phrase = lemmas.join(" ");
+                let at = *slot.entry(phrase).or_insert_with_key(|phrase| {
+                    let of = || lemmas.iter().map(|lemma| scores[lemma]);
+                    phrases.push(Keyphrase {
+                        phrase: phrase.clone(),
+                        score: of().product::<f64>() / (1.0 + of().sum::<f64>()),
+                        occurrences: Vec::new(),
+                    });
+                    phrases.len() - 1
+                });
+                phrases[at]
+                    .occurrences
+                    .push(Span::new(first.span.byte_start, last.span.byte_end));
             }
         }
     }
 
-    // Invert scores so higher = more relevant, then rank.
-    let phrases: Vec<Keyphrase> = candidates
-        .into_iter()
-        .filter(|(_, score, _)| *score > 0.0 && score.is_finite())
-        .map(|(phrase, score, occurrences)| Keyphrase {
-            phrase,
-            score: 1.0 / score,
-            occurrences,
-        })
-        .collect();
+    // Equation 7 divides by the candidate's frequency; the reciprocal
+    // makes higher more relevant.
+    for phrase in &mut phrases {
+        phrase.score = phrase.occurrences.len() as f64 / phrase.score;
+    }
     Ok(super::rank_phrases(phrases, n))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::Token;
 
     fn tok(id: usize, text: &str, pos: &str) -> Token {
         Token {
@@ -203,36 +246,95 @@ mod tests {
         keyphrases(&sentences.iter().collect::<Vec<_>>(), n)
     }
 
-    /// Every occurrence of a phrase is reported, in document order, and a
-    /// window that passes over a stop word spans it.
-    #[test]
-    fn a_phrase_reports_every_occurrence() {
-        let text = "red data of red data";
+    /// Tokens of `text`, one per space-separated word with its span.
+    fn spanned(text: &str) -> Sentence {
         let mut at = 0;
         let tokens = text
             .split(' ')
             .enumerate()
             .map(|(i, word)| {
-                let mut token = tok(i + 1, word, "NOUN");
+                let pos = if word == "," { "PUNCT" } else { "NOUN" };
+                let mut token = tok(i + 1, word, pos);
                 token.span = Span::new(at, at + word.len());
                 at += word.len() + 1;
                 token
             })
             .collect();
-        let result = run(&[sent(text, tokens)], 20).unwrap();
-        let occurrences = |phrase: &str| {
-            result
-                .iter()
-                .find(|k| k.phrase == phrase)
-                .map(|k| k.occurrences.clone())
-                .unwrap_or_default()
-        };
-        assert_eq!(
-            occurrences("red data"),
-            [Span::new(0, 8), Span::new(12, 20)]
-        );
-        assert_eq!(occurrences("data red"), [Span::new(4, 15)]);
-        assert_eq!(&text[4..15], "data of red");
+        sent(text, tokens)
+    }
+
+    /// Every occurrence of a phrase is reported, in document order.
+    #[test]
+    fn a_phrase_reports_every_occurrence() {
+        let result = run(&[spanned("red data of red data")], 20).unwrap();
+        let found = result.iter().find(|k| k.phrase == "red data").unwrap();
+        assert_eq!(found.occurrences, [Span::new(0, 8), Span::new(12, 20)]);
+    }
+
+    /// A phrase is a stretch of the source: its words stand together there,
+    /// with no punctuation between them (#110), and a stop word can be
+    /// inside it but not at either end.
+    #[test]
+    fn a_phrase_is_a_stretch_of_the_source() {
+        let text = "the quick data of red , blue fields 's";
+        let result = run(&[spanned(text)], 50).unwrap();
+        let phrases: Vec<&str> = result.iter().map(|k| k.phrase.as_str()).collect();
+        assert!(phrases.contains(&"data of red"), "{phrases:?}");
+        assert!(phrases.contains(&"blue fields"), "{phrases:?}");
+        for found in &result {
+            for span in &found.occurrences {
+                assert_eq!(&text[span.byte_start..span.byte_end], found.phrase);
+            }
+            assert!(!found.phrase.contains(','), "{}", found.phrase);
+            for end in [
+                found.phrase.split(' ').next(),
+                found.phrase.split(' ').next_back(),
+            ] {
+                assert!(
+                    ![Some("of"), Some("the"), Some("'s")].contains(&end),
+                    "{}",
+                    found.phrase
+                );
+            }
+        }
+    }
+
+    /// The scores of the paper's equations 1 to 7, worked by hand.
+    ///
+    /// `solar` and `power` each occur twice, `grows` and `cheap` once, so
+    /// MaxTF is 2, the mean 1.5 and the deviation 0.5. Both are in
+    /// sentences 1 and 2: position log2(log2(2 + 1.5)) = 0.853880. Each
+    /// has one neighbour seen once on one side, 0.5 + 1 + 0.5, and one
+    /// seen twice on the other, 0.5 + 0.5 + 0.5: relatedness 3.5. Both
+    /// have frequency 2 / 2 and spread 2 / 2. Only `solar` has a capital
+    /// that does not open its sentence, casing 1 / log2(2). So
+    /// S(solar) = 3.5 * 0.853880 / (1 + 2 / 3.5) = 1.901823 and
+    /// S(power) = 3.5 * 0.853880 / (2 / 3.5) = 5.230014, and the output is
+    /// TF * (1 + sum) / product.
+    #[test]
+    fn scores_follow_the_papers_equations() {
+        let result = run(
+            &[spanned("Solar power grows"), spanned("cheap Solar power")],
+            50,
+        )
+        .unwrap();
+        for (phrase, expected) in [("solar", 3.051622), ("solar power", 1.635105)] {
+            let found = result.iter().find(|k| k.phrase == phrase).unwrap();
+            assert!(
+                (found.score - expected).abs() < 1e-5,
+                "{phrase}: {}",
+                found.score
+            );
+        }
+    }
+
+    /// Equation 1 divides by log2(TF), which is 0 for a word that occurs
+    /// once.
+    #[test]
+    fn a_capitalised_word_that_occurs_once_has_a_finite_score() {
+        let result = run(&[spanned("we visited Paris")], 50).unwrap();
+        assert!(result.iter().any(|k| k.phrase == "paris"));
+        assert!(result.iter().all(|k| k.score.is_finite() && k.score > 0.0));
     }
 
     #[test]

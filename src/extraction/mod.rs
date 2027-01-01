@@ -95,9 +95,9 @@ pub enum KeyphraseMethod {
     /// words, scored by their words' co-occurrence degree over frequency.
     /// Recorded as `rake`.
     Rake,
-    /// YAKE: one to three content lemmas, scored by where and how often
-    /// their words occur and how varied their neighbours are. Recorded as
-    /// `yake`.
+    /// YAKE: one to three words that stand together, scored by their words'
+    /// capitals, position, frequency, neighbours and spread over sentences.
+    /// Recorded as `yake`.
     Yake,
 }
 
@@ -262,8 +262,8 @@ pub fn keyphrases_with(doc: &Document, n: usize, method: KeyphraseMethod) -> Res
 ///
 /// Both keyphrase methods collect their candidates in the order each
 /// phrase is first met (RAKE in document order, YAKE by window size
-/// within each sentence), so a tie resolves the same way on every run,
-/// rather than in a hash map's iteration order.
+/// within each run of words), so a tie resolves the same way on
+/// every run, rather than in a hash map's iteration order.
 fn rank_phrases(mut candidates: Vec<Keyphrase>, n: usize) -> Vec<Keyphrase> {
     candidates.sort_by(|a, b| {
         b.score

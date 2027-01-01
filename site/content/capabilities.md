@@ -103,7 +103,7 @@ Free functions over a `Document`. Both return a `Keyphrases`: the document's `pr
 | Function | Ranks by |
 |---|---|
 | `keyphrases(doc, n)`, `keyphrases_with(doc, n, KeyphraseMethod::Rake)` | co-occurrence degree over frequency, on `NOUN`, `ADJ`, and `PROPN` runs between stop words (`rake`, the default) |
-| `keyphrases_with(doc, n, KeyphraseMethod::Yake)` | per-term position, frequency, and context diversity, assembled into 1-word to 3-word candidates, score inverted so higher is more relevant (`yake`) |
+| `keyphrases_with(doc, n, KeyphraseMethod::Yake)` | each word's capitals, position, frequency, neighbors, and spread over sentences, assembled into candidates of 1 to 3 adjacent words, score inverted so higher is more relevant (`yake`) |
 
 Python spells them `matra.keyphrases(doc, n=10)` and `matra.keyphrases(doc, n=10, method="yake")`.
 
