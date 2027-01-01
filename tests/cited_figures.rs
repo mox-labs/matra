@@ -44,7 +44,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/guides/rust.md",
-            "28546:0fdb961d3fd15824",
+            "28646:466cac305d881af6",
             "the 0.8279 pair score and the 0.6121 unrelated score, in the same two files",
         ),
         (
