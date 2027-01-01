@@ -576,13 +576,13 @@
       "words": 15
     },
     {
-      "compression_ratio": 0.5581,
+      "compression_ratio": 0.5151,
       "kind": "paragraph",
-      "lexical_density": 0.4615,
-      "readability_grade": 4.7919,
-      "sentences": 4,
-      "text": "TF counts occurrences. capitals counts those that start with a capital and do not open their sentence, and acronyms those of two or more letters that are all capitals. Sentences are numbered from 1. distinct is how many different words were seen on that side of the word and seen how many in all; with none, the side is 0.5. Lower S means more relevant.",
-      "words": 65
+      "lexical_density": 0.4889,
+      "readability_grade": 5.4198,
+      "sentences": 6,
+      "text": "TF counts occurrences, and max_TF is the highest over all words, stop words included, as the paper defines it. mean_TF and stddev_TF leave stop words out (see below). capitals counts those that start with a capital and do not open their sentence, and acronyms those of two or more letters that are all capitals. Sentences are numbered from 1. distinct is how many different words were seen on that side of the word and seen how many in all; with none, the side is 0.5. Lower S means more relevant.",
+      "words": 90
     },
     {
       "compression_ratio": 0.5797,

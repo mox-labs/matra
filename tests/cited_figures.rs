@@ -72,7 +72,7 @@ fn pinned() -> Vec<(&'static str, &'static str, &'static str)> {
         ),
         (
             "site/content/reference/methodology.md",
-            "26065:5517d614847f8d0a",
+            "26215:94f4a732cb822f61",
             "the RAKE length example in site/content/guides/cli.md: `lexical density` \
              at 5.667 over `model file name` at 5.200",
         ),

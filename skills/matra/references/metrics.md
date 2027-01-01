@@ -162,7 +162,7 @@ S(p) = product of S(w) / ( TF(p) * ( 1 + sum of S(w) ) )
 output_score(p) = 1.0 / S(p)
 ```
 
-Words are lowercased lemmas. `distinct` and `seen` count the words directly beside `w` on one side, without crossing punctuation. Candidates are 1, 2 and 3 words that stand together in the source with no punctuation between them. A stop word can be inside a candidate, not at either end.
+Words are lowercased lemmas. `max_TF` is the highest `TF` over all words, stop words included; `mean_TF` and `stddev_TF` leave stop words out. `distinct` and `seen` count the words directly beside `w` on one side, without crossing punctuation. Candidates are 1, 2 and 3 words that stand together in the source with no punctuation between them. A stop word can be inside a candidate, not at either end.
 
 **Cite** Campos, Mangaravite, Pasquali, Jorge, Nunes and Jatowt (2018), ECIR, LNCS 10772. Not their 2020 article, which extends the method.
 
