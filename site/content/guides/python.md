@@ -39,7 +39,7 @@ To put the model somewhere specific, set `MATRA_MODEL_DIR` before you build the 
 
 The two ways provisioning can fail raise different exceptions, and the split is the one the [errors reference](../reference/errors.md#provisioning-failures) describes. A download that never arrived, or a directory that could not be written, raises `matra.IoError`, an `OSError`. Bytes that arrived and then failed the hash raise `matra.ModelInvalidError`, a `RuntimeError`. A bootstrap that wants to survive both catches `matra.MatraError`. A download that did not arrive carries `details["retryable"]`, which says whether calling again may succeed.
 
-The parser model is pinned. There is no way to load another model file from Python, as there is none from Rust.
+The parser model is pinned. There is no way to load another model file from Python, as there is none from Rust. To parse with something else, [bring your own parser](#bring-your-own-parser).
 
 Construction is the expensive step. Build one `Engine` and reuse it across calls.
 
@@ -166,6 +166,56 @@ Each result is a dict with a `provenance`, the document's own with the `method` 
 Keyphrases come back as lowercased lemmas joined with spaces, not as the surface text. A document about "Dependency Parses" yields the phrase `dependency parse`; its occurrences' spans point at the surface text. Phrases with identical scores come back in the same order on every run, so a tie straddling the `n` cutoff is decided the same way each time.
 
 The `score` on a `Keyphrase` is an ordering key and nothing more. RAKE's is a sum of per-word ratios that are each at least 1, so a phrase of k words scores at least k, which is a floor per length and not an order across lengths; YAKE's is the reciprocal of a score built from its words' scores, so it is unbounded above and carries no unit. The two scales are unrelated to each other, and neither is comparable across documents or with another tool's. Do not surface either number to a reader as a strength without saying which method produced it. The [CLI guide](cli.md#reading-the-scores) works through what the ranking does and does not tell you, and [Methodology](../reference/methodology.md) carries the formulas.
+
+## Bring your own parser
+
+`Engine(parser=...)` parses with an object of yours instead of the model matra ships, which is then not looked for, downloaded or loaded. The object has two methods, and everything else (the readers, the sentence fields, the metrics and the outcomes) works as it does with matra's own:
+
+```python
+import re
+
+
+class Words:
+    """One sentence per paragraph, every word attached to the first."""
+
+    def parse(self, text: str) -> list[list[dict[str, object]]]:
+        return [[
+            {
+                "id": i,
+                "text": word,
+                "lemma": word.lower(),
+                "pos": "X" if word[0].isalnum() else "PUNCT",
+                "head": 0 if i == 1 else 1,
+                "dep": "root" if i == 1 else "dep",
+            }
+            for i, word in enumerate(re.findall(r"\w+|[^\w\s]", text), start=1)
+        ]]
+
+    def identity(self) -> matra.types.Identity:
+        return {"name": "words", "model": None, "sha256": None, "license": None}
+
+
+own = matra.Engine(parser=Words()).analyze("The café closed. The café reopened.")
+assert own["metrics"]["total_words"] == 6
+assert own["provenance"]["parser"]["name"] == "words"
+```
+
+`parse` gets one paragraph and returns its sentences, each a list of token dicts. `id`, `text`, `lemma`, `pos`, `head` and `dep` are required. Ids run from 1 in each sentence, and a `head` is the id of a token in the same sentence, or `0` for its one root. The other keys of a `Token` may be left out:
+
+| Left out | What matra does |
+|---|---|
+| `span` | finds the word: it must come next in the paragraph, after the token before it and any whitespace |
+| `is_punct` | true when `pos` is `PUNCT` |
+| `misc` | `SpaceAfter=No` where the next token starts at the byte this one ends, otherwise empty |
+| `xpos`, `features`, `deps` | empty |
+
+A token's `text` is the word as the paragraph has it. Leave `span` out unless your parser skips words. One you give counts UTF-8 bytes of the paragraph, not characters, and a token taken from a `Document` has a span into the whole text instead.
+
+The sentence fields follow [Universal Dependencies](https://universaldependencies.org/) names: a negation is found by its lemma and `dep`, a passive by a `dep` such as `nsubj:pass`. A parser with other labels gets a document where they are empty or false.
+
+What you return is checked before it reaches a document. A missing or unknown key, a value of the wrong type, a word that is not in the text and a broken tree each raise `matra.ParseFailedError` naming the sentence and the token. So does an exception raised in `parse`, which is the error's `__cause__`. `identity` is read once, when the engine is built, in the shape of `matra.types.Identity`, with `None` for what you do not know.
+
+`matra.Parser` is the protocol for a type checker. It takes any sequence of sequences of mappings, so plain dicts and `matra.Token` both pass; which keys a token has is checked when it is parsed. The engine stays on the thread that built it, whichever parser it holds.
 
 ## Bring your own embeddings
 
@@ -310,7 +360,7 @@ Every `domain::Error` variant crosses the FFI boundary as a class of its own, na
 | A path that does not exist | `IoNotFoundError` | `FileNotFoundError` |
 | A path matra may not read or write | `IoPermissionError` | `PermissionError` |
 | Model file corrupt or wrong format, or bytes that arrived and failed the pinned hash | `ModelInvalidError` | `RuntimeError` |
-| NLP parsing failed, including a panic caught at the UDPipe boundary | `ParseFailedError` | `RuntimeError` |
+| NLP parsing failed, including a panic caught at the UDPipe boundary and an exception from your own parser | `ParseFailedError` | `RuntimeError` |
 
 `IoNotFoundError` and `IoPermissionError` derive from `IoError`, so `except matra.IoError` catches every I/O failure. `matra.IoError` is not the builtin `IOError`, which is another name for `OSError`. Every exception carries `kind`, the stable string from `matra.ERROR_KINDS`, and `details`, a dict of the values to act on: `what`, `limit` and `actual` on an `InputTooLargeError`, `path` on a missing file, `url` and `retryable` on a download that did not arrive. The [errors reference](../reference/errors.md#kinds-and-details) lists the keys for every kind.
 

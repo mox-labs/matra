@@ -70,6 +70,7 @@ const PYTHON_BY_HAND = [
 	'Embedder',
 	'FormatName',
 	'KeyphraseMethodName',
+	'Parser',
 	'SummaryMethodName'
 ];
 

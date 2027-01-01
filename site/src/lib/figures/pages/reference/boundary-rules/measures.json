@@ -351,22 +351,22 @@
       "words": 157
     },
     {
-      "compression_ratio": 0.5022,
+      "compression_ratio": 0.4725,
       "kind": "paragraph",
-      "lexical_density": 0.5267,
-      "readability_grade": 7.3899,
-      "sentences": 8,
-      "text": "src/python/ is the Python binding, a driving adapter that translates and decides nothing, held to the same rule by boundary-rule7-python-imports and boundary-rule7-python-root-super in .semgrep/rule7-python.yml. Its allowlist is the command line's plus cli, because the console script runs cli::run. It reaches embed for its own reason: a Python caller hands clusters an embedder (Model2Vec, or any object the binding wraps as an Embedder). It reaches no other port: Python cannot implement a parser, a reader or a source in 0.3.0, so the binding has nothing to wrap as one, and when it can, the wrapper is the reason to add the port to its list, as embed was added. Its own tree is crate::python. Before 0.3.0 the binding lived inside src/lib.rs, out of this check's reach, and it decided things the command line decided differently: it read markdown as plain text before a summary. Held to the public surface, it cannot.",
-      "words": 163
+      "lexical_density": 0.5359,
+      "readability_grade": 7.338,
+      "sentences": 10,
+      "text": "src/python/ is the Python binding, a driving adapter that translates and decides nothing, held to the same rule by boundary-rule7-python-imports and boundary-rule7-python-root-super in .semgrep/rule7-python.yml. Its allowlist is the command line's plus cli, because the console script runs cli::run, and nlp::NlpProvider. It reaches embed for its own reason: a Python caller hands clusters an embedder (Model2Vec, or any object the binding wraps as an Embedder). It reaches the parser port for the same reason: Engine(parser=...) takes any object the binding wraps as an NlpProvider. The list names the trait and not the module, so the shipped adapter, nlp::udpipe, stays out of reach. It reaches no other port: Python cannot implement a reader or a source, so the binding has nothing to wrap as one, and when it can, the wrapper is the reason to add the port to its list. Its own tree is crate::python. Before 0.3.0 the binding lived inside src/lib.rs, out of this check's reach, and it decided things the command line decided differently: it read markdown as plain text before a summary. Held to the public surface, it cannot.",
+      "words": 198
     },
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.4737,
-      "readability_grade": 10.1624,
+      "lexical_density": 0.4872,
+      "readability_grade": 10.6022,
       "sentences": 2,
-      "text": "src/wasm/ is the WebAssembly binding, held to the rule by boundary-rule7-wasm-imports and boundary-rule7-wasm-root-super in .semgrep/rule7-wasm.yml. Its allowlist is the Python binding's without config, embed and cli, which it has no use for, and its own tree is crate::wasm.",
-      "words": 45
+      "text": "src/wasm/ is the WebAssembly binding, held to the rule by boundary-rule7-wasm-imports and boundary-rule7-wasm-root-super in .semgrep/rule7-wasm.yml. Its allowlist is the Python binding's without config, embed, nlp::NlpProvider and cli, which it has no use for, and its own tree is crate::wasm.",
+      "words": 47
     },
     {
       "compression_ratio": 0.5255,

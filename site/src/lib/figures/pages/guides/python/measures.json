@@ -83,11 +83,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.5,
-      "readability_grade": 4.2545,
-      "sentences": 2,
-      "text": "The parser model is pinned. There is no way to load another model file from Python, as there is none from Rust.",
-      "words": 22
+      "lexical_density": 0.5161,
+      "readability_grade": 4.0465,
+      "sentences": 3,
+      "text": "The parser model is pinned. There is no way to load another model file from Python, as there is none from Rust. To parse with something else, bring your own parser.",
+      "words": 31
     },
     {
       "compression_ratio": null,
@@ -277,6 +277,60 @@
       "sentences": 5,
       "text": "The score on a Keyphrase is an ordering key and nothing more. RAKE's is a sum of per-word ratios that are each at least 1, so a phrase of k words scores at least k, which is a floor per length and not an order across lengths; YAKE's is the reciprocal of a score built from its words' scores, so it is unbounded above and carries no unit. The two scales are unrelated to each other, and neither is comparable across documents or with another tool's. Do not surface either number to a reader as a strength without saying which method produced it. The CLI guide works through what the ranking does and does not tell you, and Methodology carries the formulas.",
       "words": 126
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.4894,
+      "readability_grade": 6.818,
+      "sentences": 2,
+      "text": "Engine(parser=...) parses with an object of yours instead of the model matra ships, which is then not looked for, downloaded or loaded. The object has two methods, and everything else (the readers, the sentence fields, the metrics and the outcomes) works as it does with matra's own:",
+      "words": 50
+    },
+    {
+      "compression_ratio": 0.6121,
+      "kind": "paragraph",
+      "lexical_density": 0.4746,
+      "readability_grade": 6.28,
+      "sentences": 4,
+      "text": "parse gets one paragraph and returns its sentences, each a list of token dicts. id, text, lemma, pos, head and dep are required. Ids run from 1 in each sentence, and a head is the id of a token in the same sentence, or 0 for its one root. The other keys of a Token may be left out:",
+      "words": 59
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5333,
+      "readability_grade": 6.2556,
+      "sentences": 3,
+      "text": "A token's text is the word as the paragraph has it. Leave span out unless your parser skips words. One you give counts UTF-8 bytes of the paragraph, not characters, and a token taken from a Document has a span into the whole text instead.",
+      "words": 48
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5,
+      "readability_grade": 9.8305,
+      "sentences": 2,
+      "text": "The sentence fields follow Universal Dependencies names: a negation is found by its lemma and dep, a passive by a dep such as nsubj:pass. A parser with other labels gets a document where they are empty or false.",
+      "words": 40
+    },
+    {
+      "compression_ratio": 0.5571,
+      "kind": "paragraph",
+      "lexical_density": 0.4211,
+      "readability_grade": 5.7232,
+      "sentences": 6,
+      "text": "What you return is checked before it reaches a document. A missing or unknown key, a value of the wrong type, a word that is not in the text and a broken tree each raise matra.ParseFailedError naming the sentence and the token. So does an exception raised in parse, which is the error's __cause__. identity is read once, when the engine is built, in the shape of matra.types.Identity, with None for what you do not know.",
+      "words": 77
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
+      "lexical_density": 0.5106,
+      "readability_grade": 5.1483,
+      "sentences": 4,
+      "text": "matra.Parser is the protocol for a type checker. It takes any sequence of sequences of mappings, so plain dicts and matra.Token both pass; which keys a token has is checked when it is parsed. The engine stays on the thread that built it, whichever parser it holds.",
+      "words": 47
     },
     {
       "compression_ratio": null,

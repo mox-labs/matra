@@ -162,13 +162,13 @@
       "words": 63
     },
     {
-      "compression_ratio": 0.5551,
+      "compression_ratio": 0.5586,
       "kind": "paragraph",
-      "lexical_density": 0.5455,
-      "readability_grade": 14.2205,
+      "lexical_density": 0.5412,
+      "readability_grade": 13.6459,
       "sentences": 3,
-      "text": "The engine's reading stage, annotate, runs the size check on every Input, then hands each paragraph that is not a quote to the parser (NlpProvider::parse, a crate-private trait), and maps the token and sentence spans the parser reports against the paragraph's text into the analysed text. Nothing else in the library calls the parser. That is what makes the 8 MiB cap a property of the pipeline rather than of each entry point: no text over MAX_INPUT_BYTES can reach the parser, whichever call or constructor you started from.",
-      "words": 91
+      "text": "The engine's reading stage, annotate, runs the size check on every Input, then hands each paragraph that is not a quote to the parser (NlpProvider::parse), and maps the token and sentence spans the parser reports against the paragraph's text into the analysed text. Nothing else in the library calls the parser. That is what makes the 8 MiB cap a property of the pipeline rather than of each entry point: no text over MAX_INPUT_BYTES can reach the parser, whichever call or constructor you started from.",
+      "words": 88
     },
     {
       "compression_ratio": null,
@@ -279,13 +279,13 @@
       "words": 127
     },
     {
-      "compression_ratio": 0.5691,
+      "compression_ratio": 0.541,
       "kind": "paragraph",
-      "lexical_density": 0.5833,
-      "readability_grade": 11.7048,
+      "lexical_density": 0.5169,
+      "readability_grade": 10.9864,
       "sentences": 4,
-      "text": "An outcome takes a document you already analyzed, in both languages, so a text is parsed once however many outcomes are asked of it. Python's outcome functions take only a Document, never a dict: a dict could carry provenance no matra run produced. Parsing is the one thing no caller substitutes, in either language, because the size cap and the panic boundary live behind it. The Python binding lives in src/python/ and uses only the public surface, which boundary rule 7 holds it to.",
-      "words": 86
+      "text": "An outcome takes a document you already analyzed, in both languages, so a text is parsed once however many outcomes are asked of it. Python's outcome functions take only a Document, never a dict: a dict could carry provenance no matra run produced. A parser of your own goes inside the engine, in either language, so the size cap and the check on what it returns hold for it too. The Python binding lives in src/python/ and uses only the public surface, which boundary rule 7 holds it to.",
+      "words": 91
     },
     {
       "compression_ratio": null,

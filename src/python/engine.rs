@@ -21,9 +21,11 @@ use crate::domain::{Error, Format};
 
 use super::document::{PyDocument, document_error_dict};
 use super::errors::{MatraError, invalid_input};
+use super::parser::{PyParser, Raised};
 
-/// The analysis pipeline: the pinned parser and the readers this build
-/// ships. Build one and reuse it; loading the model is the slow part.
+/// The analysis pipeline: the pinned parser, or one of the caller's own,
+/// and the readers this build ships. Build one and reuse it; loading the
+/// model is the slow part.
 ///
 /// Unsendable: the parser holds C-side state its parse path mutates,
 /// so an engine stays on the thread that built it, and another thread
@@ -31,6 +33,8 @@ use super::errors::{MatraError, invalid_input};
 #[pyclass(unsendable, name = "Engine", module = "matra")]
 pub(super) struct PyEngine {
     inner: crate::Engine,
+    /// What the caller's own parser raised; always empty for the pinned one.
+    raised: Raised,
 }
 
 #[pymethods]
@@ -43,12 +47,24 @@ impl PyEngine {
     /// environment alone resolves, which is what this builds, through
     /// `from_config_with_notice` so the download is announced in the
     /// command line's words.
+    ///
+    /// With `parser`, `Engine::with_parser` around that object, and neither
+    /// the model nor the environment is looked at.
     #[new]
-    fn new(py: Python<'_>) -> PyResult<Self> {
+    #[pyo3(signature = (*, parser=None))]
+    fn new(py: Python<'_>, parser: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
+        let raised = Raised::default();
+        if let Some(parser) = parser {
+            let parser = PyParser::new(&parser, raised.clone())?;
+            return Ok(Self {
+                inner: crate::Engine::with_parser(parser),
+                raised,
+            });
+        }
         let cfg = Config::from_sources(|key| std::env::var(key).ok(), None).map_err(MatraError)?;
         let inner = crate::Engine::from_config_with_notice(&cfg, |n| super::cli::announce(py, n))
             .map_err(MatraError)?;
-        Ok(Self { inner })
+        Ok(Self { inner, raised })
     }
 
     /// `Engine::from_config`, over `Config::from_file(config_file)`, or
@@ -65,13 +81,17 @@ impl PyEngine {
         .map_err(MatraError)?;
         let inner = crate::Engine::from_config_with_notice(&cfg, |n| super::cli::announce(py, n))
             .map_err(MatraError)?;
-        Ok(Self { inner })
+        Ok(Self {
+            inner,
+            raised: Raised::default(),
+        })
     }
 
     /// `Engine::analyze` over the one input given.
     #[pyo3(signature = (text=None, *, file=None, bytes=None, blocks=None, format=None))]
     fn analyze(
         &self,
+        py: Python<'_>,
         text: Option<String>,
         file: Option<PathBuf>,
         bytes: Option<Bound<'_, PyBytes>>,
@@ -119,7 +139,10 @@ impl PyEngine {
                 }
             }
         };
-        let doc = self.inner.analyze(input).map_err(MatraError)?;
+        let doc = self
+            .inner
+            .analyze(input)
+            .map_err(|e| self.raised.raise(py, e))?;
         Ok(PyDocument::new(doc))
     }
 
@@ -221,7 +244,10 @@ impl DocumentStream {
         let engine = self.engine.borrow(py);
         match engine.inner.analyze_all(std::iter::once(input)).next() {
             Some(Ok(doc)) => Ok(Some(Bound::new(py, PyDocument::new(doc))?.into_any())),
-            Some(Err(err)) => document_error_dict(py, &err).map(Some),
+            Some(Err(err)) => {
+                engine.raised.exit(py)?;
+                document_error_dict(py, &err).map(Some)
+            }
             None => Ok(None),
         }
     }

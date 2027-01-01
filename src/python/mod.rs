@@ -4,18 +4,19 @@
 //! A driving adapter, held to boundary rule 7 as `src/cli/` is: it uses
 //! the public surface ([`crate::Engine`], [`crate::Input`],
 //! [`crate::Inputs`], the outcome functions and their method selectors),
-//! [`crate::config`], [`crate::domain`], [`crate::embed`], and the
-//! command line's [`crate::cli::run`], and never a port module, a reader
-//! or the parser. It translates and decides nothing: which reader reads
-//! a file, which method a summary runs by default, and what one failed
-//! document costs a stream are the library's, so Python and Rust cannot
-//! answer them differently. `.semgrep/rule7-python.yml` checks the
-//! imports.
+//! [`crate::config`], [`crate::domain`], [`crate::embed`], the parser port
+//! [`crate::nlp::NlpProvider`], and the command line's [`crate::cli::run`],
+//! and never another port module, a reader or the shipped parser. It
+//! translates and decides nothing: which reader reads a file, which method
+//! a summary runs by default, and what one failed document costs a stream
+//! are the library's, so Python and Rust cannot answer them differently.
+//! `.semgrep/rule7-python.yml` checks the imports.
 //!
 //! - [`engine`]: `Engine`, with `analyze` and `analyze_all`.
 //! - [`document`]: the read-only `Document`.
 //! - [`outcomes`]: `summarize`, `keyphrases` and `clusters`.
 //! - [`embed`]: `Model2Vec`, and a Python object as an embedder.
+//! - [`parser`]: a Python object as a parser.
 //! - [`errors`]: one exception class per error kind.
 //! - [`cli`]: `cli_main`, the command line's Python launcher.
 //! - [`add_limits`]: `domain::limits`, the values `matra.limits` reads.
@@ -26,6 +27,7 @@ mod embed;
 mod engine;
 mod errors;
 mod outcomes;
+mod parser;
 
 use pyo3::prelude::*;
 

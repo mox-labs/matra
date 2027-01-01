@@ -46,7 +46,7 @@ include = [
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["python/matra"]
+files = ["python/matra", "python/tests/typed_parsers.py"]
 # The PyO3 extension is described by a stub file; mypy resolves it via
 # the package's own py.typed marker.
 mypy_path = "python"

@@ -182,6 +182,51 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
+      "lexical_density": 0.2857,
+      "readability_grade": 3.93,
+      "sentences": 1,
+      "text": "From a parser of your own in Python, Engine(parser=...), it has no reason when:",
+      "words": 16
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.4,
+      "readability_grade": 8.5143,
+      "sentences": 3,
+      "text": "parse() raises. The exception it raised is the __cause__. One that is not an Exception, such as KeyboardInterrupt or SystemExit, is raised as it is instead, out of analyze and out of the analyze_all iterator.",
+      "words": 35
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.4524,
+      "readability_grade": 8.0524,
+      "sentences": 2,
+      "text": "What it returned is not a sequence of sentences, each a sequence of token dicts, or a token has a missing key, an unknown one or a value of the wrong type. The cause names the sentence, the token and the key.",
+      "words": 42
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.4615,
+      "readability_grade": 4.9108,
+      "sentences": 1,
+      "text": "A token without a span is not the next thing in the paragraph.",
+      "words": 13
+    },
+    {
+      "compression_ratio": null,
+      "kind": "list_item",
+      "lexical_density": 0.5,
+      "readability_grade": 4.8233,
+      "sentences": 1,
+      "text": "parse() analyzes with an engine that calls it again, 16 calls deep.",
+      "words": 12
+    },
+    {
+      "compression_ratio": null,
+      "kind": "paragraph",
       "lexical_density": 0.4483,
       "readability_grade": 7.5616,
       "sentences": 2,
@@ -290,11 +335,11 @@
     {
       "compression_ratio": null,
       "kind": "paragraph",
-      "lexical_density": 0.5,
-      "readability_grade": 9.825,
+      "lexical_density": 0.4898,
+      "readability_grade": 9.8045,
       "sentences": 4,
-      "text": "The call cannot be honored as made, and making it again as it is will fail the same way. The remedy is to change something the caller controls: the arguments, the configuration, the data handed in, or the embedder passed to clusters. Nothing about analysed text produces it.",
-      "words": 49
+      "text": "The call cannot be honored as made, and making it again as it is will fail the same way. The remedy is to change something the caller controls: the arguments, the configuration, the data handed in, or the parser or embedder passed in. Nothing about analysed text produces it.",
+      "words": 50
     },
     {
       "compression_ratio": 0.5685,
